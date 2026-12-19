@@ -1,0 +1,4226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>居家体态健身 · 有狐 &amp; 柳</title>
+
+  <!-- PWA 与移动端全屏配置（白天模式） -->
+  <meta name="theme-color" content="#f5f7fa" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="居家体态健身" />
+  <link id="appIconLink" rel="icon" type="image/svg+xml" href="" />
+  <link id="appleIconLink" rel="apple-touch-icon" href="" />
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+      --bg-outer: #eef2f6;
+      --bg-shell: #f5f7fa;
+      --bg-card: #ffffff;
+      --bg-soft: #f8fafc;
+      --bg-elev: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-1: #0f172a;
+      --text-2: #475569;
+      --text-3: #94a3b8;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --primary-shadow: rgba(37, 99, 235, 0.22);
+
+      --teal: #059669;
+      --teal-soft: #ecfdf5;
+      --teal-border: #a7f3d0;
+      --teal-shadow: rgba(5, 150, 105, 0.2);
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-shadow: rgba(217, 119, 6, 0.22);
+
+      --sky-text: #0369a1;
+      --sky-soft: #f0f9ff;
+      --sky-border: #bae6fd;
+
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-title: #b45309;
+      --warn-text: #92400e;
+
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+
+      --card-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-1);
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    body { display: flex; justify-content: center; }
+    body.ob-open { overflow: hidden; }
+    button, input { font-family: inherit; color: inherit; background: none; border: none; outline: none; }
+    button { cursor: pointer; }
+    button:active { transform: scale(0.98); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .hidden { display: none !important; }
+
+    /* App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 448px;
+      min-height: 100vh;
+      background: var(--bg-shell);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(76px + var(--safe-bottom));
+    }
+    .app-shell.in-subpage {
+      padding-bottom: calc(20px + var(--safe-bottom));
+    }
+    @media (min-width: 480px) {
+      .app-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+      }
+    }
+
+    /* Sticky Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    }
+    .header-titles { min-width: 0; }
+    .header-title { font-size: 15px; font-weight: 700; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-subtitle { font-size: 11px; color: var(--text-2); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .mini-timer-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      color: var(--primary); font-size: 11.5px; font-weight: 700;
+      flex-shrink: 0;
+      animation: softPulse 1.6s ease-in-out infinite;
+    }
+    .mini-timer-pill.cardio-work { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .mini-timer-pill.cardio-rest { background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal); }
+    @keyframes softPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+
+    /* Tab Panels */
+    .tab-panel { flex: 1; display: flex; flex-direction: column; padding: 14px 14px 20px; gap: 13px; }
+
+    /* Full-Screen Native Sub-Pages */
+    .subpage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-shell);
+      min-height: calc(100vh - var(--safe-top));
+    }
+    .subpage-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 52px;
+    }
+    .subpage-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .subpage-back-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 6px 10px 6px 7px; border-radius: 10px;
+      background: var(--bg-elev); color: var(--text-1);
+      font-size: 12.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    }
+    .subpage-title {
+      font-size: 14.5px; font-weight: 700; color: var(--text-1);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .subpage-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .subpage-action-btn {
+      padding: 6px 10px; border-radius: 10px;
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      color: var(--primary); font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    }
+    .subpage-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 14px 24px;
+      gap: 13px;
+    }
+
+    /* Card Surface */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: var(--card-shadow);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--text-1); }
+    .mini-badge {
+      padding: 3px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 600;
+      background: var(--primary-soft); color: var(--primary);
+      border: 1px solid var(--primary-border);
+      white-space: nowrap;
+    }
+    .mini-badge.teal { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border); }
+    .mini-badge.amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+
+    /* Tab 1: 今日开练 */
+    .segmented {
+      background: #e9eff6;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .segmented.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-btn {
+      padding: 8px 5px; border-radius: 10px; text-align: center;
+      color: var(--text-2); transition: all 0.16s ease; min-width: 0;
+    }
+    .seg-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .seg-sub { font-size: 9.5px; opacity: 0.86; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .seg-btn.active { background: var(--bg-card); color: var(--primary); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+    .seg-btn.active-alt { background: var(--bg-card); color: var(--teal); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+    .seg-btn.active-cardio { background: var(--bg-card); color: var(--amber); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+
+    .progress-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .progress-title { font-size: 12.5px; font-weight: 700; color: var(--text-1); }
+    .progress-count { font-size: 11.5px; font-weight: 700; color: var(--primary); }
+    .progress-count.alt { color: var(--teal); }
+    .progress-count.cardio { color: var(--amber); }
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--bg-elev); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #0ea5e9); transition: width 0.25s ease; }
+    .progress-fill.alt { background: linear-gradient(90deg, #059669, #10b981); }
+    .progress-fill.cardio { background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .progress-foot { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-2); }
+    .link-btn { font-size: 11px; color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; padding: 2px 4px; }
+
+    /* Rest Timer */
+    .timer-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .timer-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--text-1); }
+    .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--primary); flex-shrink: 0; }
+    .dot.teal { background: var(--teal); }
+    .dot.sky { background: #0284c7; }
+    .dot.amber { background: var(--amber); }
+    .timer-presets { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .preset-btn, .hiit-preset-btn {
+      padding: 4px 8px; border-radius: 7px; font-size: 10.5px; font-weight: 600;
+      background: var(--bg-elev); border: 1px solid transparent; color: var(--text-2);
+    }
+    .preset-btn.active { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+    .hiit-preset-btn.active { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .hiit-current-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 10px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      font-size: 11.5px; font-weight: 600; color: var(--text-1);
+    }
+    .hiit-current-row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hiit-toggle {
+      padding: 7px 15px; border-radius: 9px; background: var(--amber);
+      color: #fff; font-size: 12px; font-weight: 700;
+      box-shadow: 0 3px 10px var(--amber-shadow);
+    }
+    .hiit-toggle.is-rest { background: var(--teal); box-shadow: 0 3px 10px var(--teal-shadow); }
+    .hiit-toggle.is-prep { background: var(--primary); box-shadow: 0 3px 10px var(--primary-shadow); }
+
+    /* Progress Bar Action Pill (编排动作) */
+    .progress-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .editor-open-btn {
+      padding: 3px 9px; border-radius: 999px;
+      background: var(--amber-soft); border: 1px solid var(--amber-border);
+      color: var(--amber); font-size: 10.5px; font-weight: 700; white-space: nowrap;
+    }
+
+    /* Detail Page HIIT Auto Follow-Along Banner */
+    .detail-hiit-bar {
+      position: sticky;
+      top: 52px;
+      z-index: 34;
+      background: linear-gradient(90deg, #fffbeb, #fef3c7);
+      border-bottom: 1.5px solid var(--amber-border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.12);
+    }
+    .detail-hiit-bar.is-prep {
+      background: linear-gradient(90deg, #eff6ff, #dbeafe);
+      border-bottom-color: var(--primary-border);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+    }
+    .detail-hiit-bar.is-rest {
+      background: linear-gradient(90deg, #ecfdf5, #d1fae5);
+      border-bottom-color: var(--teal-border);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
+    }
+    .dh-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .dh-count {
+      min-width: 48px;
+      text-align: center;
+      padding: 3px 7px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1.15;
+      flex-shrink: 0;
+    }
+    .detail-hiit-bar.is-prep .dh-count { color: var(--primary); font-size: 22px; min-width: 40px; }
+    .detail-hiit-bar.is-rest .dh-count { color: var(--teal); }
+    .dh-meta { min-width: 0; }
+    .dh-phase { font-size: 12px; font-weight: 800; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dh-sub { font-size: 10.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dh-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .dh-btn {
+      padding: 5px 8px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(15, 23, 42, 0.12);
+      color: var(--text-1); font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .dh-btn.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+
+    /* Subpage: Cardio Plan Editor */
+    .editor-list { display: flex; flex-direction: column; gap: 8px; }
+    .editor-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 10px; border-radius: 12px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+    }
+    .editor-idx {
+      min-width: 28px; height: 28px; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid var(--amber-border);
+      color: var(--amber); font-size: 11.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .editor-info { flex: 1; min-width: 0; }
+    .editor-name { font-size: 13px; font-weight: 700; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .editor-sub { font-size: 10.5px; color: var(--text-3); margin-top: 2px; }
+    .editor-ops { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .ed-op-btn {
+      min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px;
+      background: #ffffff; border: 1px solid var(--border);
+      color: var(--text-2); font-size: 11.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .ed-op-btn:disabled { opacity: 0.35; cursor: default; }
+    .ed-op-btn.del { color: var(--danger); }
+    .ed-op-btn.del:hover { background: var(--danger-soft); border-color: #fecaca; }
+    .ed-add-row {
+      width: 100%; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .ed-add-row:hover { border-color: var(--amber-border); background: var(--amber-soft); }
+    .ed-add-pill {
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--amber-soft); border: 1px solid var(--amber-border);
+      color: var(--amber); font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    .timer-body { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .timer-display { font-size: 28px; font-weight: 800; letter-spacing: 0.03em; color: var(--text-1); }
+    .timer-controls { display: flex; align-items: center; gap: 5px; }
+    .timer-adj {
+      padding: 7px 8px; border-radius: 9px; background: var(--bg-elev);
+      border: 1px solid var(--border); color: var(--text-2); font-size: 11px; font-weight: 700;
+    }
+    .timer-toggle {
+      padding: 7px 14px; border-radius: 9px; background: var(--primary);
+      color: #fff; font-size: 12px; font-weight: 700;
+      box-shadow: 0 3px 10px var(--primary-shadow);
+    }
+    .timer-reset {
+      padding: 7px; border-radius: 9px; background: var(--bg-elev);
+      border: 1px solid var(--border); color: var(--text-2);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Workout Exercise Cards */
+    .workout-list { display: flex; flex-direction: column; gap: 11px; }
+    .workout-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: var(--card-shadow);
+    }
+    .w-header-btn {
+      width: 100%; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 2px 0;
+    }
+    .w-header-btn:hover .w-name { color: var(--primary); }
+    .w-header-main { min-width: 0; flex: 1; }
+    .w-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
+    .role-chip {
+      padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700;
+      background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border);
+    }
+    .role-chip.alt { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border); }
+    .role-chip.cardio { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .w-name { font-size: 14px; font-weight: 700; color: var(--text-1); transition: color 0.15s; }
+    .w-meta { font-size: 11px; color: var(--text-2); line-height: 1.4; }
+    .w-chevron { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--text-3); flex-shrink: 0; }
+
+    .weight-row {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px;
+    }
+    .weight-lbl { font-size: 11px; color: var(--text-2); flex-shrink: 0; }
+    .weight-input { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-1); }
+    .weight-input::placeholder { color: var(--text-3); font-weight: 400; }
+
+    .sets-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 9px; border-top: 1px solid var(--bg-elev);
+    }
+    .set-circles { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .set-circle {
+      width: 38px; height: 38px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+      background: var(--bg-soft); border: 1.5px solid var(--border-strong); color: var(--text-2);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .set-circle.done { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 3px 10px var(--primary-shadow); }
+    .set-circle.done-alt { background: var(--teal); border-color: var(--teal); color: #fff; box-shadow: 0 3px 10px var(--teal-shadow); }
+    .set-circle.done-cardio { background: var(--amber); border-color: var(--amber); color: #fff; box-shadow: 0 3px 10px var(--amber-shadow); }
+    .set-circle.wide { width: auto; min-width: 48px; padding: 0 10px; font-size: 11px; }
+    .rest-chip {
+      flex-shrink: 0; padding: 6px 10px; border-radius: 10px;
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      color: var(--primary); font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .rest-chip.alt { background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal); }
+    .rest-chip.cardio { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+
+    .finish-btn {
+      width: 100%; padding: 14px 16px; border-radius: 14px;
+      background: var(--primary); color: #fff;
+      font-size: 14px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      box-shadow: 0 6px 18px var(--primary-shadow);
+      margin-top: 2px;
+    }
+    .finish-btn.alt { background: var(--teal); box-shadow: 0 6px 18px var(--teal-shadow); }
+    .finish-btn.cardio { background: var(--amber); box-shadow: 0 6px 18px var(--amber-shadow); }
+
+    /* Tab 2: 动作库 */
+    .lib-group { display: flex; flex-direction: column; gap: 8px; }
+    .lib-group-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px; }
+    .lib-group-title { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+    .lib-group-count { font-size: 11px; color: var(--text-3); font-weight: 600; }
+
+    .lib-item {
+      width: 100%; text-align: left;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 15px; padding: 13px 14px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: var(--card-shadow);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .lib-item:hover { border-color: var(--primary-border); background: #fafcff; }
+    .lib-idx {
+      min-width: 34px; height: 34px; padding: 0 6px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; flex-shrink: 0;
+      background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border);
+    }
+    .lib-idx.sky { background: var(--sky-soft); color: var(--sky-text); border-color: var(--sky-border); }
+    .lib-idx.teal { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border); }
+    .lib-idx.amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .lib-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .lib-name { font-size: 14px; font-weight: 700; color: var(--text-1); }
+    .lib-meta { font-size: 11px; color: var(--text-2); }
+    .lib-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1px; }
+    .lib-tag { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 500; background: var(--bg-elev); color: var(--text-2); }
+    .lib-arrow { color: var(--text-3); font-size: 18px; font-weight: 600; flex-shrink: 0; }
+
+    /* Tab 3: 设置（清爽折叠菜单） */
+    .menu-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+    }
+    .menu-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 15px;
+      text-align: left;
+      background: var(--bg-card);
+      transition: background 0.14s;
+    }
+    .menu-row + .menu-row { border-top: 1px solid var(--bg-elev); }
+    .menu-row:hover { background: var(--bg-soft); }
+    .menu-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .menu-icon {
+      width: 36px; height: 36px; border-radius: 11px;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .menu-icon.blue { background: var(--primary-soft); color: var(--primary); }
+    .menu-icon.teal { background: var(--teal-soft); color: var(--teal); }
+    .menu-icon.sky { background: var(--sky-soft); color: var(--sky-text); }
+    .menu-label { font-size: 14.5px; font-weight: 700; color: var(--text-1); }
+    .menu-desc { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+    .menu-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .menu-value { font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+    .menu-chevron { font-size: 18px; color: var(--text-3); font-weight: 600; line-height: 1; }
+    .settings-note { font-size: 11.5px; color: var(--text-3); text-align: center; padding: 4px 10px; line-height: 1.5; }
+
+    /* Subpage: Member Switcher */
+    .member-list { display: flex; flex-direction: column; gap: 11px; }
+    .member-option {
+      width: 100%; text-align: left;
+      background: var(--bg-card); border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: var(--card-shadow);
+      transition: all 0.15s ease;
+    }
+    .member-option.active {
+      background: var(--primary-soft); border-color: var(--primary);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+    }
+    .member-opt-name { font-size: 17px; font-weight: 800; color: var(--text-1); }
+    .member-opt-desc { font-size: 12px; color: var(--text-2); margin-top: 4px; line-height: 1.45; }
+    .member-badge {
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+      background: var(--bg-elev); color: var(--text-2); flex-shrink: 0;
+    }
+    .member-option.active .member-badge { background: var(--primary); color: #fff; }
+
+    /* Subpage: Calendar */
+    .stats-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 10px;
+      box-shadow: var(--card-shadow);
+    }
+    .stat-lbl { font-size: 10.5px; color: var(--text-2); }
+    .stat-row { margin-top: 5px; display: flex; align-items: baseline; gap: 3px; }
+    .stat-num { font-size: 21px; font-weight: 800; color: var(--text-1); }
+    .stat-num.primary { color: var(--primary); }
+    .stat-num.teal { color: var(--teal); }
+    .stat-unit { font-size: 10px; color: var(--text-2); }
+    .stat-sub { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+
+    .cal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cal-nav-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 6px 10px; border-radius: 10px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      color: var(--text-1); font-size: 12px; font-weight: 700;
+    }
+    .cal-month-title { font-size: 15px; font-weight: 800; color: var(--text-1); }
+    .cal-legend { display: flex; align-items: center; gap: 12px; font-size: 11px; color: var(--text-2); padding: 0 2px; }
+    .cal-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-wd { font-size: 11px; font-weight: 700; color: var(--text-3); padding: 4px 0; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-cell-empty { height: 46px; }
+    .cal-day {
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-1);
+      background: transparent;
+      border: 1.5px solid transparent;
+      transition: all 0.14s ease;
+    }
+    .cal-day:hover { background: var(--bg-elev); }
+    .cal-day.is-today { border-color: var(--primary); color: var(--primary); font-weight: 800; }
+    .cal-day.has-record { background: var(--bg-soft); }
+    .cal-day.is-selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 4px 10px var(--primary-shadow);
+    }
+    .cal-dots { display: flex; align-items: center; justify-content: center; gap: 3px; height: 6px; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 999px; background: var(--primary); }
+    .cal-dot.teal { background: var(--teal); }
+    .cal-dot.amber { background: var(--amber); }
+    .cal-day.is-selected .cal-dot { background: #ffffff; }
+    .cal-day.is-selected .cal-dot.teal { background: #a7f3d0; }
+    .cal-day.is-selected .cal-dot.amber { background: #fde68a; }
+
+    .history-list { display: flex; flex-direction: column; gap: 7px; }
+    .history-empty { font-size: 12px; color: var(--text-3); text-align: center; padding: 14px 6px; }
+    .history-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--border);
+    }
+    .history-item.clickable { width: 100%; text-align: left; }
+    .history-item.clickable:hover { border-color: var(--primary-border); background: #fafcff; }
+    .h-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+    .h-badge { padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: var(--primary-soft); color: var(--primary); }
+    .h-badge.alt { background: var(--teal-soft); color: var(--teal); }
+    .h-badge.cardio { background: var(--amber-soft); color: var(--amber); }
+    .h-ratio { font-size: 11px; color: var(--text-2); font-weight: 600; }
+    .h-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .h-date { font-size: 11px; color: var(--text-2); }
+    .h-del {
+      width: 24px; height: 24px; border-radius: 7px; color: var(--text-3); font-size: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .h-del:hover { background: var(--danger-soft); color: var(--danger); }
+
+    /* Subpage: Posture */
+    .posture-item { padding: 12px; border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--border); }
+    .p-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .p-title { font-size: 12.5px; font-weight: 700; color: var(--text-1); line-height: 1.35; }
+    .p-tag {
+      font-size: 10px; font-weight: 700; color: var(--primary);
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      padding: 2px 6px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
+    }
+    .p-desc { font-size: 12px; line-height: 1.6; color: var(--text-2); }
+
+    /* Subpage: Action Detail Media Stage */
+    .media-stage {
+      position: relative;
+      width: 100%;
+      flex-shrink: 0;
+      background-color: #eef2f6;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+    }
+    .media-stage.is-empty {
+      min-height: 250px;
+      background-color: #f1f5f9;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+      background-size: 24px 24px;
+      padding: 40px 14px 18px;
+      align-items: center;
+    }
+    .media-stage.is-empty.has-clips { padding-bottom: 14px; }
+    .media-stage:not(.is-empty) .reticle { display: none; }
+    .reticle { position: absolute; width: 16px; height: 16px; border: 0 solid #94a3b8; pointer-events: none; z-index: 2; }
+    .reticle.tl { top: 9px; left: 9px; border-width: 2px 0 0 2px; border-top-left-radius: 5px; }
+    .reticle.tr { top: 9px; right: 9px; border-width: 2px 2px 0 0; border-top-right-radius: 5px; }
+    .reticle.bl { bottom: 9px; left: 9px; border-width: 0 0 2px 2px; border-bottom-left-radius: 5px; }
+    .reticle.br { bottom: 9px; right: 9px; border-width: 0 2px 2px 0; border-bottom-right-radius: 5px; }
+    .stage-hud {
+      position: absolute; top: 10px; left: 12px; right: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      z-index: 5; pointer-events: none;
+    }
+    .stage-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border); color: var(--text-1);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .stage-pill-accent { color: var(--primary); background: rgba(239, 246, 255, 0.95); border-color: var(--primary-border); pointer-events: auto; cursor: pointer; }
+    .stage-card {
+      position: relative; z-index: 2; width: 100%; max-width: 325px;
+      padding: 15px 14px; border-radius: 15px;
+      background: rgba(255, 255, 255, 0.95); border: 1.5px dashed #94a3b8;
+      text-align: center; display: flex; flex-direction: column; align-items: center; gap: 5px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .stage-icon {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      color: var(--primary); display: flex; align-items: center; justify-content: center; margin-bottom: 2px;
+    }
+    .stage-ex-name { font-size: 13.5px; font-weight: 700; color: var(--text-1); }
+    .stage-main { font-size: 11.5px; font-weight: 600; color: var(--text-2); }
+    .stage-sub { font-size: 10.5px; color: var(--text-3); line-height: 1.45; }
+    .stage-slot {
+      margin-top: 3px; padding: 3px 8px; border-radius: 6px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      font-size: 10px; color: var(--text-2); word-break: break-all;
+    }
+
+    /* HD Video Viewport & Control Dock */
+    #stageContent {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-viewport {
+      position: relative;
+      width: 100%;
+      height: clamp(220px, 34vh, 300px);
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .stage-video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #e2e8f0;
+    }
+    .video-paused-badge {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.58);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      transition: opacity 0.16s ease;
+    }
+    .video-controls {
+      width: 100%;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .video-seek-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .video-seek {
+      flex: 1;
+      height: 20px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+    .video-seek::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    .video-seek::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: -5px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+    }
+    .video-seek::-moz-range-track {
+      height: 4px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    .video-seek::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+    }
+    .video-time {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-width: 68px;
+      text-align: right;
+    }
+    .video-btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .vc-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 56px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 9px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+    }
+    .speed-btn {
+      padding: 4px 7px;
+      border-radius: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-2);
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+    .speed-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 1px 4px var(--primary-shadow);
+    }
+    .vc-fs-btn {
+      width: 32px;
+      height: 29px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .stage-media {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+    }
+    .stage-clip-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 8px 12px 10px;
+      background: #ffffff;
+      border-top: 1px solid var(--bg-elev);
+    }
+    .media-stage.is-empty .stage-clip-wrap {
+      background: transparent;
+      border-top: none;
+      padding: 12px 0 0;
+    }
+    .stage-clip-bar {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .stage-clip-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-2);
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .stage-clip-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px var(--primary-shadow);
+    }
+
+    /* Full-Screen Zoom Lightbox (Video + Image) */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(248, 250, 252, 0.98);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(56px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
+      gap: 12px;
+    }
+    .lightbox-topbar {
+      position: absolute;
+      top: calc(12px + var(--safe-top));
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lightbox-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lightbox-close {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+      font-size: 12.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .lightbox-media-host {
+      position: relative;
+      width: 100%;
+      max-width: 96vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-video {
+      width: 100%;
+      max-width: 96vw;
+      max-height: 62vh;
+      object-fit: contain;
+      background: #e2e8f0;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+      display: block;
+      cursor: pointer;
+    }
+    .lightbox-img {
+      width: min(92vw, 480px);
+      max-height: 66vh;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    .lightbox-controls {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .lightbox-clip-bar {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+    }
+    .lightbox-hint { font-size: 11px; color: var(--text-3); text-align: center; }
+
+    .detail-content-wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .cat-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; margin-bottom: 4px; border: 1px solid transparent; }
+    .cat-sky { background: var(--sky-soft); color: var(--sky-text); border-color: var(--sky-border); }
+    .cat-blue { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .cat-teal { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border); }
+    .cat-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .detail-title { font-size: 16.5px; font-weight: 800; color: var(--text-1); line-height: 1.3; }
+    .equip-chip {
+      padding: 5px 9px; border-radius: 9px; background: var(--bg-elev);
+      border: 1px solid var(--border); font-size: 10.5px; color: var(--text-2);
+      flex-shrink: 0; max-width: 44%; text-align: right; line-height: 1.3;
+    }
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .metric-box { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 11px; padding: 8px; min-width: 0; }
+    .metric-label { font-size: 10px; color: var(--text-2); }
+    .metric-value { font-size: 11.5px; font-weight: 700; color: var(--text-1); margin-top: 3px; line-height: 1.32; word-break: break-word; }
+    .metric-value.accent { color: var(--primary); }
+    .mini-label { font-size: 11px; font-weight: 700; color: var(--text-2); margin-bottom: 5px; }
+    .tags-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .target-tag { padding: 3px 9px; border-radius: 999px; font-size: 11px; background: var(--bg-elev); border: 1px solid var(--border); color: var(--text-2); font-weight: 500; }
+    .cue-text { font-size: 12.5px; line-height: 1.65; color: var(--text-2); }
+    .cue-text strong { color: var(--text-1); }
+    .anti-error { border-radius: 12px; background: var(--warn-bg); border: 1px solid var(--warn-border); padding: 12px; }
+    .anti-error-title { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--warn-title); margin-bottom: 4px; }
+    .anti-error-text { font-size: 12px; line-height: 1.6; color: var(--warn-text); }
+    .detail-stepper { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 20px; }
+    .step-btn {
+      padding: 11px 12px; border-radius: 12px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-1); font-size: 12.5px; font-weight: 700;
+      box-shadow: var(--card-shadow);
+    }
+
+    /* First-Launch Onboarding */
+    .onboarding-overlay {
+      position: fixed; inset: 0; z-index: 80;
+      display: flex; justify-content: center; align-items: center;
+      background: var(--bg-shell);
+      padding: calc(20px + var(--safe-top)) 18px calc(20px + var(--safe-bottom));
+    }
+    .onboarding-box { width: 100%; max-width: 390px; display: flex; flex-direction: column; gap: 18px; text-align: center; }
+    .ob-logo {
+      width: 56px; height: 56px; border-radius: 18px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #fff; margin: 0 auto;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.25);
+    }
+    .ob-title { font-size: 21px; font-weight: 800; color: var(--text-1); }
+    .ob-sub { font-size: 13px; color: var(--text-2); line-height: 1.5; margin-top: -10px; }
+    .ob-cards { display: flex; flex-direction: column; gap: 11px; }
+    .ob-card {
+      text-align: left; width: 100%;
+      background: var(--bg-card); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: var(--card-shadow);
+    }
+    .ob-card:hover { border-color: var(--primary); }
+    .ob-card-name { font-size: 17px; font-weight: 800; color: var(--text-1); }
+    .ob-card-desc { font-size: 12px; color: var(--text-2); margin-top: 3px; line-height: 1.4; }
+    .ob-arrow {
+      width: 32px; height: 32px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 17px; font-weight: 700; flex-shrink: 0;
+    }
+    .ob-note { font-size: 11.5px; color: var(--text-3); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 448px; z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 8px max(8px, var(--safe-bottom));
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    }
+    .nav-tab {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 5px 4px; border-radius: 12px;
+      font-size: 11px; font-weight: 600; color: var(--text-3);
+    }
+    .nav-tab.active { color: var(--primary); font-weight: 700; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: calc(64px + var(--safe-top)); left: 50%;
+      transform: translate(-50%, -10px); z-index: 90; pointer-events: none;
+      opacity: 0; transition: opacity 0.25s, transform 0.25s; max-width: calc(100vw - 28px);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast-inner {
+      background: #0f172a; color: #ffffff;
+      font-size: 12px; font-weight: 600; padding: 9px 15px; border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
+      display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+    }
+    .toast-dot { width: 7px; height: 7px; border-radius: 999px; background: #60a5fa; flex-shrink: 0; }
+    .toast-dot.success { background: #34d399; }
+
+    /* Auto-Update Version Pill & Modal */
+    .version-bar { display: flex; justify-content: center; margin-top: 2px; }
+    .version-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-2); font-size: 11.5px; font-weight: 600;
+      box-shadow: var(--card-shadow);
+    }
+    .version-pill:hover { border-color: var(--primary-border); color: var(--primary); }
+    .update-overlay {
+      position: fixed; inset: 0; z-index: 110;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+    }
+    .update-card {
+      width: 100%; max-width: 390px; max-height: 88vh; overflow-y: auto;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px;
+      display: flex; flex-direction: column; gap: 13px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+    }
+    .update-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .update-title { font-size: 17px; font-weight: 800; color: var(--text-1); margin-top: 6px; }
+    .update-sub { font-size: 11.5px; color: var(--text-2); margin-top: 3px; line-height: 1.45; }
+    .update-x {
+      width: 30px; height: 30px; border-radius: 999px;
+      background: var(--bg-elev); color: var(--text-2);
+      font-size: 18px; font-weight: 600; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .update-notes {
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 13px; padding: 11px 13px;
+    }
+    .update-notes-title { font-size: 11.5px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .update-notes-list { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-2); line-height: 1.5; }
+    .update-notes-list li { display: flex; align-items: flex-start; gap: 7px; }
+    .update-notes-list li::before {
+      content: ""; width: 5px; height: 5px; border-radius: 999px;
+      background: var(--primary); margin-top: 7px; flex-shrink: 0;
+    }
+    .update-progress-box {
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      border-radius: 13px; padding: 11px 13px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .update-perm-box {
+      background: var(--warn-bg); border: 1px solid var(--warn-border);
+      border-radius: 13px; padding: 11px 13px; font-size: 12px; color: var(--warn-text); line-height: 1.55;
+    }
+    .update-error-box {
+      background: var(--danger-soft); border: 1px solid #fecaca;
+      border-radius: 13px; padding: 10px 12px; font-size: 12px; color: var(--danger); line-height: 1.5;
+    }
+    .update-actions { display: flex; flex-direction: column; gap: 8px; }
+    .update-btn-primary {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      background: var(--primary); color: #fff; font-size: 13.5px; font-weight: 700;
+      box-shadow: 0 5px 14px var(--primary-shadow);
+    }
+    .update-btn-secondary {
+      width: 100%; padding: 10px 14px; border-radius: 12px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      color: var(--text-1); font-size: 12.5px; font-weight: 700;
+    }
+    .update-btn-ghost {
+      width: 100%; padding: 7px 12px; border-radius: 10px;
+      color: var(--text-3); font-size: 12px; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="appShell" class="app-shell">
+    <!-- 主顶部栏 -->
+    <header id="mainHeader" class="app-header">
+      <div class="header-left">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M8 4v16M16 4v16"/>
+          </svg>
+        </div>
+        <div class="header-titles">
+          <h1 id="headerTitle" class="header-title">今日开练</h1>
+          <p id="headerSubtitle" class="header-subtitle">加载中…</p>
+        </div>
+      </div>
+
+      <button id="miniTimerPill" class="mini-timer-pill hidden" type="button" aria-label="查看休息倒计时">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/>
+        </svg>
+        <span id="miniTimerText" class="mono">01:00</span>
+      </button>
+    </header>
+
+    <!-- TAB 1: 今日开练 -->
+    <main id="tab-workout" class="tab-panel">
+      <div id="modeSegmented" class="segmented cols-3"></div>
+
+      <section class="card" style="gap:8px;padding:12px 14px;">
+        <div class="progress-head">
+          <span id="sessionProgressTitle" class="progress-title">本轮进度</span>
+          <span id="sessionProgressText" class="progress-count mono">已完成 0 / 0 组</span>
+        </div>
+        <div class="progress-track"><div id="sessionProgressFill" class="progress-fill"></div></div>
+        <div class="progress-foot">
+          <span id="sessionProgressPct">完成度 0%</span>
+          <div class="progress-actions">
+            <button id="btnEditCardio" class="editor-open-btn hidden" type="button">编排动作</button>
+            <button id="btnClearSets" class="link-btn" type="button">清空本轮勾选</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="restTimerCard" class="card" style="gap:10px;">
+        <div class="timer-header">
+          <div class="timer-label"><span class="dot"></span><span>组间休息倒计时</span></div>
+          <div class="timer-presets">
+            <button data-preset="30" class="preset-btn" type="button">30s</button>
+            <button data-preset="45" class="preset-btn" type="button">45s</button>
+            <button data-preset="60" class="preset-btn" type="button">60s</button>
+            <button data-preset="90" class="preset-btn active" type="button">90s</button>
+            <button data-preset="120" class="preset-btn" type="button">120s</button>
+          </div>
+        </div>
+        <div class="timer-body">
+          <div id="timerDisplay" class="timer-display mono">01:30</div>
+          <div class="timer-controls">
+            <button id="btnTimerMinus" class="timer-adj" type="button">-15s</button>
+            <button id="btnTimerPlus" class="timer-adj" type="button">+15s</button>
+            <button id="btnTimerToggle" class="timer-toggle" type="button">开始</button>
+            <button id="btnTimerReset" class="timer-reset" type="button" aria-label="重置">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="hiitTimerCard" class="card hidden" style="gap:10px;">
+        <div class="timer-header">
+          <div class="timer-label">
+            <span id="hiitDot" class="dot amber"></span>
+            <span>燃脂间歇计时</span>
+            <span id="hiitPhasePill" class="mini-badge amber">训练中 · 1/10</span>
+          </div>
+          <div class="timer-presets">
+            <button data-hiit="30-15" class="hiit-preset-btn" type="button">30/15</button>
+            <button data-hiit="40-20" class="hiit-preset-btn active" type="button">40/20</button>
+            <button data-hiit="45-15" class="hiit-preset-btn" type="button">45/15</button>
+          </div>
+        </div>
+        <div id="hiitCurrentRow" class="hiit-current-row">
+          <span id="hiitCurrentEx">当前：燃1. 跳绳（基础双脚跳 / 无绳跳绳）</span>
+          <span id="hiitRuleHint" style="font-size:10.5px;color:var(--text-3);flex-shrink:0;">40s练 / 20s休</span>
+        </div>
+        <div class="timer-body">
+          <div id="hiitDisplay" class="timer-display mono">00:40</div>
+          <div class="timer-controls">
+            <button id="btnHiitNext" class="timer-adj" type="button">下一段</button>
+            <button id="btnHiitToggle" class="hiit-toggle" type="button">开始</button>
+            <button id="btnHiitReset" class="timer-reset" type="button" aria-label="重置燃脂计时">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div id="workoutList" class="workout-list"></div>
+
+      <button id="btnFinishWorkout" class="finish-btn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span id="finishBtnLabel">完成今日训练并打卡</span>
+      </button>
+    </main>
+
+    <!-- TAB 2: 动作库 -->
+    <main id="tab-library" class="tab-panel hidden">
+      <div id="libraryListWrap" style="display:flex;flex-direction:column;gap:14px;"></div>
+    </main>
+
+    <!-- TAB 3: 设置（清爽折叠 3 项菜单） -->
+    <main id="tab-settings" class="tab-panel hidden">
+      <section class="menu-group" aria-label="设置菜单">
+        <button id="openPageMember" class="menu-row" type="button">
+          <div class="menu-left">
+            <span class="menu-icon blue" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+            </span>
+            <div>
+              <div class="menu-label">当前训练成员</div>
+              <div class="menu-desc">一次选好长期记住，点击切换</div>
+            </div>
+          </div>
+          <div class="menu-right">
+            <span id="menuValMember" class="menu-value">有狐</span>
+            <span class="menu-chevron">›</span>
+          </div>
+        </button>
+
+        <button id="openPageCalendar" class="menu-row" type="button">
+          <div class="menu-left">
+            <span class="menu-icon teal" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </span>
+            <div>
+              <div class="menu-label">打卡日历</div>
+              <div class="menu-desc">按月查看每日打卡记录与统计</div>
+            </div>
+          </div>
+          <div class="menu-right">
+            <span id="menuValCalendar" class="menu-value">本月 0 次</span>
+            <span class="menu-chevron">›</span>
+          </div>
+        </button>
+
+        <button id="openPagePosture" class="menu-row" type="button">
+          <div class="menu-left">
+            <span class="menu-icon sky" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+            </span>
+            <div>
+              <div class="menu-label">体态纠偏与训练节奏</div>
+              <div class="menu-desc">专属纠偏清单与选重建议</div>
+            </div>
+          </div>
+          <div class="menu-right">
+            <span class="menu-value">4 项要点</span>
+            <span class="menu-chevron">›</span>
+          </div>
+        </button>
+      </section>
+
+      <p class="settings-note">全部数据离线保存在本机，换人可在「当前训练成员」中切换。</p>
+      <div class="version-bar">
+        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.0.0 · 检查更新</button>
+      </div>
+    </main>
+
+    <!-- 整页子界面 1: 动作详情 -->
+    <section id="page-detail" class="subpage hidden" aria-label="动作详情">
+      <div class="subpage-header">
+        <div class="subpage-left">
+          <button id="btnDetailBack" class="subpage-back-btn" type="button">‹ 返回</button>
+          <span id="detailHeaderTitle" class="subpage-title">动作详情</span>
+        </div>
+        <div class="subpage-right">
+          <button id="btnDetailRest" class="subpage-action-btn" type="button">⏱ 休60s</button>
+        </div>
+      </div>
+
+      <div id="detailHiitBar" class="detail-hiit-bar hidden" aria-live="polite">
+        <div class="dh-left">
+          <span id="dhCount" class="dh-count mono">5</span>
+          <div class="dh-meta">
+            <div id="dhPhase" class="dh-phase">准备开练 · 1/10</div>
+            <div id="dhSub" class="dh-sub">5-4-3-2-1 倒计时后开始</div>
+          </div>
+        </div>
+        <div class="dh-btns">
+          <button id="btnDetailHiitToggle" class="dh-btn" type="button">暂停</button>
+          <button id="btnDetailHiitSkip" class="dh-btn" type="button">下一段</button>
+          <button id="btnDetailHiitStop" class="dh-btn danger" type="button">结束</button>
+        </div>
+      </div>
+
+      <section id="detailMediaStage" class="media-stage" aria-label="动作标准示范">
+        <div class="reticle tl"></div><div class="reticle tr"></div>
+        <div class="reticle bl"></div><div class="reticle br"></div>
+        <div class="stage-hud">
+          <span class="stage-pill"><span id="stageDot" class="dot"></span><span id="stageHudLabel">有狐 · 1</span></span>
+          <button id="stageStatusBadge" class="stage-pill stage-pill-accent" type="button">全屏放大 ⤢</button>
+        </div>
+        <div id="stageContent"></div>
+        <div id="stageClipWrap" class="stage-clip-wrap hidden">
+          <div id="stageClipBar" class="stage-clip-bar"></div>
+        </div>
+      </section>
+
+      <div class="detail-content-wrap">
+        <article class="card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+            <div style="min-width:0;">
+              <span id="detailCatBadge" class="cat-badge cat-sky">上背体态</span>
+              <h2 id="detailTitle" class="detail-title">1. 沉肩高位下拉</h2>
+            </div>
+            <span id="detailEquip" class="equip-chip">高位下拉器+长拉杆</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box"><div class="metric-label">建议组次</div><div id="detailSets" class="metric-value">4组×8-12次</div></div>
+            <div class="metric-box"><div class="metric-label">组间休息</div><div id="detailRest" class="metric-value">休90秒</div></div>
+            <div class="metric-box"><div class="metric-label">目标肌群</div><div id="detailMuscles" class="metric-value accent">背阔肌/中下斜方</div></div>
+          </div>
+
+          <div>
+            <div class="mini-label">精准改善</div>
+            <div id="detailTags" class="tags-wrap"></div>
+          </div>
+
+          <p class="cue-text"><strong>执行要点：</strong><span id="detailCue"></span></p>
+
+          <div class="anti-error">
+            <div class="anti-error-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <span>体态防错提示</span>
+            </div>
+            <p id="detailAntiError" class="anti-error-text"></p>
+          </div>
+        </article>
+      </div>
+
+      <div id="detailStepper" class="detail-stepper">
+        <button id="btnDetailPrev" class="step-btn" type="button">← 上一个动作</button>
+        <button id="btnDetailNext" class="step-btn" type="button">下一个动作 →</button>
+      </div>
+    </section>
+
+    <!-- 整页子界面 2: 当前训练成员 -->
+    <section id="page-member" class="subpage hidden" aria-label="当前训练成员">
+      <div class="subpage-header">
+        <div class="subpage-left">
+          <button id="btnMemberBack" class="subpage-back-btn" type="button">‹ 设置</button>
+          <span class="subpage-title">当前训练成员</span>
+        </div>
+      </div>
+      <div class="subpage-body">
+        <div class="member-list">
+          <button id="memberOptYouhu" class="member-option" type="button">
+            <div>
+              <div class="member-opt-name">有狐</div>
+              <div class="member-opt-desc">9 个居家动作（A/B 交替）+ 10 动作高效燃脂日</div>
+            </div>
+            <span id="memberBadgeYouhu" class="member-badge">选择</span>
+          </button>
+
+          <button id="memberOptLiu" class="member-option" type="button">
+            <div>
+              <div class="member-opt-name">柳</div>
+              <div class="member-opt-desc">7 核心王牌 + 10 动作燃脂日 + 2 每日复位</div>
+            </div>
+            <span id="memberBadgeLiu" class="member-badge">选择</span>
+          </button>
+        </div>
+        <p class="settings-note">选好后会记住你的选择，下次打开 APP 直接进入对应的「今日开练」。</p>
+      </div>
+    </section>
+
+    <!-- 整页子界面 3: 打卡日历（仅当前成员） -->
+    <section id="page-calendar" class="subpage hidden" aria-label="打卡日历">
+      <div class="subpage-header">
+        <div class="subpage-left">
+          <button id="btnCalendarBack" class="subpage-back-btn" type="button">‹ 设置</button>
+          <span id="calPageTitle" class="subpage-title">打卡日历</span>
+        </div>
+        <div class="subpage-right">
+          <button id="btnCalToday" class="subpage-action-btn hidden" type="button">回本月</button>
+        </div>
+      </div>
+
+      <div class="subpage-body">
+        <div id="calStatsGrid" class="stats-grid-3"></div>
+
+        <section class="card" style="gap:10px;">
+          <div class="cal-header">
+            <button id="btnCalPrev" class="cal-nav-btn" type="button">↑ 上月</button>
+            <div id="calMonthTitle" class="cal-month-title">2026 年 12 月</div>
+            <button id="btnCalNext" class="cal-nav-btn" type="button">↓ 下月</button>
+          </div>
+          <div id="calLegend" class="cal-legend"></div>
+          <div class="cal-weekdays">
+            <span class="cal-wd">一</span><span class="cal-wd">二</span><span class="cal-wd">三</span>
+            <span class="cal-wd">四</span><span class="cal-wd">五</span><span class="cal-wd">六</span><span class="cal-wd">日</span>
+          </div>
+          <div id="calGrid" class="cal-grid"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 id="calDayTitle" class="card-title">当日打卡详情</h2>
+          </div>
+          <div id="calDayRecords" class="history-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">本月打卡速览</h2>
+            <span id="calMonthSummaryBadge" class="mini-badge">0 条</span>
+          </div>
+          <div id="calMonthList" class="history-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 整页子界面 4: 体态纠偏与训练节奏 -->
+    <section id="page-posture" class="subpage hidden" aria-label="体态纠偏与训练节奏">
+      <div class="subpage-header">
+        <div class="subpage-left">
+          <button id="btnPostureBack" class="subpage-back-btn" type="button">‹ 设置</button>
+          <span class="subpage-title">体态纠偏与训练节奏</span>
+        </div>
+      </div>
+
+      <div class="subpage-body">
+        <section class="card">
+          <div class="card-head">
+            <h2 id="postureCardTitle" class="card-title">专属体态纠偏核心清单</h2>
+            <span id="postureCardBadge" class="mini-badge">拉推比 3:1</span>
+          </div>
+          <div id="postureList" style="display:flex;flex-direction:column;gap:9px;"></div>
+        </section>
+
+        <section class="card" style="gap:7px;">
+          <div class="card-head">
+            <h2 id="rhythmTitle" class="card-title">训练节奏与选重建议</h2>
+            <span id="rhythmBadge" class="mini-badge teal">每周 3 次</span>
+          </div>
+          <p id="rhythmBody" class="cue-text"></p>
+        </section>
+      </div>
+    </section>
+
+    <!-- 整页子界面 5: 编排燃脂动作 -->
+    <section id="page-cardio-editor" class="subpage hidden" aria-label="编排燃脂动作">
+      <div class="subpage-header">
+        <div class="subpage-left">
+          <button id="btnCardioEditorBack" class="subpage-back-btn" type="button">‹ 燃脂日</button>
+          <span id="cardioEditorTitle" class="subpage-title">编排燃脂动作</span>
+        </div>
+        <div class="subpage-right">
+          <button id="btnCardioResetDefault" class="subpage-action-btn" type="button">恢复默认</button>
+        </div>
+      </div>
+
+      <div class="subpage-body">
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">当前编排顺序</h2>
+            <span id="cardioEditorCount" class="mini-badge amber">10 / 20 项</span>
+          </div>
+          <p class="settings-note" style="text-align:left;padding:0;">支持自由上下排序、复制重复同一个动作或删减（最少 1 项，最多 20 项）。</p>
+          <div id="cardioEditorList" class="editor-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">添加动作（全动作库任选）</h2>
+            <span class="mini-badge">可重复添加</span>
+          </div>
+          <div id="cardioEditorPool" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 底部导航（今日开练 → 动作库 → 设置） -->
+    <nav id="bottomNav" class="bottom-nav" aria-label="主导航">
+      <button data-tab="workout" class="nav-tab active" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>
+        </svg>
+        <span>今日开练</span>
+      </button>
+      <button data-tab="library" class="nav-tab" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+        <span>动作库</span>
+      </button>
+      <button data-tab="settings" class="nav-tab" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 首次打开成员选择页 -->
+  <div id="onboardingModal" class="onboarding-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+    <div class="onboarding-box">
+      <div class="ob-logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M8 4v16M16 4v16"/>
+        </svg>
+      </div>
+      <h1 id="obTitle" class="ob-title">欢迎使用居家体态健身</h1>
+      <p class="ob-sub">请选择你当前的训练成员，选好后下次打开会直接进入你的「今日开练」。</p>
+
+      <div class="ob-cards">
+        <button id="obPickYouhu" class="ob-card" type="button">
+          <div>
+            <div class="ob-card-name">有狐</div>
+            <div class="ob-card-desc">9 个居家动作（A/B 交替）+ 10 动作高效燃脂日</div>
+          </div>
+          <span class="ob-arrow">›</span>
+        </button>
+
+        <button id="obPickLiu" class="ob-card" type="button">
+          <div>
+            <div class="ob-card-name">柳</div>
+            <div class="ob-card-desc">7 核心王牌 + 10 动作燃脂日 + 2 每日复位</div>
+          </div>
+          <span class="ob-arrow">›</span>
+        </button>
+      </div>
+
+      <p class="ob-note">随时可以在底部「设置 → 当前训练成员」中切换。</p>
+    </div>
+  </div>
+
+  <!-- 全屏放大视频/图片灯箱 -->
+  <div id="mediaLightbox" class="lightbox-overlay hidden" role="dialog" aria-modal="true" aria-label="动作示范放大预览">
+    <div class="lightbox-topbar">
+      <div id="lightboxTitle" class="lightbox-title">动作示范</div>
+      <button id="btnLightboxClose" class="lightbox-close" type="button">关闭</button>
+    </div>
+    <div id="lightboxMediaHost" class="lightbox-media-host"></div>
+    <div id="lightboxControls" class="video-controls lightbox-controls hidden"></div>
+    <div id="lightboxClipBar" class="lightbox-clip-bar hidden"></div>
+    <div class="lightbox-hint">轻点画面播放/暂停 · 轻点空白处返回详情页</div>
+  </div>
+
+  <!-- 应用内自动更新弹窗 -->
+  <div id="updateModal" class="update-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
+    <div class="update-card">
+      <div class="update-head">
+        <div style="min-width:0;">
+          <span id="updateVersionBadge" class="mini-badge">发现新版本</span>
+          <h2 id="updateTitle" class="update-title">居家体态健身 · 版本更新</h2>
+          <p id="updateSub" class="update-sub">当前版本 v1.0.0 · 覆盖安装不丢训练与打卡记录</p>
+        </div>
+        <button id="btnCloseUpdate" class="update-x" type="button" aria-label="暂不更新">×</button>
+      </div>
+
+      <div class="update-notes">
+        <div class="update-notes-title">本次更新内容</div>
+        <ul id="updateNotesList" class="update-notes-list"></ul>
+      </div>
+
+      <div id="updateProgressWrap" class="update-progress-box hidden">
+        <div class="progress-head">
+          <span id="updateProgressLabel" style="font-size:12px;font-weight:700;color:var(--text-1);">正在连接高速通道…</span>
+          <span id="updateProgressPct" class="mono" style="font-size:12px;font-weight:800;color:var(--primary);">0%</span>
+        </div>
+        <div class="progress-track" style="background:rgba(37,99,235,0.16);"><div id="updateProgressFill" class="progress-fill"></div></div>
+        <div id="updateProgressBytes" style="font-size:11px;color:var(--text-2);"></div>
+      </div>
+
+      <div id="updatePermNotice" class="update-perm-box hidden">
+        <strong>新版安装包已下载就绪。</strong>首次应用内升级需开启「允许安装此来源应用」，开启后点下方按钮即可直接覆盖安装（保留全部数据）。
+      </div>
+
+      <div id="updateErrorBox" class="update-error-box hidden"></div>
+
+      <div class="update-actions">
+        <button id="btnStartUpdate" class="update-btn-primary" type="button">立即下载并更新</button>
+        <button id="btnBrowserUpdate" class="update-btn-secondary" type="button">改用浏览器直接下载（免梯子）</button>
+        <button id="btnDismissUpdate" class="update-btn-ghost" type="button">暂不更新</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局轻提示 -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <div class="toast-inner">
+      <span id="toastDot" class="toast-dot"></span>
+      <span id="toastMsg">操作成功</span>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       0. PWA 配置 & Capacitor 原生能力桥接（100% 离线自包含）
+       ========================================================================= */
+    (function setupPWAAndNative() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><path d="M148 168v176M364 168v176M104 208v96M408 208v96M148 256h216" stroke="#ffffff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+      document.getElementById('appIconLink').href = iconUrl;
+      document.getElementById('appleIconLink').href = iconUrl;
+
+      try {
+        const manifest = {
+          name: '居家体态健身 · 有狐 & 柳',
+          short_name: '居家体态健身',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f5f7fa',
+          theme_color: '#ffffff',
+          orientation: 'portrait',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      try {
+        const sb = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
+        if (sb) {
+          sb.setStyle({ style: 'LIGHT' }).catch(() => {});
+          sb.setBackgroundColor({ color: '#ffffff' }).catch(() => {});
+        }
+      } catch (e) {}
+    })();
+
+    /* =========================================================================
+       1. 双人数据模型（有狐 9 动作 + 柳 7 核心 & 2 复位 + 共用 10 高效燃脂动作）
+       ========================================================================= */
+    const CARDIO_EXERCISES = [
+      {
+        id: 'cardio_jump_rope', badge: '燃1', cat: 'cardio',
+        name: '跳绳（基础双脚跳 / 无绳跳绳）', equip: '跳绳 / 无绳跳绳', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
+        muscles: '全身心肺 / 小腿与核心', tags: ['燃脂之王', '心率飙升', '零门槛'],
+        defaultWeight: '40s全力 / 无绳亦可', slot: 'media/cardio/01_jump_rope.mp4', mediaUrl: 'media/cardio/01_jump_rope.mp4',
+        cue: '双肘贴近体侧、沉肩不耸肩，仅靠手腕发力摇绳；前脚掌轻快起落，膝盖全程微屈有弹性，无需跳太高（离地2–3cm即可）。无绳或怕吵邻可换无绳空气跳绳。',
+        antiError: '绝不脚跟重砸地面或锁死膝盖；保持下巴微收、胸廓舒展，用均匀鼻吸口呼节奏坚持完整 40 秒。'
+      },
+      {
+        id: 'cardio_jumping_jacks', badge: '燃2', cat: 'cardio',
+        name: '标准开合跳', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
+        muscles: '全身大肌群 / 肩背心肺', tags: ['全身有氧', '极速升温', '动作直观'],
+        defaultWeight: '40s标准 / 膝敏感改侧点步', slot: 'media/cardio/02_jumping_jacks.mp4', mediaUrl: 'media/cardio/02_jumping_jacks.mp4',
+        cue: '双脚跳开略宽于肩，同时双臂沿身体两侧画弧举过头顶轻拍，随即跳回并拢落臂，全程保持轻快有弹性的节律。',
+        antiError: '双臂上举时主动沉肩远离耳朵，落地前脚掌缓冲、膝盖顺脚尖微外展防内扣；膝盖敏感时切换为快频侧点步开合。'
+      },
+      {
+        id: 'cardio_high_knees', badge: '燃3', cat: 'cardio',
+        name: '高抬腿冲刺跑', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
+        muscles: '心肺 / 髋屈肌与下腹', tags: ['心肺拉爆', '下腹激活', 'HIIT主力'],
+        defaultWeight: '40s高频抬膝', slot: 'media/cardio/03_high_knees.mp4', mediaUrl: 'media/cardio/03_high_knees.mp4',
+        cue: '保持上身直立、核心收紧，交替快速将大腿抬至与地面平行（接近髋部高度），双臂前后有力摆动配合呼吸。',
+        antiError: '不要为了抬腿而向后仰腰或含胸低头；前脚掌轻快着地缓冲，避免震脚跟。'
+      },
+      {
+        id: 'cardio_butt_kicks', badge: '燃4', cat: 'cardio',
+        name: '原地后踢腿快跑', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
+        muscles: '腘绳肌 / 下肢心肺', tags: ['高心率维持', '后链激活', '不伤膝'],
+        defaultWeight: '40s轻快勾腿', slot: 'media/cardio/04_butt_kicks.mp4', mediaUrl: 'media/cardio/04_butt_kicks.mp4',
+        cue: '原地快跑同时主动屈膝，用脚跟轻快勾向臀部方向，上身微前倾、沉肩摆臂，大腿垂直地面不向前甩。',
+        antiError: '保持骨盆稳定不塌腰撅臀，前脚掌柔和落地，避免重心后坐砸脚跟。'
+      },
+      {
+        id: 'cardio_fast_feet', badge: '燃5', cat: 'cardio',
+        name: '低重心快频小碎步冲刺', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
+        muscles: '臀腿耐力 / 全身心肺', tags: ['暴汗神器', '零腾空护膝', '极难做错'],
+        defaultWeight: '40s低重心冲刺', slot: 'media/cardio/05_fast_feet.mp4', mediaUrl: 'media/cardio/05_fast_feet.mp4',
+        cue: '双脚略宽于肩、屈髋屈膝压低重心（半蹲姿态），用前脚掌在原地以最快频率高频倒脚冲刺，双手于胸前保持警觉摆动。',
+        antiError: '膝盖顺脚尖微外展防内扣，全程保持低重心微屈膝绝不站直锁膝，背部挺直不弓腰。'
+      },
+      {
+        id: 'cardio_fast_squats', badge: '燃6', cat: 'cardio',
+        name: '快节奏深蹲（进阶轻深蹲跳）', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
+        muscles: '臀大肌 / 股四头肌', tags: ['大肌群耗能', '臀腿塑形', '防膝内扣'],
+        defaultWeight: '40s快蹲 / 进阶轻跳5cm', slot: 'media/cardio/06_fast_squats.mp4', mediaUrl: 'media/cardio/06_fast_squats.mp4',
+        cue: '双脚略宽于肩、脚尖外展约15°，以可控快节奏屈髋下蹲至大腿接近平行地面，脚跟发力起身；进阶可在起身顶峰轻跳离地约 5cm。',
+        antiError: '下蹲全程膝盖对准第 2、3 脚趾方向微外撑防内扣；起身顶峰留 1% 微松不向后锁死膝盖，保持胸挺不塌腰。'
+      },
+      {
+        id: 'cardio_squat_knee_drive', badge: '燃7', cat: 'cardio',
+        name: '深蹲交替提膝', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
+        muscles: '臀腿 / 腹斜肌与核心', tags: ['站姿收腰', '不伤腰颈', '高效燃脂'],
+        defaultWeight: '40s深蹲提膝', slot: 'media/cardio/07_squat_knee_drive.mp4', mediaUrl: 'media/cardio/07_squat_knee_drive.mp4',
+        cue: '完成一次标准徒手深蹲，起身站稳瞬间吐气收腹、主动将一侧膝盖高抬至腰腹高度，落回后再蹲起换另一侧交替循环。',
+        antiError: '提膝是靠腿与下腹主动上抬，绝不弯腰含胸低头去凑膝盖；蹲起时膝盖顺脚尖不内扣、落地微松不锁膝。'
+      },
+      {
+        id: 'cardio_scissor_jacks', badge: '燃8', cat: 'cardio',
+        name: '前后剪刀跳', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
+        muscles: '全身心肺 / 臀腿肩背', tags: ['前后平面跳跃', '高耗氧', '节奏明快'],
+        defaultWeight: '40s小步轻快交替', slot: 'media/cardio/08_scissor_jacks.mp4', mediaUrl: 'media/cardio/08_scissor_jacks.mp4',
+        cue: '双脚呈前后小弓步站立，跳起后在空中快速前后互换双脚，同时双臂交替上举或前后大摆动配合节律。',
+        antiError: '采用小步幅高频交替即可，不要跨太大步导致骨盆前倾塌腰；前脚掌轻快落地、沉肩不耸肩。'
+      },
+      {
+        id: 'cardio_boxing_punches', badge: '燃9', cat: 'cardio',
+        name: '高频直拳冲刺（拳击有氧）', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
+        muscles: '上肢 / 肩背与核心抗旋', tags: ['上肢暴汗', '零下肢冲击', '紧致大臂'],
+        defaultWeight: '40s全速左右直拳', slot: 'media/cardio/09_boxing_punches.mp4', mediaUrl: 'media/cardio/09_boxing_punches.mp4',
+        cue: '双脚微屈略宽于肩稳住底盘，双手护颊，呼气快速交替向前打出直拳（jab-cross），利用微幅转髋带力，拳收立刻回护下巴。',
+        antiError: '出拳终点手肘留微屈绝不超伸锁死；保持双肩下沉、核心收紧抗旋，不要大幅甩腰晃头。'
+      },
+      {
+        id: 'cardio_squat_press', badge: '燃10', cat: 'cardio',
+        name: '轻哑铃/徒手深蹲上推（Thruster）', equip: '徒手 或 2kg轻哑铃/壶铃', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
+        muscles: '全身80%大肌群', tags: ['安全版代谢王牌', '全身暴汗', '不趴地不塌腰'],
+        defaultWeight: '徒手 / 2kg壶铃或轻哑铃', slot: 'media/cardio/10_squat_press.mp4', mediaUrl: 'media/cardio/10_squat_press.mp4',
+        cue: '双手将轻哑铃/壶铃架于肩前（徒手亦可），先下蹲至舒适深度，再用臀腿起身惯性顺势将双臂垂直推过头顶，吐气发力后缓慢落回肩前接下次深蹲。',
+        antiError: '宁轻勿重！上推顶峰务必轻收下腹与肋骨，绝不顶腰反弓；全程保持沉肩、下蹲膝盖不内扣。'
+      }
+    ];
+    const CARDIO_MODE_ITEMS = [
+      { exId: 'cardio_jump_rope', role: '燃脂王牌' },
+      { exId: 'cardio_jumping_jacks', role: '全身有氧' },
+      { exId: 'cardio_high_knees', role: '心肺拉爆' },
+      { exId: 'cardio_butt_kicks', role: '后链跑' },
+      { exId: 'cardio_fast_feet', role: '暴汗护膝' },
+      { exId: 'cardio_fast_squats', role: '臀腿引擎' },
+      { exId: 'cardio_squat_knee_drive', role: '站姿收腰' },
+      { exId: 'cardio_scissor_jacks', role: '前后跳跃' },
+      { exId: 'cardio_boxing_punches', role: '拳击燃脂' },
+      { exId: 'cardio_squat_press', role: '全身收尾' }
+    ];
+
+    const USERS = {
+      youhu: {
+        id: 'youhu',
+        name: '有狐',
+        workoutSub: '有狐 · A/B 力量 + 燃脂日',
+        librarySub: '有狐 · 9 力量 + 10 燃脂（点击查看详情）',
+        settingsSub: '有狐 · 成员 / 打卡日历 / 体态要点',
+        defaultRest: 90,
+        categories: {
+          back:  { label: '上背体态', badgeClass: 'cat-sky', idxClass: 'sky', dotClass: 'sky' },
+          upper: { label: '上胸大臂', badgeClass: 'cat-blue', idxClass: '', dotClass: '' },
+          core:  { label: '燃脂核心', badgeClass: 'cat-teal', idxClass: 'teal', dotClass: 'teal' },
+          cardio: { label: '高效燃脂', badgeClass: 'cat-amber', idxClass: 'amber', dotClass: 'amber' }
+        },
+        exercises: [
+          {
+            id: 'lat_pulldown', badge: '1', cat: 'back',
+            name: '沉肩高位下拉', equip: '高位下拉器+长拉杆', sets: '4组×8-12次', setCount: 4, restSec: 90, rest: '休90秒',
+            muscles: '背阔肌/中下斜方', tags: ['上背厚度', '高低肩齐平', '圆肩矫正'],
+            defaultWeight: '配重中档', slot: 'media/youhu/01_lat_pulldown.mp4', mediaUrl: 'media/youhu/01_lat_pulldown.mp4',
+            cue: '先主动沉肩，再将长拉杆匀速拉至锁骨上方停顿1秒，控制离心缓慢回放。',
+            antiError: '先沉肩再下拉，盯紧左右双肩齐平防右肩偏低；躯干仅微后倾，切忌靠腰大幅后仰借力。'
+          },
+          {
+            id: 'barbell_row', badge: '2', cat: 'back',
+            name: '杠铃俯身划船', equip: '20kg杠铃+杠铃片', sets: '4组×8-10次', setCount: 4, restSec: 90, rest: '休90秒',
+            muscles: '中上背/背阔肌', tags: ['中上背强化', '肩胛后缩', '拉推比提升'],
+            defaultWeight: '20kg杆+片', slot: 'media/youhu/02_barbell_row.mp4', mediaUrl: 'media/youhu/02_barbell_row.mp4',
+            cue: '双脚与肩同宽微屈膝，屈髋约45°锁紧下背，将杠铃沿大腿前侧拉向下腹并夹紧肩胛。',
+            antiError: '屈髋锁紧下背，下巴微收目视斜下方绝不抬头；双手握距对称，杠铃起落保持水平。'
+          },
+          {
+            id: 'face_pull', badge: '3', cat: 'back',
+            name: '绳索面拉', equip: '高位下拉器+绳索', sets: '4组×15-20次', setCount: 4, restSec: 60, rest: '休60秒',
+            muscles: '肩后束/中下斜方', tags: ['圆肩', '肱骨内旋', '头前引'],
+            defaultWeight: '拉索轻中档', slot: 'media/shared/face_pull.mp4', mediaUrl: 'media/shared/face_pull.mp4',
+            cue: '滑轮齐额头高度，双手对握绳索向面部两侧拉开并外旋，充分挤压肩后束与中下斜方肌。',
+            antiError: '宁轻勿重，终点手背比手肘更靠后形成充分肩外旋；双肩下沉严禁耸肩代偿。'
+          },
+          {
+            id: 'incline_db_press', badge: '4', cat: 'upper',
+            name: '30度上斜哑铃卧推', equip: '可调节卧推凳+哑铃', sets: '4组×8-12次', setCount: 4, restSec: 90, rest: '休90秒',
+            muscles: '上胸/三角肌前束', tags: ['上胸增围', '左右对称'],
+            defaultWeight: '单只10–14kg', slot: 'media/youhu/04_incline_db_press.mp4', mediaUrl: 'media/youhu/04_incline_db_press.mp4',
+            cue: '凳面30°上斜，双脚踩实、肩胛后缩贴凳，大臂与躯干呈45-60°夹角垂直上推至微夹。',
+            antiError: '肩胛后缩贴紧凳面不前送，重量与次数严格以偏弱侧为准，确保左右轨迹对称。'
+          },
+          {
+            id: 'tricep_pushdown', badge: '5', cat: 'upper',
+            name: '绳索三头下压', equip: '高位下拉器+绳索', sets: '4组×12-15次', setCount: 4, restSec: 60, rest: '休60秒',
+            muscles: '肱三头肌', tags: ['大臂增围', '沉肩锁肘'],
+            defaultWeight: '拉索中档', slot: 'media/shared/cable_pushdown.mp4', mediaUrl: 'media/shared/cable_pushdown.mp4',
+            cue: '微屈膝站稳，大臂贴紧体侧锁死，仅靠小臂发力将绳索压直并在底部向两侧微掰绳头1秒。',
+            antiError: '大臂紧贴体侧锁死不动，严禁前后摆动借力；双肩下沉不耸肩，膝盖微松不锁死。'
+          },
+          {
+            id: 'preacher_curl', badge: '6', cat: 'upper',
+            name: '牧师凳哑铃弯举', equip: '卧推凳弯举垫+哑铃', sets: '4组×10-12次', setCount: 4, restSec: 60, rest: '休60秒',
+            muscles: '肱二头肌', tags: ['大臂前侧', '弱侧平衡'],
+            defaultWeight: '单只6–10kg', slot: 'media/youhu/06_preacher_curl.mp4', mediaUrl: 'media/youhu/06_preacher_curl.mp4',
+            cue: '坐姿将腋窝与上臂后侧贴紧弯举垫，二头孤立发力向上卷起，顶峰停顿1秒后慢放。',
+            antiError: '腋窝卡紧托垫切断腰背借力，下放离心放慢至3秒，左右手严格同重同次。'
+          },
+          {
+            id: 'barbell_rdl', badge: '7', cat: 'core',
+            name: '杠铃罗马尼亚硬拉', equip: '20kg杠铃+杠铃片', sets: '4组×8-10次', setCount: 4, restSec: 120, rest: '休120秒',
+            muscles: '腘绳肌/臀大肌', tags: ['后链燃脂', '骨盆中立'],
+            defaultWeight: '20kg杆+片', slot: 'media/youhu/07_barbell_rdl.mp4', mediaUrl: 'media/youhu/07_barbell_rdl.mp4',
+            cue: '双脚与髋同宽，膝微屈约15°固定，向后推臀俯身至杠铃到小腿中上段，夹臀直立起身。',
+            antiError: '膝微屈15°固定，杠铃贴腿垂直上下，起身顶峰只需夹臀回中立位，切忌锁死膝盖或反弓腰。'
+          },
+          {
+            id: 'dead_bug', badge: '8', cat: 'core',
+            name: '死虫式核心控制', equip: '瑜伽垫', sets: '3组×每侧8-10次', setCount: 3, restSec: 45, rest: '休45秒',
+            muscles: '腹横肌/深层核心', tags: ['骨盆前移', '腹横肌激活'],
+            defaultWeight: '徒手控制', slot: 'media/shared/dead_bug.mp4', mediaUrl: 'media/shared/dead_bug.mp4',
+            cue: '仰卧屈髋屈膝90°，双臂垂直上举，呼气收紧深层核心压实下腰，慢速同步伸展对侧手脚。',
+            antiError: '下腰部全程严丝合缝贴紧垫面，腰部一旦开始离开垫面拱起，立刻缩小腿部下放幅度。'
+          },
+          {
+            id: 'wall_chin_chest', badge: '9', cat: 'core',
+            name: '靠墙收下巴与门框展胸', equip: '徒手靠墙与门框', sets: '3组×10次+各30秒', setCount: 3, restSec: 45, rest: '休45秒',
+            muscles: '深层颈屈肌/胸小肌', tags: ['头前引', '胸小肌紧绷', '每日热身'],
+            defaultWeight: '每日热身', slot: 'media/shared/wall_chin_tuck.mp4',
+            mediaClips: [
+              { label: '靠墙收下巴', url: 'media/shared/wall_chin_tuck.mp4', slot: 'media/shared/wall_chin_tuck.mp4' },
+              { label: '门框展胸', url: 'media/shared/doorway_chest_stretch.mp4', slot: 'media/shared/doorway_chest_stretch.mp4' }
+            ],
+            cue: '① 靠墙收下巴：后脑勺与上背轻贴墙，下巴水平向后平移挤出双下巴停顿3–5秒，做10次；② 门框展胸：小臂抵门框呈90°，身体微前倾拉开胸小肌与肩前束，各保持30秒。',
+            antiError: '靠墙收下巴务必水平后缩，绝不低头或仰头；门框展胸时保持沉肩、微收下腹不塌腰前顶。'
+          },
+          ...CARDIO_EXERCISES
+        ],
+        modes: [
+          {
+            key: 'A', label: '训练日 A', shortLabel: '训练日 A', sub: '上背+三头', isAlt: false,
+            items: [
+              { exId: 'wall_chin_chest', role: '热身' },
+              { exId: 'lat_pulldown', role: '主项' },
+              { exId: 'barbell_row', role: '主项' },
+              { exId: 'face_pull', role: '矫正' },
+              { exId: 'tricep_pushdown', role: '增围' },
+              { exId: 'dead_bug', role: '核心' }
+            ]
+          },
+          {
+            key: 'B', label: '训练日 B', shortLabel: '训练日 B', sub: '后链+上胸', isAlt: false,
+            items: [
+              { exId: 'wall_chin_chest', role: '热身' },
+              { exId: 'barbell_rdl', role: '主项' },
+              { exId: 'incline_db_press', role: '主项' },
+              { exId: 'face_pull', role: '矫正' },
+              { exId: 'preacher_curl', role: '增围' },
+              { exId: 'dead_bug', role: '核心' }
+            ]
+          },
+          {
+            key: 'cardio', label: '燃脂日', shortLabel: '燃脂日', sub: '10动作暴汗', isAlt: false, isCardio: true,
+            items: CARDIO_MODE_ITEMS
+          }
+        ],
+        postureTitle: '有狐 · 个人体态纠偏核心清单',
+        postureBadge: '拉推比 3:1',
+        postureItems: [
+          { title: '1. 头前引（2.5–3.5 cm）', tag: '水平收下巴', desc: '靠墙收下巴务必“水平向后平移”，绝不低头；杠铃划船与硬拉全程下巴微收，严禁抬头看镜子。' },
+          { title: '2. 轻度圆肩与肱骨内旋', tag: '面拉外旋 + 展胸', desc: '保持拉推比强化上背；绳索面拉宁轻勿重，终点手背比手肘更靠后；每次练前做门框展胸拉伸胸小肌。' },
+          { title: '3. 右肩略低 0.5–1 cm', tag: '双肩齐平 + 弱侧为准', desc: '高位下拉与杠铃划船盯紧双肩水平，防右肩下掉；上斜哑铃卧推与牧师凳弯举严格以偏弱侧重量和次数为准。' },
+          { title: '4. 骨盆轻度前移与微锁膝', tag: '微松膝 + 压实下腰', desc: '日常站立与硬拉顶峰刻意微松膝盖 1°–2° 不向后顶死；死虫式全程呼气将下腰部严丝合缝贴紧瑜伽垫。' }
+        ],
+        rhythmTitle: '有狐 · 训练节奏与渐进原则',
+        rhythmBadge: 'A/B 交替',
+        rhythmBody: '建议每周 3–4 次交替执行训练日 A / B，每次练前先完成靠墙收下巴与门框展胸。复合动作（下拉/划船/硬拉/上斜卧推）控制离心节奏，在动作不变形前提下循序渐进微增重量；8–12 周后可同机位复拍正侧照对比变化。'
+      },
+      liu: {
+        id: 'liu',
+        name: '柳',
+        workoutSub: '柳 · 力量 / 燃脂日 / 每日复位',
+        librarySub: '柳 · 7 核心 + 10 燃脂 + 2 复位',
+        settingsSub: '柳 · 成员 / 打卡日历 / 体态要点',
+        defaultRest: 60,
+        categories: {
+          upper: { label: '上肢体态', badgeClass: 'cat-sky', idxClass: 'sky', dotClass: 'sky' },
+          core:  { label: '核心臀腿', badgeClass: 'cat-blue', idxClass: '', dotClass: '' },
+          cardio: { label: '高效燃脂', badgeClass: 'cat-amber', idxClass: 'amber', dotClass: 'amber' },
+          reset: { label: '每日复位开关', badgeClass: 'cat-teal', idxClass: 'teal', dotClass: 'teal' }
+        },
+        exercises: [
+          {
+            id: 'face_pull', badge: '1', cat: 'upper',
+            name: '拉索面拉', equip: '贴墙拉索机（绳索）', sets: '3组×15次', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '肩后束 / 中下斜方', tags: ['头前引', '早期富贵包', '圆肩/肱骨内旋', '视觉溜肩', '上胸椎后凸'],
+            defaultWeight: '拉索轻档', slot: 'media/shared/face_pull.mp4', mediaUrl: 'media/shared/face_pull.mp4',
+            cue: '拉索调至额头高度，双手抓绳索向眉心/双耳两侧拉，终点做「招财猫」外旋动作（大拇指指向身后、拳头略高于肘），肩胛骨往中间夹紧停 1 秒，控制慢放还原。',
+            antiError: '重点是沉肩不耸肩，宁轻勿重；终点手背要拉到比手肘更靠后，这是把前扣肩膀拉回中立、削弱视觉溜肩和富贵包最快的核心动作。'
+          },
+          {
+            id: 'single_arm_row', badge: '2', cat: 'upper',
+            name: '单臂哑铃划船', equip: '可调哑铃 + 训练凳', sets: '3组×12次/侧', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '背阔肌 / 中上背', tags: ['圆肩', '上背单薄', '轻度高低肩(右低左高)'],
+            defaultWeight: '4–6kg 哑铃', slot: 'media/liu/02_single_arm_row.mp4', mediaUrl: 'media/liu/02_single_arm_row.mp4',
+            cue: '一手一膝撑在训练凳上，背部挺直保持中立，把哑铃沿着弧线往「肚脐/胯骨侧」拉，顶峰夹紧肩胛微停后慢放。',
+            antiError: '不要往腋下硬提，否则全借力到斜方肌；针对轻度右低左高，单侧训练避免左手代偿，右侧保持沉肩状态可每组多做 2 次微调平衡。'
+          },
+          {
+            id: 'cable_pushdown', badge: '3', cat: 'upper',
+            name: '拉索绳索下压', equip: '贴墙拉索机（绳索）', sets: '3组×15次', setCount: 3, restSec: 45, rest: '休45秒',
+            muscles: '肱三头肌(大臂后外侧)', tags: ['大臂后外侧松软', '穿衣大臂卡码'],
+            defaultWeight: '拉索轻中档', slot: 'media/shared/cable_pushdown.mp4', mediaUrl: 'media/shared/cable_pushdown.mp4',
+            cue: '站稳微屈膝，大臂贴紧身体两侧彻底锁死，只靠小臂把绳索往下压直，并在最底端向两侧微微掰开停顿 1 秒，感受大臂后侧发紧。',
+            antiError: '大臂全程贴紧体侧不前后摆动借力；保持沉肩不耸肩，站立膝盖留 1% 微松不向后锁死。'
+          },
+          {
+            id: 'dead_bug', badge: '4', cat: 'core',
+            name: '死虫式', equip: '徒手（瑜伽垫）', sets: '3组×10–12次/侧', setCount: 3, restSec: 45, rest: '休45秒',
+            muscles: '深层腹横肌', tags: ['小腹前凸', '核心放松', '骨盆前倾', '摇摆背'],
+            defaultWeight: '徒手控制', slot: 'media/shared/dead_bug.mp4', mediaUrl: 'media/shared/dead_bug.mp4',
+            cue: '仰卧，双臂垂直举起、双腿屈髋屈膝呈 90°；吐气沉肋骨，缓慢放低对侧手和脚，控制节奏后再缓缓收回换边。',
+            antiError: '全程用腹部力量把下腰死死压在地面不留一丝缝隙！只要感觉下腰快翘起就立刻收回；专练天然束腰腹横肌，不费脖子、不加重头前引。'
+          },
+          {
+            id: 'glute_bridge', badge: '5', cat: 'core',
+            name: '卷尾骨臀桥', equip: '徒手 → 髋部压哑铃', sets: '3组×15次', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '臀大肌 / 臀上缘', tags: ['骨盆前移/前倾', '臀上缘略平', '膝超伸后链薄弱'],
+            defaultWeight: '徒手 / 轻哑铃', slot: 'media/liu/05_glute_bridge.mp4', mediaUrl: 'media/liu/05_glute_bridge.mp4',
+            cue: '仰卧屈膝、脚跟踩实地面。发力起桥前先做一个「卷尾骨」把下背贴平地面（骨盆后倾），再由屁股发力抬起，顶峰夹紧臀部停 2 秒。',
+            antiError: '千万别靠顶腰抬高！先卷尾骨再推髋，保持下肋不外翻，才能直接纠正骨盆前倾/前移并把平掉的臀上缘撑起来。'
+          },
+          {
+            id: 'hip_abduction', badge: '6', cat: 'core',
+            name: '侧卧蚌式开合 / 拉索髋外展', equip: '弹力带/哑铃 或 拉索低位', sets: '3组×15次/侧', setCount: 3, restSec: 45, rest: '休45秒',
+            muscles: '臀中肌 / 髋外旋', tags: ['假胯宽', '臀中肌薄弱', '股骨内旋', '极轻度XO腿'],
+            defaultWeight: '弹力带 / 拉索低位', slot: 'media/liu/06_clamshell.mp4',
+            mediaClips: [
+              { label: '侧卧蚌式开合', url: 'media/liu/06_clamshell.mp4', slot: 'media/liu/06_clamshell.mp4' },
+              { label: '拉索髋外展', url: 'media/liu/06_cable_hip_abduction.mp4', slot: 'media/liu/06_cable_hip_abduction.mp4' }
+            ],
+            cue: '新手选「侧卧蚌式开合」：侧卧屈膝约90°、双脚并拢，骨盆垂直地面用臀外侧发力打开上方膝盖停顿1秒慢放；进阶选「拉索髋外展」：拉索调至最低位挂脚踝，保持骨盆稳定向侧后方 30° 匀速抬腿。',
+            antiError: '新手侧卧蚌式骨盆垂直地面绝不向后翻倒借力；进阶拉索最低位挂脚踝向侧后方 30° 抬腿时保持躯干直立不侧歪。'
+          },
+          {
+            id: 'goblet_squat', badge: '7', cat: 'core',
+            name: '高脚杯深蹲', equip: '2kg 壶铃 → 4–8kg 哑铃', sets: '3组×12–15次', setCount: 3, restSec: 75, rest: '休75秒',
+            muscles: '臀腿肌群 / 核心力线', tags: ['泡芙型肌量偏低', '大腿根松软', '股骨内旋', '膝超伸力线'],
+            defaultWeight: '2kg 壶铃', slot: 'media/liu/07_goblet_squat.mp4', mediaUrl: 'media/liu/07_goblet_squat.mp4',
+            cue: '双手捧着 2 kg 壶铃（适应后换 4–8 kg 哑铃）贴在胸前，天然强迫胸椎挺直不圆肩；双脚略宽于肩、脚尖外展约 15°，匀速屈髋下蹲并起身。',
+            antiError: '下蹲时刻意让膝盖顺着第 2、3 脚趾方向微微向外撑开（对抗股骨内旋与 XO 腿）；起身站直时膝盖留 1% 微松、绝不往后锁死。'
+          },
+          {
+            id: 'chest_chin_reset', badge: '复1', cat: 'reset',
+            name: '天梯/门框开胸 + 靠墙收下巴', equip: '天梯/门框 + 墙面', sets: '睡前2分钟(30s×2 + 5s×8)', setCount: 2, restSec: 30, rest: '休30秒',
+            muscles: '胸小肌 / 深层颈屈肌', tags: ['胸小肌紧绷', '伏案头前引', '早期富贵包'],
+            defaultWeight: '睡前2分钟', slot: 'media/shared/wall_chin_tuck.mp4',
+            mediaClips: [
+              { label: '靠墙收下巴', url: 'media/shared/wall_chin_tuck.mp4', slot: 'media/shared/wall_chin_tuck.mp4' },
+              { label: '天梯/门框开胸', url: 'media/shared/doorway_chest_stretch.mp4', slot: 'media/shared/doorway_chest_stretch.mp4' }
+            ],
+            cue: '睡前 2 分钟固定组合：① 天梯/门框开胸：小臂抵住门框或天梯微前倾拉伸胸小肌（30秒×2）；② 靠墙收下巴：后脑勺贴墙水平向后平移收下巴（每次保持5秒×8次）。',
+            antiError: '开胸时保持沉肩不耸肩、微收下腹不塌腰；靠墙收下巴务必水平向后平移，绝不低头。'
+          },
+          {
+            id: 'standing_reset', badge: '复2', cat: 'reset',
+            name: '站姿口令：解膝→退盆→沉肋', equip: '徒手（刷牙/等电梯/久站自查）', sets: '每天3–5次 · 每次1分钟', setCount: 3, restSec: 30, rest: '休30秒',
+            muscles: '站姿本体感觉 / 骨盆中立', tags: ['锁膝站立', '骨盆前移', '小腹视觉前凸'],
+            defaultWeight: '随时自查', slot: 'media/liu/09_standing_posture_reset.mp4', mediaUrl: 'media/liu/09_standing_posture_reset.mp4',
+            cue: '刷牙、等电梯、久站时随时做三步口令自查：① 解膝：膝盖留 1% 微松不向后顶死；② 退盆：骨盆轻退回脚跟正上方；③ 沉肋：轻吐气让下肋骨自然下沉、微收下腹。',
+            antiError: '不是用力憋气吸肚皮，而是借轻吐气自然沉肋，让骨盆回到脚跟正上方，小腹视觉会立刻缩回去一截。'
+          },
+          ...CARDIO_EXERCISES
+        ],
+        modes: [
+          {
+            key: 'strength', label: '全身7动作', shortLabel: '全身7动作', sub: '周一三五', isAlt: false,
+            items: [
+              { exId: 'face_pull', role: '上肢王牌' },
+              { exId: 'single_arm_row', role: '高低肩' },
+              { exId: 'cable_pushdown', role: '紧大臂' },
+              { exId: 'dead_bug', role: '收小腹' },
+              { exId: 'glute_bridge', role: '回骨盆' },
+              { exId: 'hip_abduction', role: '假胯宽' },
+              { exId: 'goblet_squat', role: '塑力线' }
+            ]
+          },
+          {
+            key: 'cardio', label: '燃脂日', shortLabel: '燃脂日', sub: '10动作暴汗', isAlt: false, isCardio: true,
+            items: CARDIO_MODE_ITEMS
+          },
+          {
+            key: 'reset', label: '每日复位', shortLabel: '每日复位', sub: '每天1-2分', isAlt: true,
+            items: [
+              { exId: 'chest_chin_reset', role: '睡前2分钟' },
+              { exId: 'standing_reset', role: '日常口令' }
+            ]
+          }
+        ],
+        postureTitle: '柳 · 专属体态纠偏核心清单',
+        postureBadge: '2026-12-19 评估',
+        postureItems: [
+          { title: '1. 锁膝 + 骨盆前移/前倾（小腹前凸）', tag: 'P1｜解膝退盆', desc: '日常久站遵循「解膝→退盆→沉肋」；训练用死虫式全程压实下腰激活腹横肌，卷尾骨臀桥先骨盆后倾再推髋。' },
+          { title: '2. 圆肩 + 头前引 + 早期富贵包（视觉溜肩）', tag: 'P2｜面拉外旋', desc: '拉索面拉宁轻勿重，沉肩不耸肩，终点手背比肘更靠后做「招财猫」外旋；每晚配天梯/门框开胸 30s×2 + 靠墙水平收下巴 5s×8。' },
+          { title: '3. 臀中肌薄弱 + 股骨内旋（假胯宽 / 极轻度 XO 腿）', tag: 'P3｜重塑力线', desc: '侧卧蚌式开合保证骨盆垂直不后倒（进阶拉索最低位挂脚踝向侧后方 30° 抬腿）；高脚杯深蹲下蹲时膝盖顺第 2、3 脚趾微撑，起身留 1% 微松不锁膝。' },
+          { title: '4. 轻度高低肩（右低左高 0.5–1cm）+ 大臂松软', tag: 'P4｜对称紧致', desc: '单臂哑铃划船沿弧线拉向肚脐/胯骨侧，防左手代偿，右侧沉肩可每组多做 2 次微调；绳索下压大臂锁死贴体侧，底端微掰停 1 秒。' }
+        ],
+        rhythmTitle: '柳 · 选重标准与见效节奏',
+        rhythmBadge: '每周 3 次',
+        rhythmBody: '每周 3 次（如周一/三/五），每次按顺序完成 7 个核心动作全程约 25–30 分钟。选重标准：做到第 12–15 次时目标部位明显发酸、最后 2 次略费力但不变形。动作标准下 2–3 周站姿轻松挺拔，4–6 周小腹前凸、溜肩圆肩和假胯宽会有肉眼可见改观。'
+      }
+    };
+
+    /* =========================================================================
+       2. 状态与 localStorage 持久化
+       ========================================================================= */
+    const STORAGE_KEYS = {
+      ACTIVE_USER: 'couple_workout_v1_activeUser',
+      MODES: 'couple_workout_v1_modes',
+      SETS: 'couple_workout_v1_sets',
+      WEIGHTS: 'couple_workout_v1_weights',
+      CHECKINS: 'couple_workout_v1_checkins',
+      PLAYBACK_RATE: 'couple_workout_v1_playbackRate',
+      CARDIO_PLANS: 'couple_workout_v1_cardioPlans'
+    };
+    const MAX_CARDIO_SLOTS = 20;
+    function genSlotUid() {
+      return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+    function createDefaultCardioPlan() {
+      return CARDIO_MODE_ITEMS.map((it, idx) => ({
+        uid: `c_def_${idx}`,
+        exId: it.exId,
+        role: it.role
+      }));
+    }
+    const SPEED_OPTIONS = [0.25, 0.5, 0.75, 1];
+    function readPlaybackRate() {
+      try {
+        const v = parseFloat(localStorage.getItem(STORAGE_KEYS.PLAYBACK_RATE));
+        return SPEED_OPTIONS.includes(v) ? v : 1;
+      } catch (e) { return 1; }
+    }
+
+    function readJSON(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function writeJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+    function readSavedUser() {
+      try {
+        const u = localStorage.getItem(STORAGE_KEYS.ACTIVE_USER);
+        return (u === 'youhu' || u === 'liu') ? u : null;
+      } catch (e) { return null; }
+    }
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function toDateKey(y, m0, d) { return `${y}-${pad2(m0 + 1)}-${pad2(d)}`; }
+    function getCheckinDateKey(c) {
+      if (typeof c.dateStr === 'string' && /^\d{4}-\d{2}-\d{2}/.test(c.dateStr)) {
+        return c.dateStr.slice(0, 10);
+      }
+      const dt = new Date(c.ts || Date.now());
+      return toDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    }
+    function getCheckinTimeStr(c) {
+      if (typeof c.dateStr === 'string' && c.dateStr.length >= 16) {
+        return c.dateStr.slice(11, 16);
+      }
+      const dt = new Date(c.ts || Date.now());
+      return `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`;
+    }
+
+    const todayObj = new Date();
+    const initialUser = readSavedUser();
+    const state = {
+      activeUser: initialUser || 'youhu',
+      hasSavedUser: initialUser !== null,
+      activeTab: 'workout',
+      activeSubpage: null,
+      savedScrollY: 0,
+      modes: readJSON(STORAGE_KEYS.MODES, { youhu: 'A', liu: 'strength' }),
+      sets: readJSON(STORAGE_KEYS.SETS, { youhu: {}, liu: {} }),
+      weights: readJSON(STORAGE_KEYS.WEIGHTS, { youhu: {}, liu: {} }),
+      checkins: readJSON(STORAGE_KEYS.CHECKINS, { youhu: [], liu: [] }),
+      cardioPlans: readJSON(STORAGE_KEYS.CARDIO_PLANS, {}),
+      detailExId: null,
+      detailSource: 'library',
+      detailClipIdx: 0,
+      playbackRate: readPlaybackRate(),
+      calYear: todayObj.getFullYear(),
+      calMonth: todayObj.getMonth(),
+      calSelectedDate: toDateKey(todayObj.getFullYear(), todayObj.getMonth(), todayObj.getDate()),
+      timerSeconds: 90,
+      timerInitial: 90,
+      timerRunning: false,
+      timerInterval: null,
+      hiitWorkSec: 40,
+      hiitRestSec: 20,
+      hiitPhase: 'idle',
+      hiitStep: 0,
+      hiitSeconds: 40,
+      hiitRunning: false,
+      hiitInterval: null
+    };
+
+    function getUser() { return USERS[state.activeUser]; }
+    function getExById(user, id) { return user.exercises.find(e => e.id === id) || user.exercises[0]; }
+    function getCardioPlan(userId) {
+      const user = USERS[userId] || getUser();
+      const raw = state.cardioPlans && Array.isArray(state.cardioPlans[userId]) ? state.cardioPlans[userId] : null;
+      const validIds = new Set(user.exercises.map(e => e.id));
+      let cleaned = raw ? raw.filter(it => it && validIds.has(it.exId)).map((it, idx) => ({
+        uid: (typeof it.uid === 'string' && it.uid) ? it.uid : `c_mig_${idx}_${it.exId}`,
+        exId: it.exId,
+        role: it.role || ''
+      })) : [];
+      if (cleaned.length === 0) {
+        cleaned = createDefaultCardioPlan();
+        if (!state.cardioPlans || typeof state.cardioPlans !== 'object') state.cardioPlans = {};
+        state.cardioPlans[userId] = cleaned;
+      }
+      return cleaned.slice(0, MAX_CARDIO_SLOTS);
+    }
+    function saveCardioPlan(userId, plan) {
+      if (!state.cardioPlans || typeof state.cardioPlans !== 'object') state.cardioPlans = {};
+      state.cardioPlans[userId] = plan.slice(0, MAX_CARDIO_SLOTS);
+      writeJSON(STORAGE_KEYS.CARDIO_PLANS, state.cardioPlans);
+      if (state.hiitStep >= state.cardioPlans[userId].length) state.hiitStep = 0;
+    }
+    function getModeItems(user, mode) {
+      if (mode.isCardio) {
+        return getCardioPlan(user.id).map(slot => {
+          const ex = getExById(user, slot.exId);
+          const defItem = CARDIO_MODE_ITEMS.find(d => d.exId === slot.exId);
+          const role = slot.role || (defItem ? defItem.role : (user.categories[ex.cat] ? user.categories[ex.cat].label : '动作'));
+          return { uid: slot.uid, exId: slot.exId, role };
+        });
+      }
+      return mode.items.map(it => ({ ...it, uid: it.exId }));
+    }
+    function getCurrentMode(user) {
+      const key = state.modes[user.id];
+      return user.modes.find(m => m.key === key) || user.modes[0];
+    }
+    function ensureUserBuckets(userId) {
+      if (!state.sets[userId]) state.sets[userId] = {};
+      if (!state.weights[userId]) state.weights[userId] = {};
+      if (!Array.isArray(state.checkins[userId])) state.checkins[userId] = [];
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function showToast(msg, type = 'normal') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastDot').className = 'toast-dot' + (type === 'success' ? ' success' : '');
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
+    }
+    function getWeekStartMs() {
+      const now = new Date();
+      const dow = (now.getDay() + 6) % 7;
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow).getTime();
+    }
+
+    /* =========================================================================
+       3. 休息倒计时 & HIIT 5-4-3-2-1 语音/震动反馈（共享已解锁 AudioContext）
+       ========================================================================= */
+    let sharedAudioCtx = null;
+    function unlockAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+        return sharedAudioCtx;
+      } catch (e) { return null; }
+    }
+    function playToneSeq(notes) {
+      try {
+        const ctx = unlockAudio();
+        if (!ctx) return;
+        const base = ctx.currentTime;
+        notes.forEach(({ delay, freq, dur, gain }) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(gain || 0.16, base + delay);
+          g.gain.exponentialRampToValueAtTime(0.001, base + delay + dur);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(base + delay); osc.stop(base + delay + dur + 0.02);
+        });
+      } catch (e) {}
+    }
+    function triggerHaptics(kind) {
+      try {
+        const haptics = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+        if (haptics) {
+          if (kind === 'tick' && haptics.impact) {
+            haptics.impact({ style: 'LIGHT' }).catch(() => {});
+            return;
+          }
+          if (haptics.notification) {
+            haptics.notification({ type: 'SUCCESS' }).catch(() => {});
+            return;
+          }
+        }
+      } catch (e) {}
+      if (navigator.vibrate) {
+        try {
+          if (kind === 'tick') navigator.vibrate(40);
+          else if (kind === 'finish') navigator.vibrate([180, 90, 180, 90, 260]);
+          else navigator.vibrate([160, 80, 160]);
+        } catch (e) {}
+      }
+    }
+    function playCountdownTick(sec) {
+      const freq = sec === 1 ? 740 : 620;
+      playToneSeq([{ delay: 0, freq, dur: 0.09, gain: 0.14 }]);
+      triggerHaptics('tick');
+    }
+    function playTimerFeedback(kind = 'go') {
+      if (kind === 'rest') {
+        playToneSeq([
+          { delay: 0, freq: 880, dur: 0.12, gain: 0.16 },
+          { delay: 0.15, freq: 660, dur: 0.18, gain: 0.16 }
+        ]);
+      } else if (kind === 'finish') {
+        playToneSeq([
+          { delay: 0, freq: 784, dur: 0.13, gain: 0.17 },
+          { delay: 0.16, freq: 988, dur: 0.13, gain: 0.17 },
+          { delay: 0.32, freq: 1175, dur: 0.28, gain: 0.18 }
+        ]);
+      } else {
+        playToneSeq([
+          { delay: 0, freq: 880, dur: 0.12, gain: 0.17 },
+          { delay: 0.15, freq: 1046, dur: 0.2, gain: 0.18 }
+        ]);
+      }
+      triggerHaptics(kind);
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, sec);
+      return `${pad2(Math.floor(s / 60))}:${pad2(s % 60)}`;
+    }
+    function highlightPresets(sec) {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.preset, 10) === sec);
+      });
+    }
+    function updateMiniTimerPill() {
+      const pill = document.getElementById('miniTimerPill');
+      const txtEl = document.getElementById('miniTimerText');
+      if (state.hiitRunning) {
+        const isPrep = state.hiitPhase === 'prep';
+        const isWork = state.hiitPhase === 'work';
+        txtEl.textContent = isPrep ? `准备 ${state.hiitSeconds}s` : `${isWork ? '练' : '休'} ${formatTime(state.hiitSeconds)}`;
+        pill.className = 'mini-timer-pill ' + (isPrep ? '' : (isWork ? 'cardio-work' : 'cardio-rest'));
+        return;
+      }
+      if (state.timerRunning) {
+        txtEl.textContent = formatTime(state.timerSeconds);
+        pill.className = 'mini-timer-pill';
+        return;
+      }
+      pill.className = 'mini-timer-pill hidden';
+    }
+    function updateTimerUI() {
+      const txt = formatTime(state.timerSeconds);
+      document.getElementById('timerDisplay').textContent = txt;
+      document.getElementById('btnTimerToggle').textContent = state.timerRunning ? '暂停' : '开始';
+      updateMiniTimerPill();
+    }
+    function pauseHiitIfRunning() {
+      if (state.hiitRunning) {
+        clearInterval(state.hiitInterval);
+        state.hiitRunning = false;
+        updateHiitUI();
+      }
+    }
+    function pauseRestIfRunning() {
+      if (state.timerRunning) {
+        clearInterval(state.timerInterval);
+        state.timerRunning = false;
+        updateTimerUI();
+      }
+    }
+    function startTimer(sec = null) {
+      pauseHiitIfRunning();
+      if (sec !== null) {
+        state.timerSeconds = sec;
+        state.timerInitial = sec;
+        highlightPresets(sec);
+      }
+      if (state.timerSeconds <= 0) state.timerSeconds = state.timerInitial;
+      clearInterval(state.timerInterval);
+      state.timerRunning = true;
+      updateTimerUI();
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds -= 1;
+        if (state.timerSeconds <= 0) {
+          state.timerSeconds = 0;
+          clearInterval(state.timerInterval);
+          state.timerRunning = false;
+          playTimerFeedback();
+          showToast('休息结束，开始下一组！', 'success');
+        }
+        updateTimerUI();
+      }, 1000);
+    }
+    function toggleTimer() {
+      if (state.timerRunning) {
+        clearInterval(state.timerInterval);
+        state.timerRunning = false;
+        updateTimerUI();
+      } else {
+        startTimer();
+      }
+    }
+
+    /* HIIT 燃脂间歇自动跟练（5-4-3-2-1 倒计时 + 自动弹出/关闭详情页 + 自动勾选） */
+    function highlightHiitPresets() {
+      const cur = `${state.hiitWorkSec}-${state.hiitRestSec}`;
+      document.querySelectorAll('.hiit-preset-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.hiit === cur);
+      });
+    }
+    function autoCheckCardioSlot(user, slot) {
+      if (!slot) return;
+      ensureUserBuckets(user.id);
+      const ex = getExById(user, slot.exId);
+      const maxRounds = ex.setCount || 3;
+      const setKey = `cardio_${slot.uid}`;
+      const arr = Array.isArray(state.sets[user.id][setKey]) ? [...state.sets[user.id][setKey]] : [];
+      for (let r = 0; r < maxRounds; r++) {
+        if (!arr.includes(r)) {
+          arr.push(r);
+          break;
+        }
+      }
+      state.sets[user.id][setKey] = arr;
+      writeJSON(STORAGE_KEYS.SETS, state.sets);
+    }
+    function updateDetailHiitBar() {
+      const bar = document.getElementById('detailHiitBar');
+      const restBtn = document.getElementById('btnDetailRest');
+      if (!bar) return;
+      const show = state.hiitPhase !== 'idle' && state.activeSubpage === 'detail';
+      bar.classList.toggle('hidden', !show);
+      if (restBtn) restBtn.classList.toggle('hidden', show);
+      if (!show) return;
+
+      const user = getUser();
+      const plan = getCardioPlan(user.id);
+      const totalSteps = plan.length;
+      const isPrep = state.hiitPhase === 'prep';
+      const isRest = state.hiitPhase === 'rest';
+      const nextIdx = Math.min(state.hiitStep + 1, totalSteps - 1);
+
+      bar.className = 'detail-hiit-bar' + (isPrep ? ' is-prep' : (isRest ? ' is-rest' : ''));
+      document.getElementById('dhCount').textContent = isPrep ? String(state.hiitSeconds) : (isRest && state.hiitSeconds <= 5 ? String(state.hiitSeconds) : formatTime(state.hiitSeconds));
+      const pauseTag = state.hiitRunning ? '' : '（已暂停）';
+      if (isPrep) {
+        document.getElementById('dhPhase').textContent = `准备开练 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
+        document.getElementById('dhSub').textContent = `倒数 5-4-3-2-1 后自动进入训练`;
+      } else if (isRest) {
+        const nextEx = getExById(user, plan[nextIdx].exId);
+        document.getElementById('dhPhase').textContent = `下一动作预备 · 第 ${nextIdx + 1}/${totalSteps} 段${pauseTag}`;
+        document.getElementById('dhSub').textContent = `马上开练：${nextEx.name}`;
+      } else {
+        document.getElementById('dhPhase').textContent = `训练中 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
+        document.getElementById('dhSub').textContent = `${state.hiitWorkSec}s 练 / ${state.hiitRestSec}s 休 · 完段自动勾选`;
+      }
+      document.getElementById('btnDetailHiitToggle').textContent = state.hiitRunning ? '暂停' : '继续';
+    }
+    function updateHiitUI() {
+      const user = getUser();
+      const plan = getCardioPlan(user.id);
+      const totalSteps = plan.length;
+      if (state.hiitStep >= totalSteps) state.hiitStep = 0;
+      const curSlot = plan[state.hiitStep] || plan[0];
+      const curEx = getExById(user, curSlot.exId);
+      const nextIdx = Math.min(state.hiitStep + 1, totalSteps - 1);
+      const nextEx = getExById(user, plan[nextIdx].exId);
+
+      const isIdle = state.hiitPhase === 'idle';
+      const isPrep = state.hiitPhase === 'prep';
+      const isRest = state.hiitPhase === 'rest';
+
+      document.getElementById('hiitDisplay').textContent = isIdle ? formatTime(state.hiitWorkSec) : formatTime(state.hiitSeconds);
+      document.getElementById('hiitDot').className = 'dot ' + (isPrep ? '' : (isRest ? 'teal' : 'amber'));
+      const pill = document.getElementById('hiitPhasePill');
+      pill.className = 'mini-badge ' + (isPrep ? '' : (isRest ? 'teal' : 'amber'));
+      if (isIdle) pill.textContent = `待开练 · 共 ${totalSteps} 段`;
+      else if (isPrep) pill.textContent = `准备 ${state.hiitSeconds}s · ${state.hiitStep + 1}/${totalSteps}`;
+      else if (isRest) pill.textContent = `休息中 · 下一段 ${nextIdx + 1}/${totalSteps}`;
+      else pill.textContent = `训练中 · ${state.hiitStep + 1}/${totalSteps}`;
+
+      document.getElementById('hiitCurrentEx').textContent = isRest
+        ? `下一段：#${nextIdx + 1} ${nextEx.name}`
+        : `当前：#${state.hiitStep + 1} ${curEx.name}`;
+      document.getElementById('hiitRuleHint').textContent = `${state.hiitWorkSec}s练 / ${state.hiitRestSec}s休`;
+
+      const toggleBtn = document.getElementById('btnHiitToggle');
+      toggleBtn.textContent = state.hiitRunning ? '暂停' : (isIdle ? '开始' : '继续');
+      toggleBtn.className = 'hiit-toggle' + (isPrep ? ' is-prep' : (isRest ? ' is-rest' : ''));
+      highlightHiitPresets();
+      updateMiniTimerPill();
+      updateDetailHiitBar();
+    }
+    function stopHiitAndResetToIdle() {
+      clearInterval(state.hiitInterval);
+      state.hiitRunning = false;
+      state.hiitPhase = 'idle';
+      state.hiitStep = 0;
+      state.hiitSeconds = state.hiitWorkSec;
+      updateHiitUI();
+    }
+    function finishHiitRound(planLength) {
+      stopHiitAndResetToIdle();
+      playTimerFeedback('finish');
+      if (state.activeSubpage === 'detail') closeSubpage({ autoFromHiit: true });
+      if (state.activeTab === 'workout') renderWorkoutTab();
+      showToast(`已完成 1 整轮（${planLength} 动作）！可点「开始」继续或直接打卡`, 'success');
+    }
+    function ensureHiitTickInterval() {
+      clearInterval(state.hiitInterval);
+      state.hiitInterval = setInterval(() => {
+        const user = getUser();
+        const plan = getCardioPlan(user.id);
+        const totalSteps = plan.length;
+        state.hiitSeconds -= 1;
+
+        if (state.hiitPhase === 'prep') {
+          if (state.hiitSeconds > 0) {
+            playCountdownTick(state.hiitSeconds);
+          } else {
+            state.hiitPhase = 'work';
+            state.hiitSeconds = state.hiitWorkSec;
+            playTimerFeedback('go');
+            showToast(`开练！第 ${state.hiitStep + 1}/${totalSteps} 段`, 'success');
+          }
+          updateHiitUI();
+          return;
+        }
+
+        if (state.hiitPhase === 'work') {
+          if (state.hiitSeconds >= 1 && state.hiitSeconds <= 3) {
+            playCountdownTick(state.hiitSeconds);
+          } else if (state.hiitSeconds <= 0) {
+            autoCheckCardioSlot(user, plan[state.hiitStep]);
+            if (state.hiitStep + 1 >= totalSteps) {
+              finishHiitRound(totalSteps);
+              return;
+            }
+            state.hiitPhase = 'rest';
+            state.hiitSeconds = state.hiitRestSec;
+            playTimerFeedback('rest');
+            if (state.hiitRestSec > 5) {
+              if (state.activeSubpage === 'detail') closeSubpage({ autoFromHiit: true });
+              if (state.activeTab === 'workout') renderWorkoutTab();
+              showToast(`本段已自动勾选，休息 ${state.hiitRestSec} 秒`);
+            } else {
+              const nextEx = getExById(user, plan[state.hiitStep + 1].exId);
+              openDetailPage(nextEx.id, 'hiit', { autoFromHiit: true });
+            }
+          }
+          updateHiitUI();
+          return;
+        }
+
+        if (state.hiitPhase === 'rest') {
+          if (state.hiitSeconds === 5 && state.hiitStep + 1 < totalSteps) {
+            const nextEx = getExById(user, plan[state.hiitStep + 1].exId);
+            openDetailPage(nextEx.id, 'hiit', { autoFromHiit: true });
+            playCountdownTick(5);
+          } else if (state.hiitSeconds >= 1 && state.hiitSeconds <= 4) {
+            playCountdownTick(state.hiitSeconds);
+          } else if (state.hiitSeconds <= 0) {
+            state.hiitStep += 1;
+            state.hiitPhase = 'work';
+            state.hiitSeconds = state.hiitWorkSec;
+            playTimerFeedback('go');
+            const curEx = getExById(user, plan[state.hiitStep].exId);
+            if (state.activeSubpage !== 'detail' || state.detailExId !== curEx.id) {
+              openDetailPage(curEx.id, 'hiit', { autoFromHiit: true });
+            }
+            showToast(`开练！第 ${state.hiitStep + 1}/${totalSteps} 段`, 'success');
+          }
+          updateHiitUI();
+        }
+      }, 1000);
+    }
+    function advanceHiitPhase(manual = false) {
+      unlockAudio();
+      const user = getUser();
+      const plan = getCardioPlan(user.id);
+      const totalSteps = plan.length;
+      if (state.hiitPhase === 'idle') {
+        startHiitTimer(0);
+        return;
+      }
+      if (state.hiitPhase === 'prep') {
+        state.hiitPhase = 'work';
+        state.hiitSeconds = state.hiitWorkSec;
+        if (!manual) playTimerFeedback('go');
+        updateHiitUI();
+        return;
+      }
+      if (state.hiitPhase === 'work') {
+        autoCheckCardioSlot(user, plan[state.hiitStep]);
+        if (state.hiitStep + 1 >= totalSteps) {
+          finishHiitRound(totalSteps);
+          return;
+        }
+        state.hiitPhase = 'rest';
+        state.hiitSeconds = state.hiitRestSec;
+        if (!manual) playTimerFeedback('rest');
+        if (state.hiitRestSec > 5 && state.activeSubpage === 'detail') {
+          closeSubpage({ autoFromHiit: true });
+        }
+        if (state.activeTab === 'workout') renderWorkoutTab();
+        showToast(`已跳过至休息（${state.hiitRestSec}s）`);
+        updateHiitUI();
+        return;
+      }
+      if (state.hiitPhase === 'rest') {
+        if (state.hiitStep + 1 >= totalSteps) {
+          finishHiitRound(totalSteps);
+          return;
+        }
+        state.hiitStep += 1;
+        state.hiitPhase = 'work';
+        state.hiitSeconds = state.hiitWorkSec;
+        if (!manual) playTimerFeedback('go');
+        const nextEx = getExById(user, plan[state.hiitStep].exId);
+        openDetailPage(nextEx.id, 'hiit', { autoFromHiit: true });
+        updateHiitUI();
+      }
+    }
+    function startHiitTimer(stepIdx = null) {
+      unlockAudio();
+      pauseRestIfRunning();
+      const user = getUser();
+      const plan = getCardioPlan(user.id);
+      const isFresh = stepIdx !== null || state.hiitPhase === 'idle';
+      if (isFresh) {
+        state.hiitStep = stepIdx !== null ? Math.max(0, Math.min(plan.length - 1, stepIdx)) : 0;
+        state.hiitPhase = 'prep';
+        state.hiitSeconds = 5;
+        state.hiitRunning = true;
+        const firstEx = getExById(user, plan[state.hiitStep].exId);
+        playCountdownTick(5);
+        openDetailPage(firstEx.id, 'hiit', { autoFromHiit: true });
+      } else {
+        state.hiitRunning = true;
+        if (state.hiitPhase === 'prep' || state.hiitPhase === 'work') {
+          const ex = getExById(user, plan[state.hiitStep].exId);
+          if (state.activeSubpage !== 'detail' || state.detailExId !== ex.id) {
+            openDetailPage(ex.id, 'hiit', { autoFromHiit: true });
+          }
+        } else if (state.hiitPhase === 'rest' && state.hiitSeconds <= 5 && state.hiitStep + 1 < plan.length) {
+          const nextEx = getExById(user, plan[state.hiitStep + 1].exId);
+          if (state.activeSubpage !== 'detail' || state.detailExId !== nextEx.id) {
+            openDetailPage(nextEx.id, 'hiit', { autoFromHiit: true });
+          }
+        }
+      }
+      updateHiitUI();
+      ensureHiitTickInterval();
+    }
+    function toggleHiitTimer() {
+      unlockAudio();
+      if (state.hiitRunning) {
+        clearInterval(state.hiitInterval);
+        state.hiitRunning = false;
+        updateHiitUI();
+      } else {
+        startHiitTimer();
+      }
+    }
+    function resetHiitTimer() {
+      stopHiitAndResetToIdle();
+    }
+    function setHiitPreset(workSec, restSec) {
+      clearInterval(state.hiitInterval);
+      state.hiitRunning = false;
+      state.hiitWorkSec = workSec;
+      state.hiitRestSec = restSec;
+      state.hiitPhase = 'idle';
+      state.hiitStep = 0;
+      state.hiitSeconds = workSec;
+      updateHiitUI();
+    }
+
+    /* =========================================================================
+       4. 整页子界面路由（隐藏主头部、主 Tab 与底部导航）
+       ========================================================================= */
+    function openSubpage(pageId) {
+      if (!state.activeSubpage) {
+        state.savedScrollY = window.scrollY || 0;
+      }
+      state.activeSubpage = pageId;
+
+      document.getElementById('mainHeader').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+      document.getElementById('appShell').classList.add('in-subpage');
+      document.getElementById(`page-${pageId}`).classList.remove('hidden');
+
+      window.scrollTo(0, 0);
+    }
+
+    function closeSubpage(opts = {}) {
+      if (!state.activeSubpage) return;
+      if (state.activeSubpage === 'detail') {
+        if (!document.getElementById('mediaLightbox').classList.contains('hidden')) closeMediaLightbox();
+        stopStageVideo();
+        if (!opts.autoFromHiit && state.hiitRunning) {
+          pauseHiitIfRunning();
+          showToast('已暂停燃脂间歇计时');
+        }
+      }
+      state.activeSubpage = null;
+
+      document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+      document.getElementById('appShell').classList.remove('in-subpage');
+      document.getElementById('mainHeader').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById(`tab-${state.activeTab}`).classList.remove('hidden');
+
+      updateHeader();
+      updateDetailHiitBar();
+      if (state.activeTab === 'settings') renderSettingsMenu();
+      else if (state.activeTab === 'workout') renderWorkoutTab();
+      else if (state.activeTab === 'library') renderLibraryTab();
+
+      requestAnimationFrame(() => window.scrollTo(0, state.savedScrollY || 0));
+    }
+
+    function updateHeader() {
+      const user = getUser();
+      const map = {
+        workout: ['今日开练', user.workoutSub],
+        library: ['动作库', user.librarySub],
+        settings: ['设置', user.settingsSub]
+      };
+      document.getElementById('headerTitle').textContent = map[state.activeTab][0];
+      document.getElementById('headerSubtitle').textContent = map[state.activeTab][1];
+    }
+
+    function setActiveUser(userId, opts = {}) {
+      if (userId !== 'youhu' && userId !== 'liu') return;
+      state.activeUser = userId;
+      state.hasSavedUser = true;
+      ensureUserBuckets(userId);
+      try { localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, userId); } catch (e) {}
+
+      if (!state.timerRunning) {
+        const def = USERS[userId].defaultRest;
+        state.timerSeconds = def;
+        state.timerInitial = def;
+        highlightPresets(def);
+        updateTimerUI();
+      }
+      if (opts.closeOnboarding) {
+        document.getElementById('onboardingModal').classList.add('hidden');
+        document.body.classList.remove('ob-open');
+        switchTab('workout');
+      } else {
+        updateHeader();
+        if (state.activeSubpage === 'member') renderMemberPage();
+        else if (state.activeSubpage === 'calendar') renderCalendarPage();
+        else if (state.activeSubpage === 'posture') renderPosturePage();
+        else if (state.activeTab === 'workout') renderWorkoutTab();
+        else if (state.activeTab === 'library') renderLibraryTab();
+        else if (state.activeTab === 'settings') renderSettingsMenu();
+      }
+      if (opts.toast) showToast(opts.toast, 'success');
+    }
+
+    /* =========================================================================
+       5. 动作详情整页（#page-detail）& 高清慢放视频播放器
+       ========================================================================= */
+    function getExerciseClips(ex) {
+      if (Array.isArray(ex.mediaClips) && ex.mediaClips.length > 0) return ex.mediaClips;
+      if (ex.mediaUrl) return [{ label: ex.name, url: ex.mediaUrl, slot: ex.slot }];
+      return [];
+    }
+
+    function formatSec(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const total = Math.floor(sec);
+      return `${Math.floor(total / 60)}:${pad2(total % 60)}`;
+    }
+
+    function isVideoUrl(url) {
+      return /\.(mp4|webm|mov)(\?|$)/i.test(url || '');
+    }
+
+    function applyVideoRate(videoEl) {
+      if (!videoEl) return;
+      try {
+        videoEl.defaultPlaybackRate = state.playbackRate;
+        videoEl.playbackRate = state.playbackRate;
+      } catch (e) {}
+    }
+
+    function syncAllSpeedButtons() {
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        const r = parseFloat(btn.dataset.speed);
+        btn.classList.toggle('active', r === state.playbackRate);
+      });
+    }
+
+    function setPlaybackRate(rate) {
+      if (!SPEED_OPTIONS.includes(rate)) return;
+      state.playbackRate = rate;
+      try { localStorage.setItem(STORAGE_KEYS.PLAYBACK_RATE, String(rate)); } catch (e) {}
+      syncAllSpeedButtons();
+      applyVideoRate(document.getElementById('stageVideo'));
+      applyVideoRate(document.getElementById('lightboxVideo'));
+    }
+
+    function stopStageVideo() {
+      const v = document.getElementById('stageVideo');
+      if (!v) return;
+      try {
+        v.pause();
+        v.removeAttribute('src');
+        v.load();
+      } catch (e) {}
+    }
+
+    function buildVideoControlsHTML(prefix, showFsBtn) {
+      const speedBtns = SPEED_OPTIONS.map(r => {
+        const label = r === 1 ? '1.0x' : `${r}x`;
+        return `<button data-speed="${r}" class="speed-btn ${state.playbackRate === r ? 'active' : ''}" type="button">${label}</button>`;
+      }).join('');
+      return `
+        <div class="video-seek-row">
+          <input id="${prefix}Seek" class="video-seek" type="range" min="0" max="1000" value="0" aria-label="视频进度" />
+          <span id="${prefix}Time" class="video-time mono">0:00 / 0:00</span>
+        </div>
+        <div class="video-btn-row">
+          <button id="${prefix}PlayBtn" class="vc-play-btn" type="button">暂停</button>
+          <div class="speed-group" role="group" aria-label="播放倍速">${speedBtns}</div>
+          ${showFsBtn ? `<button id="${prefix}FsBtn" class="vc-fs-btn" type="button" aria-label="全屏放大">⤢</button>` : `<span style="width:32px;flex-shrink:0;"></span>`}
+        </div>
+      `;
+    }
+
+    function bindVideoControls(prefix, videoEl, pausedBadgeEl, containerEl, onFsClick) {
+      const seekEl = document.getElementById(`${prefix}Seek`);
+      const timeEl = document.getElementById(`${prefix}Time`);
+      const playBtn = document.getElementById(`${prefix}PlayBtn`);
+      const fsBtn = document.getElementById(`${prefix}FsBtn`);
+      let isDragging = false;
+
+      const updatePlayUI = () => {
+        const isPaused = videoEl.paused;
+        if (playBtn) playBtn.textContent = isPaused ? '播放' : '暂停';
+        if (pausedBadgeEl) pausedBadgeEl.classList.toggle('hidden', !isPaused);
+      };
+
+      const updateTimeUI = () => {
+        const dur = Number.isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 0;
+        const cur = Number.isFinite(videoEl.currentTime) ? videoEl.currentTime : 0;
+        if (timeEl) timeEl.textContent = `${formatSec(cur)} / ${formatSec(dur)}`;
+        if (seekEl && !isDragging && dur > 0) {
+          seekEl.value = String(Math.round((cur / dur) * 1000));
+        }
+      };
+
+      const togglePlay = () => {
+        if (videoEl.paused) {
+          applyVideoRate(videoEl);
+          videoEl.play().catch(() => {});
+        } else {
+          videoEl.pause();
+        }
+      };
+
+      videoEl.addEventListener('click', e => { e.stopPropagation(); togglePlay(); });
+      if (playBtn) playBtn.addEventListener('click', e => { e.stopPropagation(); togglePlay(); });
+      if (fsBtn && onFsClick) fsBtn.addEventListener('click', e => { e.stopPropagation(); onFsClick(); });
+
+      videoEl.addEventListener('loadedmetadata', () => {
+        applyVideoRate(videoEl);
+        updateTimeUI();
+      });
+      videoEl.addEventListener('play', () => {
+        applyVideoRate(videoEl);
+        updatePlayUI();
+      });
+      videoEl.addEventListener('pause', updatePlayUI);
+      videoEl.addEventListener('timeupdate', updateTimeUI);
+
+      if (seekEl) {
+        const scrub = () => {
+          const dur = Number.isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 0;
+          if (dur > 0) {
+            const target = (parseFloat(seekEl.value) / 1000) * dur;
+            videoEl.currentTime = target;
+            if (timeEl) timeEl.textContent = `${formatSec(target)} / ${formatSec(dur)}`;
+          }
+        };
+        seekEl.addEventListener('pointerdown', () => { isDragging = true; });
+        seekEl.addEventListener('pointerup', () => { isDragging = false; scrub(); });
+        seekEl.addEventListener('touchstart', () => { isDragging = true; }, { passive: true });
+        seekEl.addEventListener('touchend', () => { isDragging = false; scrub(); });
+        seekEl.addEventListener('input', scrub);
+        seekEl.addEventListener('change', () => { isDragging = false; scrub(); });
+      }
+
+      if (containerEl) {
+        containerEl.querySelectorAll('.speed-btn').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            setPlaybackRate(parseFloat(btn.dataset.speed));
+          });
+        });
+      }
+
+      applyVideoRate(videoEl);
+      updatePlayUI();
+      updateTimeUI();
+    }
+
+    function renderStagePlaceholder(ex, clip) {
+      const displayTitle = clip ? `${ex.badge}. ${ex.name} · ${clip.label.replace(/（待接入）$/, '')}` : `${ex.badge}. ${ex.name}`;
+      const slotPath = (clip && clip.slot) ? clip.slot : ex.slot;
+      return `
+        <div class="stage-card">
+          <div class="stage-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/>
+            </svg>
+          </div>
+          <div class="stage-ex-name">${escapeHtml(displayTitle)}</div>
+          <div class="stage-main">高清动作示范视频预留位</div>
+          <div class="stage-sub">接入高清 MP4 后自动静音循环，支持 0.25x–1.0x 慢放</div>
+          <div class="stage-slot mono">${escapeHtml(slotPath)}</div>
+        </div>
+      `;
+    }
+
+    function renderClipBar(clips, user, ex) {
+      const clipWrap = document.getElementById('stageClipWrap');
+      const clipBar = document.getElementById('stageClipBar');
+      if (clips.length > 1) {
+        clipWrap.classList.remove('hidden');
+        clipBar.innerHTML = clips.map((cl, i) => `
+          <button data-clip-idx="${i}" class="stage-clip-btn ${i === state.detailClipIdx ? 'active' : ''}" type="button">${escapeHtml(cl.label)}</button>
+        `).join('');
+        clipBar.querySelectorAll('[data-clip-idx]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            state.detailClipIdx = parseInt(btn.dataset.clipIdx, 10);
+            renderMediaStage(user, ex);
+            if (!document.getElementById('mediaLightbox').classList.contains('hidden')) {
+              const nextClip = clips[state.detailClipIdx];
+              if (nextClip && nextClip.url) renderMediaLightbox();
+              else closeMediaLightbox();
+            }
+          });
+        });
+      } else {
+        clipWrap.classList.add('hidden');
+        clipBar.innerHTML = '';
+      }
+    }
+
+    function renderMediaStage(user, ex) {
+      stopStageVideo();
+      const cat = user.categories[ex.cat];
+      const stage = document.getElementById('detailMediaStage');
+      document.getElementById('stageDot').className = 'dot' + (cat.dotClass ? ' ' + cat.dotClass : '');
+      document.getElementById('stageHudLabel').textContent = `${user.name} · ${ex.badge} · ${cat.label}`;
+      const badge = document.getElementById('stageStatusBadge');
+      const content = document.getElementById('stageContent');
+
+      const clips = getExerciseClips(ex);
+      if (state.detailClipIdx >= clips.length) state.detailClipIdx = 0;
+      const activeClip = clips[state.detailClipIdx] || null;
+      const hasActiveUrl = !!(activeClip && activeClip.url);
+
+      if (hasActiveUrl) {
+        stage.classList.remove('is-empty');
+        stage.classList.toggle('has-clips', clips.length > 1);
+        badge.textContent = '全屏放大 ⤢';
+        badge.classList.remove('hidden');
+
+        if (isVideoUrl(activeClip.url)) {
+          content.innerHTML = `
+            <div class="video-viewport">
+              <video id="stageVideo" class="stage-video" src="${escapeHtml(activeClip.url)}" autoplay loop muted playsinline webkit-playsinline preload="metadata"></video>
+              <div id="stagePausedBadge" class="video-paused-badge hidden" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"/></svg>
+              </div>
+            </div>
+            <div id="stageControls" class="video-controls">${buildVideoControlsHTML('stage', true)}</div>
+          `;
+          const vEl = document.getElementById('stageVideo');
+          const pBadge = document.getElementById('stagePausedBadge');
+          const cEl = document.getElementById('stageControls');
+          bindVideoControls('stage', vEl, pBadge, cEl, () => openMediaLightbox());
+        } else {
+          content.innerHTML = `
+            <div class="video-viewport">
+              <img id="stageActiveImg" class="stage-media" src="${escapeHtml(activeClip.url)}" alt="${escapeHtml(ex.name)} - ${escapeHtml(activeClip.label)}" />
+            </div>
+          `;
+          const imgEl = document.getElementById('stageActiveImg');
+          if (imgEl) imgEl.addEventListener('click', () => openMediaLightbox());
+        }
+
+        renderClipBar(clips, user, ex);
+        return;
+      }
+
+      stage.classList.add('is-empty');
+      stage.classList.toggle('has-clips', clips.length > 1);
+      badge.classList.add('hidden');
+      content.innerHTML = renderStagePlaceholder(ex, activeClip);
+      renderClipBar(clips, user, ex);
+    }
+
+    function renderMediaLightbox(handoff = null) {
+      const user = getUser();
+      const ex = getExById(user, state.detailExId);
+      const clips = getExerciseClips(ex);
+      if (state.detailClipIdx >= clips.length) state.detailClipIdx = 0;
+      const activeClip = clips[state.detailClipIdx];
+      if (!activeClip || !activeClip.url) return;
+
+      document.getElementById('lightboxTitle').textContent = clips.length > 1 ? `${ex.name} · ${activeClip.label}` : ex.name;
+      const host = document.getElementById('lightboxMediaHost');
+      const ctrlEl = document.getElementById('lightboxControls');
+
+      const oldLv = document.getElementById('lightboxVideo');
+      if (oldLv) {
+        try { oldLv.pause(); oldLv.removeAttribute('src'); oldLv.load(); } catch (e) {}
+      }
+
+      if (isVideoUrl(activeClip.url)) {
+        host.innerHTML = `
+          <video id="lightboxVideo" class="lightbox-video" src="${escapeHtml(activeClip.url)}" loop muted playsinline webkit-playsinline preload="metadata"></video>
+          <div id="lbPausedBadge" class="video-paused-badge hidden" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"/></svg>
+          </div>
+        `;
+        ctrlEl.classList.remove('hidden');
+        ctrlEl.innerHTML = buildVideoControlsHTML('lb', false);
+
+        const lv = document.getElementById('lightboxVideo');
+        const lbBadge = document.getElementById('lbPausedBadge');
+        bindVideoControls('lb', lv, lbBadge, ctrlEl, null);
+
+        const targetTime = handoff ? handoff.time : 0;
+        const shouldPlay = handoff ? handoff.playing : true;
+        const applyHandoff = () => {
+          applyVideoRate(lv);
+          if (targetTime > 0 && Number.isFinite(lv.duration) && lv.duration > 0) {
+            try { lv.currentTime = Math.min(targetTime, Math.max(0, lv.duration - 0.05)); } catch (e) {}
+          }
+          if (shouldPlay) lv.play().catch(() => {});
+          else lv.pause();
+        };
+        if (lv.readyState >= 1) applyHandoff();
+        else lv.addEventListener('loadedmetadata', applyHandoff, { once: true });
+      } else {
+        host.innerHTML = `<img class="lightbox-img" src="${escapeHtml(activeClip.url)}" alt="${escapeHtml(ex.name)} - ${escapeHtml(activeClip.label)}" />`;
+        ctrlEl.classList.add('hidden');
+        ctrlEl.innerHTML = '';
+      }
+
+      const bar = document.getElementById('lightboxClipBar');
+      if (clips.length > 1) {
+        const playableClips = clips.map((cl, i) => ({ cl, i })).filter(x => !!x.cl.url);
+        if (playableClips.length > 1) {
+          bar.classList.remove('hidden');
+          bar.innerHTML = playableClips.map(({ cl, i }) => `
+            <button data-lb-clip="${i}" class="stage-clip-btn ${i === state.detailClipIdx ? 'active' : ''}" type="button">${escapeHtml(cl.label)}</button>
+          `).join('');
+          bar.querySelectorAll('[data-lb-clip]').forEach(btn => {
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
+              state.detailClipIdx = parseInt(btn.dataset.lbClip, 10);
+              renderMediaStage(user, ex);
+              const sv = document.getElementById('stageVideo');
+              if (sv) sv.pause();
+              renderMediaLightbox({ time: 0, playing: true });
+            });
+          });
+        } else {
+          bar.classList.add('hidden');
+          bar.innerHTML = '';
+        }
+      } else {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+      }
+    }
+
+    function openMediaLightbox() {
+      const ex = getExById(getUser(), state.detailExId);
+      const clips = getExerciseClips(ex);
+      const activeClip = clips[state.detailClipIdx];
+      if (!activeClip || !activeClip.url) return;
+
+      let handoff = null;
+      const sv = document.getElementById('stageVideo');
+      if (sv) {
+        handoff = { time: sv.currentTime || 0, playing: !sv.paused };
+        sv.pause();
+      }
+      document.getElementById('mediaLightbox').classList.remove('hidden');
+      renderMediaLightbox(handoff);
+    }
+
+    function closeMediaLightbox() {
+      const overlay = document.getElementById('mediaLightbox');
+      if (overlay.classList.contains('hidden')) return;
+
+      const lv = document.getElementById('lightboxVideo');
+      let handoff = null;
+      if (lv) {
+        handoff = { time: lv.currentTime || 0, playing: !lv.paused };
+        try {
+          lv.pause();
+          lv.removeAttribute('src');
+          lv.load();
+        } catch (e) {}
+      }
+      document.getElementById('lightboxMediaHost').innerHTML = '';
+      document.getElementById('lightboxControls').classList.add('hidden');
+      document.getElementById('lightboxControls').innerHTML = '';
+      overlay.classList.add('hidden');
+
+      const sv = document.getElementById('stageVideo');
+      if (sv && handoff) {
+        syncAllSpeedButtons();
+        applyVideoRate(sv);
+        if (Number.isFinite(sv.duration) && sv.duration > 0) {
+          try { sv.currentTime = Math.min(handoff.time, Math.max(0, sv.duration - 0.05)); } catch (e) {}
+        }
+        if (handoff.playing) sv.play().catch(() => {});
+        else sv.pause();
+      }
+    }
+
+    function renderDetailPage() {
+      const user = getUser();
+      const ex = getExById(user, state.detailExId);
+      const cat = user.categories[ex.cat];
+
+      document.getElementById('btnDetailBack').textContent =
+        state.detailSource === 'library' ? '‹ 返回动作库' : '‹ 返回今日开练';
+      document.getElementById('detailHeaderTitle').textContent = ex.name;
+      document.getElementById('btnDetailRest').textContent = `⏱ 休${ex.restSec}s`;
+      document.getElementById('detailStepper').classList.toggle('hidden', state.detailSource !== 'library');
+      updateDetailHiitBar();
+
+      renderMediaStage(user, ex);
+
+      const catBadge = document.getElementById('detailCatBadge');
+      catBadge.textContent = cat.label;
+      catBadge.className = `cat-badge ${cat.badgeClass}`;
+      document.getElementById('detailTitle').textContent = `${ex.badge}. ${ex.name}`;
+      document.getElementById('detailEquip').textContent = ex.equip;
+      document.getElementById('detailSets').textContent = ex.sets;
+      document.getElementById('detailRest').textContent = ex.rest;
+      document.getElementById('detailMuscles').textContent = ex.muscles;
+      document.getElementById('detailTags').innerHTML = ex.tags.map(t => `<span class="target-tag">${escapeHtml(t)}</span>`).join('');
+      document.getElementById('detailCue').textContent = ex.cue;
+      document.getElementById('detailAntiError').textContent = ex.antiError;
+    }
+
+    function openDetailPage(exId, source, opts = {}) {
+      if (!document.getElementById('mediaLightbox').classList.contains('hidden')) closeMediaLightbox();
+      state.detailExId = exId;
+      state.detailSource = source;
+      state.detailClipIdx = 0;
+      if (state.activeSubpage === 'detail') {
+        renderDetailPage();
+        window.scrollTo(0, 0);
+        return;
+      }
+      renderDetailPage();
+      openSubpage('detail');
+      updateDetailHiitBar();
+    }
+
+    function stepDetailExercise(delta) {
+      stopStageVideo();
+      const user = getUser();
+      const idx = user.exercises.findIndex(e => e.id === state.detailExId);
+      const nextIdx = (idx + delta + user.exercises.length) % user.exercises.length;
+      state.detailExId = user.exercises[nextIdx].id;
+      state.detailClipIdx = 0;
+      renderDetailPage();
+      window.scrollTo(0, 0);
+    }
+
+    /* =========================================================================
+       6. TAB 1: 今日开练 & 燃脂自由编排子页
+       ========================================================================= */
+    function getModeProgress(user, mode) {
+      const bucket = state.sets[user.id] || {};
+      let done = 0; let total = 0;
+      getModeItems(user, mode).forEach(item => {
+        const ex = getExById(user, item.exId);
+        total += ex.setCount;
+        const arr = bucket[`${mode.key}_${item.uid}`] || [];
+        done += arr.filter(i => i >= 0 && i < ex.setCount).length;
+      });
+      return { done, total };
+    }
+
+    function renderWorkoutTab() {
+      const user = getUser();
+      ensureUserBuckets(user.id);
+      const mode = getCurrentMode(user);
+      const variant = mode.isCardio ? 'cardio' : (mode.isAlt ? 'alt' : '');
+      const items = getModeItems(user, mode);
+
+      const segWrap = document.getElementById('modeSegmented');
+      segWrap.className = 'segmented' + (user.modes.length >= 3 ? ' cols-3' : '');
+      segWrap.innerHTML = user.modes.map(m => {
+        const isActive = mode.key === m.key;
+        const activeCls = isActive ? (m.isCardio ? ' active-cardio' : (m.isAlt ? ' active-alt' : ' active')) : '';
+        const subText = m.isCardio ? `${getCardioPlan(user.id).length}动作暴汗` : m.sub;
+        return `
+          <button data-mode-key="${escapeHtml(m.key)}" class="seg-btn${activeCls}" type="button">
+            <div class="seg-title">${escapeHtml(m.label)}</div>
+            <div class="seg-sub">${escapeHtml(subText)}</div>
+          </button>
+        `;
+      }).join('');
+      segWrap.querySelectorAll('[data-mode-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.modes[user.id] = btn.dataset.modeKey;
+          writeJSON(STORAGE_KEYS.MODES, state.modes);
+          renderWorkoutTab();
+        });
+      });
+
+      document.getElementById('restTimerCard').classList.toggle('hidden', !!mode.isCardio);
+      document.getElementById('hiitTimerCard').classList.toggle('hidden', !mode.isCardio);
+      document.getElementById('btnEditCardio').classList.toggle('hidden', !mode.isCardio);
+      if (mode.isCardio) updateHiitUI();
+
+      const { done, total } = getModeProgress(user, mode);
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById('sessionProgressTitle').textContent = `本轮进度 · ${mode.label}`;
+      const countEl = document.getElementById('sessionProgressText');
+      countEl.textContent = mode.isCardio ? `已完成 ${done} / ${total} 轮次` : `已完成 ${done} / ${total} 组`;
+      countEl.className = 'progress-count mono' + (variant ? ' ' + variant : '');
+      document.getElementById('sessionProgressPct').textContent = `完成度 ${pct}%`;
+      const fill = document.getElementById('sessionProgressFill');
+      fill.style.width = `${pct}%`;
+      fill.className = 'progress-fill' + (variant ? ' ' + variant : '');
+
+      const finishBtn = document.getElementById('btnFinishWorkout');
+      finishBtn.className = 'finish-btn' + (variant ? ' ' + variant : '');
+      document.getElementById('finishBtnLabel').textContent = `完成「${mode.label}」并打卡`;
+
+      const list = document.getElementById('workoutList');
+      list.innerHTML = items.map((item, itemIdx) => {
+        const ex = getExById(user, item.exId);
+        const setKey = `${mode.key}_${item.uid}`;
+        const noteKey = mode.isCardio ? item.uid : ex.id;
+        const doneArr = state.sets[user.id][setKey] || [];
+        const weightVal = state.weights[user.id][noteKey] || '';
+        const actionBtn = mode.isCardio
+          ? `<button data-hiit-step="${itemIdx}" class="rest-chip cardio" type="button">从此段开练</button>`
+          : `<button data-rest="${ex.restSec}" class="rest-chip ${variant}" type="button">休${ex.restSec}s</button>`;
+        const displayTitle = mode.isCardio
+          ? `第${itemIdx + 1}段 · ${ex.name}`
+          : `${ex.badge}. ${ex.name}`;
+        return `
+          <div class="workout-card">
+            <button data-open-detail="${ex.id}" class="w-header-btn" type="button">
+              <div class="w-header-main">
+                <div class="w-title-row">
+                  <span class="role-chip ${variant}">${escapeHtml(item.role)}</span>
+                  <h3 class="w-name">${escapeHtml(displayTitle)}</h3>
+                </div>
+                <div class="w-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)}</div>
+              </div>
+              <span class="w-chevron">详情 ›</span>
+            </button>
+
+            <div class="weight-row">
+              <span class="weight-lbl">${mode.isAlt ? '执行备注' : (mode.isCardio ? '强度备注' : '重量/备注')}</span>
+              <input type="text" data-weight-key="${escapeHtml(noteKey)}" class="weight-input" value="${escapeHtml(weightVal)}" placeholder="${escapeHtml(ex.defaultWeight)}" maxlength="28" />
+            </div>
+
+            <div class="sets-row">
+              <div class="set-circles">
+                ${Array.from({ length: ex.setCount }).map((_, idx) => {
+                  const isDone = doneArr.includes(idx);
+                  const doneCls = isDone ? (mode.isCardio ? 'done-cardio' : (mode.isAlt ? 'done-alt' : 'done')) : '';
+                  const label = isDone ? '✓' : (mode.isCardio ? `第${idx + 1}轮` : `第${idx + 1}`);
+                  return `<button data-setkey="${escapeHtml(setKey)}" data-setidx="${idx}" class="set-circle ${mode.isCardio ? 'wide ' : ''}${doneCls}" type="button">${label}</button>`;
+                }).join('')}
+              </div>
+              ${actionBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-open-detail]').forEach(btn => {
+        btn.addEventListener('click', () => openDetailPage(btn.dataset.openDetail, 'workout'));
+      });
+      list.querySelectorAll('.weight-input').forEach(inp => {
+        const save = () => {
+          state.weights[user.id][inp.dataset.weightKey] = inp.value.trim();
+          writeJSON(STORAGE_KEYS.WEIGHTS, state.weights);
+        };
+        inp.addEventListener('change', save);
+        inp.addEventListener('blur', save);
+      });
+      list.querySelectorAll('.set-circle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.setkey;
+          const idx = parseInt(btn.dataset.setidx, 10);
+          const arr = Array.isArray(state.sets[user.id][key]) ? [...state.sets[user.id][key]] : [];
+          const pos = arr.indexOf(idx);
+          if (pos >= 0) arr.splice(pos, 1);
+          else arr.push(idx);
+          state.sets[user.id][key] = arr;
+          writeJSON(STORAGE_KEYS.SETS, state.sets);
+          renderWorkoutTab();
+        });
+      });
+      list.querySelectorAll('[data-rest]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sec = parseInt(btn.dataset.rest, 10);
+          startTimer(sec);
+          showToast(`已开始 ${sec} 秒组间休息`);
+        });
+      });
+      list.querySelectorAll('[data-hiit-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const stepIdx = parseInt(btn.dataset.hiitStep, 10);
+          startHiitTimer(stepIdx);
+        });
+      });
+    }
+
+    function renderCardioEditorPage() {
+      const user = getUser();
+      const plan = getCardioPlan(user.id);
+      document.getElementById('cardioEditorTitle').textContent = `${user.name} · 编排燃脂动作`;
+      document.getElementById('cardioEditorCount').textContent = `${plan.length} / ${MAX_CARDIO_SLOTS} 项`;
+
+      const listEl = document.getElementById('cardioEditorList');
+      listEl.innerHTML = plan.map((slot, idx) => {
+        const ex = getExById(user, slot.exId);
+        const cat = user.categories[ex.cat] || { label: '' };
+        return `
+          <div class="editor-row">
+            <span class="editor-idx">#${idx + 1}</span>
+            <div class="editor-info">
+              <div class="editor-name">${escapeHtml(ex.name)}</div>
+              <div class="editor-sub">${escapeHtml(cat.label)} · ${escapeHtml(ex.equip)}</div>
+            </div>
+            <div class="editor-ops">
+              <button data-ed-up="${idx}" class="ed-op-btn" type="button" aria-label="上移" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button data-ed-down="${idx}" class="ed-op-btn" type="button" aria-label="下移" ${idx === plan.length - 1 ? 'disabled' : ''}>↓</button>
+              <button data-ed-dup="${idx}" class="ed-op-btn" type="button" ${plan.length >= MAX_CARDIO_SLOTS ? 'disabled' : ''}>复制</button>
+              <button data-ed-del="${idx}" class="ed-op-btn del" type="button" aria-label="删除" ${plan.length <= 1 ? 'disabled' : ''}>×</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-ed-up]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.dataset.edUp, 10);
+          if (i <= 0) return;
+          const next = [...plan];
+          [next[i - 1], next[i]] = [next[i], next[i - 1]];
+          saveCardioPlan(user.id, next);
+          renderCardioEditorPage();
+        });
+      });
+      listEl.querySelectorAll('[data-ed-down]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.dataset.edDown, 10);
+          if (i >= plan.length - 1) return;
+          const next = [...plan];
+          [next[i], next[i + 1]] = [next[i + 1], next[i]];
+          saveCardioPlan(user.id, next);
+          renderCardioEditorPage();
+        });
+      });
+      listEl.querySelectorAll('[data-ed-dup]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (plan.length >= MAX_CARDIO_SLOTS) return;
+          const i = parseInt(btn.dataset.edDup, 10);
+          const src = plan[i];
+          const next = [...plan];
+          next.splice(i + 1, 0, { uid: genSlotUid(), exId: src.exId, role: src.role || '' });
+          saveCardioPlan(user.id, next);
+          renderCardioEditorPage();
+          showToast('已复制该动作到下一格');
+        });
+      });
+      listEl.querySelectorAll('[data-ed-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (plan.length <= 1) return;
+          const i = parseInt(btn.dataset.edDel, 10);
+          const next = [...plan];
+          next.splice(i, 1);
+          saveCardioPlan(user.id, next);
+          renderCardioEditorPage();
+        });
+      });
+
+      // 添加动作池（全动作库任选，高效燃脂排在最前）
+      const catOrder = ['cardio', ...Object.keys(user.categories).filter(k => k !== 'cardio')];
+      const poolEl = document.getElementById('cardioEditorPool');
+      poolEl.innerHTML = catOrder.map(catKey => {
+        const cat = user.categories[catKey];
+        if (!cat) return '';
+        const groupItems = user.exercises.filter(e => e.cat === catKey);
+        if (groupItems.length === 0) return '';
+        return `
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="lib-group-head" style="padding:0 2px;">
+              <span class="lib-group-title"><span class="dot ${cat.dotClass}"></span><span>${escapeHtml(cat.label)}</span></span>
+              <span class="lib-group-count">${groupItems.length} 项</span>
+            </div>
+            ${groupItems.map(ex => `
+              <button data-ed-add="${ex.id}" class="ed-add-row" type="button">
+                <div style="min-width:0;">
+                  <div class="editor-name">${escapeHtml(ex.badge)}. ${escapeHtml(ex.name)}</div>
+                  <div class="editor-sub">${escapeHtml(ex.equip)}</div>
+                </div>
+                <span class="ed-add-pill">+ 添加</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+
+      poolEl.querySelectorAll('[data-ed-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const curPlan = getCardioPlan(user.id);
+          if (curPlan.length >= MAX_CARDIO_SLOTS) {
+            showToast(`最多编排 ${MAX_CARDIO_SLOTS} 项动作`);
+            return;
+          }
+          const ex = getExById(user, btn.dataset.edAdd);
+          const next = [...curPlan, { uid: genSlotUid(), exId: ex.id, role: '' }];
+          saveCardioPlan(user.id, next);
+          renderCardioEditorPage();
+          showToast(`已添加「${ex.name}」（共 ${next.length} 项）`, 'success');
+        });
+      });
+    }
+
+    function openCardioEditorPage() {
+      pauseHiitIfRunning();
+      renderCardioEditorPage();
+      openSubpage('cardio-editor');
+    }
+
+    /* =========================================================================
+       7. TAB 2: 动作库
+       ========================================================================= */
+    function renderLibraryTab() {
+      const user = getUser();
+      const wrap = document.getElementById('libraryListWrap');
+      wrap.innerHTML = Object.keys(user.categories).map(catKey => {
+        const cat = user.categories[catKey];
+        const items = user.exercises.filter(e => e.cat === catKey);
+        if (items.length === 0) return '';
+        return `
+          <section class="lib-group">
+            <div class="lib-group-head">
+              <span class="lib-group-title"><span class="dot ${cat.dotClass}"></span><span>${escapeHtml(cat.label)}</span></span>
+              <span class="lib-group-count">${items.length} 项</span>
+            </div>
+            ${items.map(ex => `
+              <button data-lib-ex="${ex.id}" class="lib-item" type="button">
+                <span class="lib-idx ${cat.idxClass}">${escapeHtml(ex.badge)}</span>
+                <div class="lib-body">
+                  <div class="lib-name">${escapeHtml(ex.name)}</div>
+                  <div class="lib-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)}</div>
+                  <div class="lib-tags">${ex.tags.slice(0, 3).map(t => `<span class="lib-tag">${escapeHtml(t)}</span>`).join('')}</div>
+                </div>
+                <span class="lib-arrow" aria-hidden="true">›</span>
+              </button>
+            `).join('')}
+          </section>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-lib-ex]').forEach(btn => {
+        btn.addEventListener('click', () => openDetailPage(btn.dataset.libEx, 'library'));
+      });
+    }
+
+    /* =========================================================================
+       8. TAB 3: 设置菜单 & 3 个整页子界面
+       ========================================================================= */
+    function renderSettingsMenu() {
+      const user = getUser();
+      const now = new Date();
+      const monthPrefix = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-`;
+      const all = state.checkins[user.id] || [];
+      const monthCount = all.filter(c => getCheckinDateKey(c).startsWith(monthPrefix)).length;
+
+      document.getElementById('menuValMember').textContent = user.name;
+      document.getElementById('menuValCalendar').textContent = `本月 ${monthCount} 次`;
+    }
+
+    function renderMemberPage() {
+      const isYh = state.activeUser === 'youhu';
+      document.getElementById('memberOptYouhu').className = 'member-option' + (isYh ? ' active' : '');
+      document.getElementById('memberOptLiu').className = 'member-option' + (!isYh ? ' active' : '');
+      document.getElementById('memberBadgeYouhu').textContent = isYh ? '当前使用' : '切换';
+      document.getElementById('memberBadgeLiu').textContent = !isYh ? '当前使用' : '切换';
+    }
+
+    function renderPosturePage() {
+      const user = getUser();
+      document.getElementById('postureCardTitle').textContent = user.postureTitle;
+      document.getElementById('postureCardBadge').textContent = user.postureBadge;
+      document.getElementById('postureList').innerHTML = user.postureItems.map(p => `
+        <div class="posture-item">
+          <div class="p-head">
+            <span class="p-title">${escapeHtml(p.title)}</span>
+            <span class="p-tag">${escapeHtml(p.tag)}</span>
+          </div>
+          <p class="p-desc">${escapeHtml(p.desc)}</p>
+        </div>
+      `).join('');
+      document.getElementById('rhythmTitle').textContent = user.rhythmTitle;
+      document.getElementById('rhythmBadge').textContent = user.rhythmBadge;
+      document.getElementById('rhythmBody').textContent = user.rhythmBody;
+    }
+
+    function renderCalendarPage() {
+      const user = getUser();
+      const all = state.checkins[user.id] || [];
+      const now = new Date();
+      const todayKey = toDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      const isCurrentMonth = state.calYear === now.getFullYear() && state.calMonth === now.getMonth();
+      const monthPrefix = `${state.calYear}-${pad2(state.calMonth + 1)}-`;
+
+      document.getElementById('calPageTitle').textContent = `${user.name} · 打卡日历`;
+      document.getElementById('btnCalToday').classList.toggle('hidden', isCurrentMonth);
+      document.getElementById('calMonthTitle').textContent = `${state.calYear} 年 ${state.calMonth + 1} 月`;
+
+      // 按日期聚合当前成员的记录（保留原始数组索引便于删除）
+      const byDate = {};
+      const monthEntries = [];
+      all.forEach((c, origIdx) => {
+        const key = getCheckinDateKey(c);
+        const rec = { c, origIdx, key };
+        if (!byDate[key]) byDate[key] = [];
+        byDate[key].push(rec);
+        if (key.startsWith(monthPrefix)) monthEntries.push(rec);
+      });
+
+      // 统计条（仅当前成员）
+      const monday = getWeekStartMs();
+      const isCardioRec = c => !!(c.isCardio || c.mode === 'cardio');
+      const weekStrength = all.filter(c => c.ts >= monday && !c.isAlt && !isCardioRec(c)).length;
+      const weekCardio = all.filter(c => c.ts >= monday && isCardioRec(c)).length;
+      const monthStrength = monthEntries.filter(r => !r.c.isAlt && !isCardioRec(r.c)).length;
+      const monthCardio = monthEntries.filter(r => isCardioRec(r.c)).length;
+      const totalStrength = all.filter(c => !c.isAlt && !isCardioRec(c)).length;
+      const totalCardio = all.filter(c => isCardioRec(c)).length;
+      const totalReset = all.filter(c => c.isAlt).length;
+
+      const statsEl = document.getElementById('calStatsGrid');
+      if (user.id === 'liu') {
+        statsEl.innerHTML = `
+          <div class="stat-card"><div class="stat-lbl">本月打卡</div><div class="stat-row"><span class="stat-num primary mono">${monthEntries.length}</span><span class="stat-unit">条</span></div><div class="stat-sub">力量 ${monthStrength} · 燃脂 ${monthCardio}</div></div>
+          <div class="stat-card"><div class="stat-lbl">本周力量</div><div class="stat-row"><span class="stat-num mono">${weekStrength}</span><span class="stat-unit">/ 3 次</span></div><div class="stat-sub">燃脂 ${weekCardio} 次</div></div>
+          <div class="stat-card"><div class="stat-lbl">累计打卡</div><div class="stat-row"><span class="stat-num teal mono">${totalStrength + totalCardio}</span><span class="stat-unit">次</span></div><div class="stat-sub">复位 ${totalReset} 次</div></div>
+        `;
+      } else {
+        statsEl.innerHTML = `
+          <div class="stat-card"><div class="stat-lbl">本月打卡</div><div class="stat-row"><span class="stat-num primary mono">${monthEntries.length}</span><span class="stat-unit">次</span></div><div class="stat-sub">力量 ${monthStrength} · 燃脂 ${monthCardio}</div></div>
+          <div class="stat-card"><div class="stat-lbl">本周力量</div><div class="stat-row"><span class="stat-num mono">${weekStrength}</span><span class="stat-unit">/ 3 次</span></div><div class="stat-sub">燃脂 ${weekCardio} 次</div></div>
+          <div class="stat-card"><div class="stat-lbl">累计打卡</div><div class="stat-row"><span class="stat-num teal mono">${all.length}</span><span class="stat-unit">次</span></div><div class="stat-sub">燃脂 ${totalCardio} 次</div></div>
+        `;
+      }
+
+      // 图例
+      document.getElementById('calLegend').innerHTML = user.id === 'liu'
+        ? `<span class="cal-legend-item"><span class="dot"></span>力量训练</span><span class="cal-legend-item"><span class="dot amber"></span>燃脂日</span><span class="cal-legend-item"><span class="dot teal"></span>每日复位</span>`
+        : `<span class="cal-legend-item"><span class="dot"></span>力量训练</span><span class="cal-legend-item"><span class="dot amber"></span>燃脂日</span>`;
+
+      // 日历网格（周一为每周第一天）
+      const firstDow = (new Date(state.calYear, state.calMonth, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      const cells = [];
+      for (let i = 0; i < firstDow; i++) cells.push('<div class="cal-cell-empty"></div>');
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = toDateKey(state.calYear, state.calMonth, d);
+        const recs = byDate[key] || [];
+        const hasNormal = recs.some(r => !r.c.isAlt && !isCardioRec(r.c));
+        const hasCardio = recs.some(r => isCardioRec(r.c));
+        const hasAlt = recs.some(r => r.c.isAlt);
+        const cls = [
+          'cal-day',
+          key === todayKey ? 'is-today' : '',
+          recs.length > 0 ? 'has-record' : '',
+          key === state.calSelectedDate ? 'is-selected' : ''
+        ].filter(Boolean).join(' ');
+        const dotsHtml = [
+          hasNormal ? '<span class="cal-dot"></span>' : '',
+          hasCardio ? '<span class="cal-dot amber"></span>' : '',
+          hasAlt ? '<span class="cal-dot teal"></span>' : ''
+        ].join('');
+        cells.push(`<button data-cal-day="${key}" class="${cls}" type="button"><span>${d}</span><span class="cal-dots">${dotsHtml}</span></button>`);
+      }
+
+      const gridEl = document.getElementById('calGrid');
+      gridEl.innerHTML = cells.join('');
+      gridEl.querySelectorAll('[data-cal-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.calSelectedDate = btn.dataset.calDay;
+          renderCalendarPage();
+        });
+      });
+
+      // 选中日期的明细
+      const parts = state.calSelectedDate.split('-');
+      document.getElementById('calDayTitle').textContent = `${parseInt(parts[0], 10)}年${parseInt(parts[1], 10)}月${parseInt(parts[2], 10)}日 打卡详情`;
+      const dayRecs = byDate[state.calSelectedDate] || [];
+      const dayEl = document.getElementById('calDayRecords');
+      if (dayRecs.length === 0) {
+        dayEl.innerHTML = '<div class="history-empty">当日暂无打卡记录</div>';
+      } else {
+        dayEl.innerHTML = dayRecs.map(({ c, origIdx }) => `
+          <div class="history-item">
+            <div class="h-left">
+              <span class="h-badge ${isCardioRec(c) ? 'cardio' : (c.isAlt ? 'alt' : '')}">${escapeHtml(c.label)}</span>
+              ${c.totalCount ? `<span class="h-ratio mono">${c.completedCount}/${c.totalCount} 组</span>` : ''}
+            </div>
+            <div class="h-right">
+              <span class="h-date mono">${escapeHtml(getCheckinTimeStr(c))}</span>
+              <button data-del-orig="${origIdx}" class="h-del" type="button" aria-label="删除此条记录">×</button>
+            </div>
+          </div>
+        `).join('');
+        dayEl.querySelectorAll('[data-del-orig]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.checkins[user.id].splice(parseInt(btn.dataset.delOrig, 10), 1);
+            writeJSON(STORAGE_KEYS.CHECKINS, state.checkins);
+            renderCalendarPage();
+            showToast('已删除该条打卡记录');
+          });
+        });
+      }
+
+      // 本月速览列表（点击跳转到对应日期）
+      monthEntries.sort((a, b) => (b.c.ts || 0) - (a.c.ts || 0));
+      document.getElementById('calMonthSummaryBadge').textContent = `${monthEntries.length} 条`;
+      const mListEl = document.getElementById('calMonthList');
+      if (monthEntries.length === 0) {
+        mListEl.innerHTML = '<div class="history-empty">本月暂无打卡记录</div>';
+      } else {
+        mListEl.innerHTML = monthEntries.map(({ c, key }) => `
+          <button data-jump-day="${key}" class="history-item clickable" type="button">
+            <div class="h-left">
+              <span class="h-badge ${isCardioRec(c) ? 'cardio' : (c.isAlt ? 'alt' : '')}">${escapeHtml(c.label)}</span>
+              ${c.totalCount ? `<span class="h-ratio mono">${c.completedCount}/${c.totalCount} 组</span>` : ''}
+            </div>
+            <div class="h-right">
+              <span class="h-date mono">${escapeHtml(key.slice(5))} ${escapeHtml(getCheckinTimeStr(c))}</span>
+            </div>
+          </button>
+        `).join('');
+        mListEl.querySelectorAll('[data-jump-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.calSelectedDate = btn.dataset.jumpDay;
+            renderCalendarPage();
+          });
+        });
+      }
+    }
+
+    function shiftCalendarMonth(delta) {
+      let m = state.calMonth + delta;
+      let y = state.calYear;
+      if (m < 0) { m = 11; y -= 1; }
+      else if (m > 11) { m = 0; y += 1; }
+      state.calYear = y;
+      state.calMonth = m;
+      const now = new Date();
+      if (y === now.getFullYear() && m === now.getMonth()) {
+        state.calSelectedDate = toDateKey(y, m, now.getDate());
+      } else {
+        state.calSelectedDate = toDateKey(y, m, 1);
+      }
+      renderCalendarPage();
+    }
+
+    /* =========================================================================
+       9. Tab 切换与事件绑定
+       ========================================================================= */
+    function switchTab(tabId) {
+      stopStageVideo();
+      if (state.activeSubpage) closeSubpage();
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+      updateHeader();
+      if (tabId === 'workout') renderWorkoutTab();
+      else if (tabId === 'library') renderLibraryTab();
+      else if (tabId === 'settings') renderSettingsMenu();
+    }
+
+    function bindEvents() {
+      // 底部导航
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('miniTimerPill').addEventListener('click', () => switchTab('workout'));
+
+      // 首次选择成员
+      document.getElementById('obPickYouhu').addEventListener('click', () => setActiveUser('youhu', { closeOnboarding: true, toast: '已进入「有狐」训练档案' }));
+      document.getElementById('obPickLiu').addEventListener('click', () => setActiveUser('liu', { closeOnboarding: true, toast: '已进入「柳」训练档案' }));
+
+      // 设置折叠菜单入口 -> 整页子界面
+      document.getElementById('openPageMember').addEventListener('click', () => { renderMemberPage(); openSubpage('member'); });
+      document.getElementById('openPageCalendar').addEventListener('click', () => {
+        const now = new Date();
+        state.calYear = now.getFullYear();
+        state.calMonth = now.getMonth();
+        state.calSelectedDate = toDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+        renderCalendarPage();
+        openSubpage('calendar');
+      });
+      document.getElementById('openPagePosture').addEventListener('click', () => { renderPosturePage(); openSubpage('posture'); });
+
+      // 子界面返回按钮
+      document.getElementById('btnDetailBack').addEventListener('click', closeSubpage);
+      document.getElementById('btnMemberBack').addEventListener('click', closeSubpage);
+      document.getElementById('btnCalendarBack').addEventListener('click', closeSubpage);
+      document.getElementById('btnPostureBack').addEventListener('click', closeSubpage);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (!document.getElementById('mediaLightbox').classList.contains('hidden')) {
+            closeMediaLightbox();
+          } else if (state.activeSubpage) {
+            closeSubpage();
+          }
+        }
+      });
+
+      // 放大灯箱事件
+      document.getElementById('stageStatusBadge').addEventListener('click', openMediaLightbox);
+      document.getElementById('btnLightboxClose').addEventListener('click', closeMediaLightbox);
+      document.getElementById('mediaLightbox').addEventListener('click', e => {
+        if (e.target.id === 'mediaLightbox') closeMediaLightbox();
+      });
+
+      // 动作详情操作 + 燃脂跟练条控制
+      document.getElementById('btnDetailRest').addEventListener('click', () => {
+        unlockAudio();
+        const ex = getExById(getUser(), state.detailExId);
+        startTimer(ex.restSec);
+        showToast(`已开始 ${ex.restSec} 秒组间休息`);
+      });
+      document.getElementById('btnDetailHiitToggle').addEventListener('click', toggleHiitTimer);
+      document.getElementById('btnDetailHiitSkip').addEventListener('click', () => advanceHiitPhase(true));
+      document.getElementById('btnDetailHiitStop').addEventListener('click', () => {
+        stopHiitAndResetToIdle();
+        closeSubpage({ autoFromHiit: true });
+        showToast('已结束本轮燃脂跟练');
+      });
+      document.getElementById('btnDetailPrev').addEventListener('click', () => stepDetailExercise(-1));
+      document.getElementById('btnDetailNext').addEventListener('click', () => stepDetailExercise(1));
+
+      // 燃脂动作自由编排子页
+      document.getElementById('btnEditCardio').addEventListener('click', openCardioEditorPage);
+      document.getElementById('btnCardioEditorBack').addEventListener('click', () => closeSubpage());
+      document.getElementById('btnCardioResetDefault').addEventListener('click', () => {
+        const user = getUser();
+        saveCardioPlan(user.id, createDefaultCardioPlan());
+        renderCardioEditorPage();
+        showToast('已恢复默认 10 个燃脂动作');
+      });
+
+      // 成员子页切换
+      document.getElementById('memberOptYouhu').addEventListener('click', () => {
+        if (state.activeUser !== 'youhu') setActiveUser('youhu', { toast: '已切换为「有狐」' });
+      });
+      document.getElementById('memberOptLiu').addEventListener('click', () => {
+        if (state.activeUser !== 'liu') setActiveUser('liu', { toast: '已切换为「柳」' });
+      });
+
+      // 日历子页操作
+      document.getElementById('btnCalPrev').addEventListener('click', () => shiftCalendarMonth(-1));
+      document.getElementById('btnCalNext').addEventListener('click', () => shiftCalendarMonth(1));
+      document.getElementById('btnCalToday').addEventListener('click', () => {
+        const now = new Date();
+        state.calYear = now.getFullYear();
+        state.calMonth = now.getMonth();
+        state.calSelectedDate = toDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+        renderCalendarPage();
+      });
+
+      // 今日开练清空与 HIIT 间歇计时
+      document.getElementById('btnClearSets').addEventListener('click', () => {
+        const user = getUser();
+        const mode = getCurrentMode(user);
+        ensureUserBuckets(user.id);
+        getModeItems(user, mode).forEach(item => { delete state.sets[user.id][`${mode.key}_${item.uid}`]; });
+        writeJSON(STORAGE_KEYS.SETS, state.sets);
+        renderWorkoutTab();
+        showToast('已清空本轮勾选');
+      });
+
+      document.querySelectorAll('.hiit-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [w, r] = btn.dataset.hiit.split('-').map(n => parseInt(n, 10));
+          setHiitPreset(w, r);
+          showToast(`已切换为 ${w}s 练 / ${r}s 休`);
+        });
+      });
+      document.getElementById('btnHiitToggle').addEventListener('click', toggleHiitTimer);
+      document.getElementById('btnHiitNext').addEventListener('click', () => advanceHiitPhase(true));
+      document.getElementById('btnHiitReset').addEventListener('click', resetHiitTimer);
+
+      // 休息倒计时
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sec = parseInt(btn.dataset.preset, 10);
+          clearInterval(state.timerInterval);
+          state.timerRunning = false;
+          state.timerSeconds = sec;
+          state.timerInitial = sec;
+          highlightPresets(sec);
+          updateTimerUI();
+        });
+      });
+      document.getElementById('btnTimerMinus').addEventListener('click', () => {
+        state.timerSeconds = Math.max(5, state.timerSeconds - 15); updateTimerUI();
+      });
+      document.getElementById('btnTimerPlus').addEventListener('click', () => {
+        state.timerSeconds = Math.min(300, state.timerSeconds + 15); updateTimerUI();
+      });
+      document.getElementById('btnTimerToggle').addEventListener('click', toggleTimer);
+      document.getElementById('btnTimerReset').addEventListener('click', () => {
+        clearInterval(state.timerInterval);
+        state.timerRunning = false;
+        state.timerSeconds = state.timerInitial;
+        updateTimerUI();
+      });
+
+      // 完成并打卡
+      document.getElementById('btnFinishWorkout').addEventListener('click', () => {
+        const user = getUser();
+        const mode = getCurrentMode(user);
+        ensureUserBuckets(user.id);
+        const { done, total } = getModeProgress(user, mode);
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+        state.checkins[user.id].unshift({
+          mode: mode.key,
+          label: mode.shortLabel,
+          isAlt: !!mode.isAlt,
+          isCardio: !!mode.isCardio,
+          completedCount: done,
+          totalCount: total,
+          dateStr,
+          ts: now.getTime()
+        });
+        writeJSON(STORAGE_KEYS.CHECKINS, state.checkins);
+        getModeItems(user, mode).forEach(item => { delete state.sets[user.id][`${mode.key}_${item.uid}`]; });
+        writeJSON(STORAGE_KEYS.SETS, state.sets);
+        renderWorkoutTab();
+        showToast(`${user.name} · ${mode.shortLabel} 打卡成功！（${done}/${total} ${mode.isCardio ? '轮次' : '组'}）`, 'success');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ensureUserBuckets('youhu');
+      ensureUserBuckets('liu');
+      const defRest = getUser().defaultRest;
+      state.timerSeconds = defRest;
+      state.timerInitial = defRest;
+      highlightPresets(defRest);
+      updateTimerUI();
+      updateHiitUI();
+      bindEvents();
+      switchTab('workout');
+
+      if (!state.hasSavedUser) {
+        document.getElementById('onboardingModal').classList.remove('hidden');
+        document.body.classList.add('ob-open');
+      }
+
+      bindUpdateEvents();
+      setTimeout(() => { checkForUpdates({ manual: false }); }, 1800);
+    });
+
+    /* =========================================================================
+       10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
+       ========================================================================= */
+    const APP_VERSION = '1.0.0';
+    const APP_VERSION_CODE = 1;
+    const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
+    const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
+
+    const updaterState = {
+      checking: false,
+      phase: 'idle',
+      localVersion: APP_VERSION,
+      localCode: APP_VERSION_CODE,
+      manifest: null
+    };
+
+    function getApkUpdaterPlugin() {
+      try {
+        return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ApkUpdater) || null;
+      } catch (e) { return null; }
+    }
+    function isNativeAndroid() {
+      try {
+        return !!(window.Capacitor && typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform() === 'android');
+      } catch (e) { return false; }
+    }
+    function compareSemver(a, b) {
+      const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+      const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+      const len = Math.max(pa.length, pb.length, 3);
+      for (let i = 0; i < len; i++) {
+        const va = pa[i] || 0;
+        const vb = pb[i] || 0;
+        if (va > vb) return 1;
+        if (va < vb) return -1;
+      }
+      return 0;
+    }
+    function buildManifestUrls() {
+      const ts = Math.floor(Date.now() / 60000);
+      const raw = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/version.json?t=${ts}`;
+      return [
+        `https://gh-proxy.org/${raw}`,
+        `https://cdn.jsdelivr.net/gh/${GITHUB_REPO}@main/version.json`,
+        `https://gcore.jsdelivr.net/gh/${GITHUB_REPO}@main/version.json`,
+        `https://hk.gh-proxy.org/${raw}`,
+        `https://gh-proxy.com/${raw}`,
+        `https://fastly.jsdelivr.net/gh/${GITHUB_REPO}@main/version.json`,
+        `https://ghproxy.net/${raw}`,
+        raw
+      ];
+    }
+    function buildApkDownloadUrls(manifest) {
+      const list = [];
+      if (manifest && Array.isArray(manifest.apkUrls)) {
+        manifest.apkUrls.forEach(u => {
+          if (typeof u === 'string' && u.trim().startsWith('http')) list.push(u.trim());
+        });
+      }
+      const canonical = (manifest && manifest.apkUrl ? String(manifest.apkUrl).trim() : '');
+      if (canonical.startsWith('https://github.com/')) {
+        list.push(
+          `https://hk.gh-proxy.org/${canonical}`,
+          `https://gh-proxy.org/${canonical}`,
+          `https://gh-proxy.com/${canonical}`,
+          `https://ghproxy.net/${canonical}`,
+          canonical
+        );
+      } else if (canonical.startsWith('http')) {
+        list.push(canonical);
+      }
+      return Array.from(new Set(list));
+    }
+    function isUpdateDismissedRecently(ver) {
+      try {
+        const raw = localStorage.getItem(UPDATE_DISMISS_KEY);
+        if (!raw) return false;
+        const obj = JSON.parse(raw);
+        return obj && obj.version === ver && (Date.now() - (obj.ts || 0)) < 24 * 60 * 60 * 1000;
+      } catch (e) { return false; }
+    }
+    function markUpdateDismissed(ver) {
+      try { localStorage.setItem(UPDATE_DISMISS_KEY, JSON.stringify({ version: ver, ts: Date.now() })); } catch (e) {}
+    }
+    function normalizeRemoteManifest(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const version = typeof raw.version === 'string' ? raw.version.trim() : '';
+      if (!version) return null;
+      const versionCode = Number.isFinite(Number(raw.versionCode)) ? Number(raw.versionCode) : 0;
+      const apkUrl = (typeof raw.apkUrl === 'string' && raw.apkUrl.startsWith('http'))
+        ? raw.apkUrl.trim()
+        : `https://github.com/${GITHUB_REPO}/releases/download/v${version}/CoupleHomeWorkout-v${version}.apk`;
+      const notes = Array.isArray(raw.notes) && raw.notes.length > 0
+        ? raw.notes.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim())
+        : ['功能与体验优化'];
+      return {
+        version,
+        versionCode,
+        forceUpdate: Boolean(raw.forceUpdate),
+        notes,
+        apkUrl,
+        apkUrls: Array.isArray(raw.apkUrls) ? raw.apkUrls : []
+      };
+    }
+    async function getLocalVersionInfo() {
+      const plugin = getApkUpdaterPlugin();
+      if (isNativeAndroid() && plugin && plugin.getAppVersion) {
+        try {
+          const info = await plugin.getAppVersion();
+          return {
+            versionName: info.versionName || APP_VERSION,
+            versionCode: Number(info.versionCode) || APP_VERSION_CODE
+          };
+        } catch (e) {}
+      }
+      return { versionName: APP_VERSION, versionCode: APP_VERSION_CODE };
+    }
+    async function fetchRemoteManifest() {
+      const plugin = getApkUpdaterPlugin();
+      if (isNativeAndroid() && plugin && plugin.fetchRemoteJson) {
+        try {
+          const res = await plugin.fetchRemoteJson({ urls: buildManifestUrls() });
+          if (res && res.ok && res.rawJson) {
+            return normalizeRemoteManifest(JSON.parse(res.rawJson));
+          }
+          return null;
+        } catch (e) { return null; }
+      }
+      const corsUrls = buildManifestUrls().slice(0, 6);
+      for (const url of corsUrls) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5500);
+        try {
+          const resp = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+          if (resp.ok) {
+            const parsed = normalizeRemoteManifest(await resp.json());
+            if (parsed) return parsed;
+          }
+        } catch (e) {} finally {
+          clearTimeout(timer);
+        }
+      }
+      return null;
+    }
+    function setUpdateBtnText(txt) {
+      const el = document.getElementById('btnCheckUpdate');
+      if (el) el.textContent = txt;
+    }
+    function renderUpdateModalState(errText = '') {
+      const m = updaterState.manifest;
+      if (!m) return;
+      const p = updaterState.phase;
+      document.getElementById('updateVersionBadge').textContent = `发现新版本 v${m.version}`;
+      document.getElementById('updateSub').textContent = `当前版本 v${updaterState.localVersion} · 覆盖安装不丢训练与打卡记录`;
+      document.getElementById('updateNotesList').innerHTML = m.notes.map(n => `<li><span>${escapeHtml(n)}</span></li>`).join('');
+
+      document.getElementById('updateProgressWrap').classList.toggle('hidden', p !== 'downloading');
+      document.getElementById('updatePermNotice').classList.toggle('hidden', p !== 'need_permission');
+      const errBox = document.getElementById('updateErrorBox');
+      errBox.classList.toggle('hidden', p !== 'error');
+      errBox.textContent = errText || '下载通道暂时繁忙，可重试或改用浏览器直接下载。';
+
+      const canClose = p !== 'downloading' && !m.forceUpdate;
+      document.getElementById('btnCloseUpdate').classList.toggle('hidden', !canClose);
+      document.getElementById('btnDismissUpdate').classList.toggle('hidden', !canClose);
+
+      const primary = document.getElementById('btnStartUpdate');
+      primary.disabled = p === 'downloading';
+      primary.style.opacity = p === 'downloading' ? '0.6' : '1';
+      if (p === 'downloading') primary.textContent = '正在下载安装包…';
+      else if (p === 'need_permission') primary.textContent = '已开启权限，继续安装';
+      else if (p === 'installing') primary.textContent = '重新唤起安装器';
+      else if (p === 'error') primary.textContent = '重试下载并更新';
+      else primary.textContent = isNativeAndroid() ? '立即下载并更新' : '立即下载新版 APK（免梯子）';
+    }
+    function openUpdateModal(manifest) {
+      updaterState.manifest = manifest;
+      updaterState.phase = 'idle';
+      document.getElementById('updateProgressPct').textContent = '0%';
+      document.getElementById('updateProgressFill').style.width = '0%';
+      document.getElementById('updateProgressBytes').textContent = '';
+      renderUpdateModalState();
+      document.getElementById('updateModal').classList.remove('hidden');
+    }
+    function closeUpdateModal(rememberDismiss = true) {
+      if (updaterState.phase === 'downloading') return;
+      if (rememberDismiss && updaterState.manifest && !updaterState.manifest.forceUpdate) {
+        markUpdateDismissed(updaterState.manifest.version);
+      }
+      document.getElementById('updateModal').classList.add('hidden');
+    }
+    async function checkForUpdates({ manual = false } = {}) {
+      if (updaterState.checking) return;
+      updaterState.checking = true;
+      const local = await getLocalVersionInfo();
+      updaterState.localVersion = local.versionName;
+      updaterState.localCode = local.versionCode;
+      if (manual) setUpdateBtnText('正在检查更新…');
+      else setUpdateBtnText(`当前版本 v${local.versionName} · 检查更新`);
+
+      try {
+        const manifest = await fetchRemoteManifest();
+        if (!manifest) {
+          if (manual) showToast('网络暂时不可达，请稍后再试');
+          return;
+        }
+        const hasNewer = (manifest.versionCode > 0 && manifest.versionCode > local.versionCode) ||
+          compareSemver(manifest.version, local.versionName) > 0;
+        if (hasNewer) {
+          if (manual || manifest.forceUpdate || !isUpdateDismissedRecently(manifest.version)) {
+            openUpdateModal(manifest);
+          }
+          setUpdateBtnText(`发现新版本 v${manifest.version} · 点击更新`);
+        } else {
+          setUpdateBtnText(`当前版本 v${local.versionName} · 检查更新`);
+          if (manual) showToast(`当前已是最新版本 v${local.versionName}`, 'success');
+        }
+      } finally {
+        updaterState.checking = false;
+        if (document.getElementById('btnCheckUpdate').textContent === '正在检查更新…') {
+          setUpdateBtnText(`当前版本 v${updaterState.localVersion} · 检查更新`);
+        }
+      }
+    }
+    async function openApkInBrowser() {
+      const m = updaterState.manifest;
+      if (!m) return;
+      const urls = buildApkDownloadUrls(m);
+      const best = urls[0] || m.apkUrl;
+      const plugin = getApkUpdaterPlugin();
+      if (isNativeAndroid() && plugin && plugin.openExternalUrl) {
+        try {
+          await plugin.openExternalUrl({ url: best });
+          showToast('已唤起浏览器下载新版 APK');
+          return;
+        } catch (e) {}
+      }
+      window.open(best, '_blank', 'noopener,noreferrer');
+      showToast('已打开免梯子高速下载链接');
+    }
+    async function startAppUpdate() {
+      const m = updaterState.manifest;
+      if (!m) return;
+      const plugin = getApkUpdaterPlugin();
+
+      if (updaterState.phase === 'need_permission' || updaterState.phase === 'installing') {
+        if (isNativeAndroid() && plugin && plugin.installPendingApk) {
+          try {
+            const res = await plugin.installPendingApk();
+            updaterState.phase = res && res.status === 'need_permission' ? 'need_permission' : 'installing';
+            renderUpdateModalState();
+            return;
+          } catch (e) {}
+        }
+      }
+
+      if (!isNativeAndroid() || !plugin || !plugin.downloadAndInstall) {
+        openApkInBrowser();
+        return;
+      }
+
+      updaterState.phase = 'downloading';
+      renderUpdateModalState();
+      let progressHandle = null;
+      let stateHandle = null;
+      try {
+        progressHandle = await plugin.addListener('downloadProgress', ev => {
+          const pct = Math.max(1, Math.min(100, ev.percent || 0));
+          document.getElementById('updateProgressPct').textContent = `${pct}%`;
+          document.getElementById('updateProgressFill').style.width = `${pct}%`;
+          document.getElementById('updateProgressLabel').textContent = `通道 ${(ev.mirrorIndex || 0) + 1} 极速下载中…`;
+          if (ev.downloadedBytes > 0) {
+            const dMb = (ev.downloadedBytes / (1024 * 1024)).toFixed(1);
+            const tMb = ev.totalBytes > 0 ? ` / ${(ev.totalBytes / (1024 * 1024)).toFixed(1)}` : '';
+            document.getElementById('updateProgressBytes').textContent = `${dMb}${tMb} MB`;
+          }
+        });
+        stateHandle = await plugin.addListener('installStateChange', ev => {
+          if (ev && ev.status === 'installing') {
+            updaterState.phase = 'installing';
+            renderUpdateModalState();
+          }
+        });
+        const res = await plugin.downloadAndInstall({
+          urls: buildApkDownloadUrls(m),
+          version: m.version
+        });
+        updaterState.phase = res && res.status === 'need_permission' ? 'need_permission' : 'installing';
+        renderUpdateModalState();
+      } catch (err) {
+        updaterState.phase = 'error';
+        renderUpdateModalState(err && err.message ? err.message : '下载失败，请重试或改用浏览器下载');
+      } finally {
+        if (progressHandle && progressHandle.remove) progressHandle.remove().catch(() => {});
+        if (stateHandle && stateHandle.remove) stateHandle.remove().catch(() => {});
+      }
+    }
+    function bindUpdateEvents() {
+      document.getElementById('btnCheckUpdate').addEventListener('click', () => checkForUpdates({ manual: true }));
+      document.getElementById('btnStartUpdate').addEventListener('click', startAppUpdate);
+      document.getElementById('btnBrowserUpdate').addEventListener('click', openApkInBrowser);
+      document.getElementById('btnDismissUpdate').addEventListener('click', () => closeUpdateModal(true));
+      document.getElementById('btnCloseUpdate').addEventListener('click', () => closeUpdateModal(true));
+      document.getElementById('updateModal').addEventListener('click', e => {
+        if (e.target.id === 'updateModal' && updaterState.phase !== 'downloading' && !(updaterState.manifest && updaterState.manifest.forceUpdate)) {
+          closeUpdateModal(true);
+        }
+      });
+    }
+  </script>
+</body>
+</html>

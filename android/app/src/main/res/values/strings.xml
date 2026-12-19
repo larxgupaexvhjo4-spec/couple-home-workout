@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">居家体态健身</string>
+    <string name="title_activity_main">居家体态健身</string>
+    <string name="package_name">com.youhu.coupleworkout</string>
+    <string name="custom_url_scheme">com.youhu.coupleworkout</string>
+</resources>

@@ -1,0 +1,15 @@
+{
+  "appId": "com.youhu.coupleworkout",
+  "appName": "居家体态健身",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f5f7fa"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "LIGHT",
+      "backgroundColor": "#ffffff"
+    }
+  }
+}
