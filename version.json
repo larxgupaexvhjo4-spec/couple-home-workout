@@ -1,20 +1,21 @@
 {
-  "version": "1.1.0",
-  "versionCode": 2,
-  "publishedAt": "2026-12-20T08:50:00.000Z",
+  "version": "1.2.0",
+  "versionCode": 3,
+  "publishedAt": "2026-12-20T13:25:00.000Z",
   "forceUpdate": false,
   "notes": [
-    "APP 名称正式更名为「健身」",
-    "燃脂日新增离线中文语音播报（准备开始 5-4-3-2-1 / 准备休息 5-4-3-2-1）与视频下方醒目大数字倒计时",
-    "非燃脂日详情页新增一键完组并自动进入组间休息，剩 5 秒自动弹回详情页大字语音倒数开练",
-    "动作全部组数完成后自动收起至底部可撤回折叠区，最后一组休息结束语音提醒「动作完成」"
+    "窄屏适配修复按钮折行，新增 Android 原生后台保活倒计时与离屏语音播报",
+    "今日开练改为先选训练日并去多余顶栏，「切换训练日」置顶，打卡后自动返回选计划页",
+    "非燃脂日休息留在动作页倒计时，完成按钮移至视频下方放大；组间休息卡片新增「跳过休息」",
+    "燃脂日动作全轮次完成后自动归入底部可撤回折叠区；「靠墙收下巴」与「门框展胸」拆为独立动作",
+    "底部导航「打卡日历」与设置内「动作库」互换位置；设置新增独立声音与震动开关"
   ],
-  "apkUrl": "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.1.0/CoupleHomeWorkout-v1.1.0.apk",
+  "apkUrl": "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.2.0/CoupleHomeWorkout-v1.2.0.apk",
   "apkUrls": [
-    "https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.1.0/CoupleHomeWorkout-v1.1.0.apk",
-    "https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.1.0/CoupleHomeWorkout-v1.1.0.apk",
-    "https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.1.0/CoupleHomeWorkout-v1.1.0.apk",
-    "https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.1.0/CoupleHomeWorkout-v1.1.0.apk",
-    "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.1.0/CoupleHomeWorkout-v1.1.0.apk"
+    "https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.2.0/CoupleHomeWorkout-v1.2.0.apk",
+    "https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.2.0/CoupleHomeWorkout-v1.2.0.apk",
+    "https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.2.0/CoupleHomeWorkout-v1.2.0.apk",
+    "https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.2.0/CoupleHomeWorkout-v1.2.0.apk",
+    "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.2.0/CoupleHomeWorkout-v1.2.0.apk"
   ]
 }

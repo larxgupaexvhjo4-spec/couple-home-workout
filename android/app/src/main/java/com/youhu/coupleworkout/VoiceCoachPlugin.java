@@ -1,7 +1,16 @@
 package com.youhu.coupleworkout;
 
+import android.Manifest;
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.media.AudioAttributes;
+import android.os.Build;
 import android.speech.tts.TextToSpeech;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -12,6 +21,7 @@ import java.util.Locale;
 @CapacitorPlugin(name = "VoiceCoach")
 public class VoiceCoachPlugin extends Plugin implements TextToSpeech.OnInitListener {
 
+    private static volatile boolean notifRequested = false;
     private final Object ttsLock = new Object();
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
@@ -19,7 +29,20 @@ public class VoiceCoachPlugin extends Plugin implements TextToSpeech.OnInitListe
     @Override
     public void load() {
         super.load();
+        WorkoutTimerService.setAppForeground(true);
         initTts();
+    }
+
+    @Override
+    protected void handleOnPause() {
+        WorkoutTimerService.setAppForeground(false);
+        super.handleOnPause();
+    }
+
+    @Override
+    protected void handleOnResume() {
+        WorkoutTimerService.setAppForeground(true);
+        super.handleOnResume();
     }
 
     private void initTts() {
@@ -112,6 +135,91 @@ public class VoiceCoachPlugin extends Plugin implements TextToSpeech.OnInitListe
                     // 忽略停止异常
                 }
             }
+        }
+        JSObject ret = new JSObject();
+        ret.put("ok", true);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void setAudioPrefs(PluginCall call) {
+        boolean sound = Boolean.TRUE.equals(call.getBoolean("soundEnabled", true));
+        boolean vibration = Boolean.TRUE.equals(call.getBoolean("vibrationEnabled", true));
+        WorkoutTimerService.setAudioPrefs(sound, vibration);
+        if (!sound) {
+            synchronized (ttsLock) {
+                if (tts != null) {
+                    try {
+                        tts.stop();
+                    } catch (Exception ignored) {
+                        // 忽略
+                    }
+                }
+            }
+        }
+        JSObject ret = new JSObject();
+        ret.put("ok", true);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void startBgTimer(PluginCall call) {
+        Integer durObj = call.getInt("durationSec", 0);
+        int durationSec = durObj != null ? durObj : 0;
+        String title = call.getString("title", "健身倒计时");
+        JSArray cues = call.getArray("cues");
+        boolean sound = Boolean.TRUE.equals(call.getBoolean("soundEnabled", true));
+        boolean vibration = Boolean.TRUE.equals(call.getBoolean("vibrationEnabled", true));
+        WorkoutTimerService.setAudioPrefs(sound, vibration);
+
+        JSObject ret = new JSObject();
+        if (durationSec <= 0) {
+            ret.put("ok", false);
+            call.resolve(ret);
+            return;
+        }
+
+        Context ctx = getContext();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notifRequested) {
+            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+                Activity act = getActivity();
+                if (act != null) {
+                    notifRequested = true;
+                    ActivityCompat.requestPermissions(
+                        act,
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        9021
+                    );
+                }
+            }
+        }
+
+        try {
+            Intent intent = new Intent(ctx, WorkoutTimerService.class);
+            intent.setAction(WorkoutTimerService.ACTION_START);
+            intent.putExtra(WorkoutTimerService.EXTRA_END_AT_MS, System.currentTimeMillis() + (durationSec * 1000L));
+            intent.putExtra(WorkoutTimerService.EXTRA_TITLE, title != null ? title : "健身倒计时");
+            intent.putExtra(WorkoutTimerService.EXTRA_CUES_JSON, cues != null ? cues.toString() : "[]");
+            intent.putExtra(WorkoutTimerService.EXTRA_SOUND, sound);
+            intent.putExtra(WorkoutTimerService.EXTRA_VIBRATION, vibration);
+            ContextCompat.startForegroundService(ctx, intent);
+            ret.put("ok", true);
+        } catch (Exception ex) {
+            ret.put("ok", false);
+        }
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void stopBgTimer(PluginCall call) {
+        try {
+            Context ctx = getContext();
+            Intent intent = new Intent(ctx, WorkoutTimerService.class);
+            intent.setAction(WorkoutTimerService.ACTION_STOP);
+            ctx.startService(intent);
+        } catch (Exception ignored) {
+            // 忽略停止异常
         }
         JSObject ret = new JSObject();
         ret.put("ok", true);

@@ -1,13 +1,13 @@
 ## 已跑通功能
-- APP 已更名为「健身」，版本号升级至 `v1.1.0`（`versionCode: 2`），自动更新清单与下载通道已切换。
-- 燃脂日：离线中文语音播报（准备开始/准备休息 5-4-3-2-1、开始/休息/训练完成）+ 视频下方大字倒计时面板。
-- 非燃脂日：详情页右上角一键完组并自动进入组间休息，剩 5 秒弹回大字语音倒数开练；全部组数完成后折叠隐藏并语音提醒「动作完成」。
-- 本地预览 `http://127.0.0.1:4173/` 已端到端实测通过并获用户确认满意。
+- 已升版至 `v1.2.0`（`versionCode: 3`），窄屏防折行、原生后台保活计时/离屏语音、两步选计划页、置顶「切换训练日」及打卡自动返回均已就绪。
+- 非燃脂日留在动作页原地倒计时，完成按钮移至视频下方放大（54px高）；组间休息卡片排为两行并新增「跳过休息」。
+- 燃脂日动作全轮次完成后归入底部可撤回折叠区；「靠墙收下巴」与「门框展胸」已为双人拆为独立动作与独立视频。
+- 底部导航改为「今日开练 / 打卡日历 / 设置」，动作库移入设置；设置新增独立声音与震动开关（本地持久化）。
 ## 刚改文件路径
-- `package.json`、`package-lock.json`、`version.json`、`android/app/build.gradle`、`.gitignore`
-- `.github/workflows/android-apk.yml`、`README.md`、`capacitor.config.json`、`www/index.html`
-- `android/app/src/main/res/values/strings.xml`、`AndroidManifest.xml`、`MainActivity.java`、`VoiceCoachPlugin.java`
+- `package.json`、`package-lock.json`、`version.json`、`README.md`、`STATE.md`、`www/index.html`
+- `android/app/build.gradle`、`android/app/src/main/AndroidManifest.xml`
+- `android/app/src/main/java/com/youhu/coupleworkout/VoiceCoachPlugin.java`、`WorkoutTimerService.java`
 ## 遗留问题
-- 正在推送 `main` 并等待 GitHub Actions 编译发布 `v1.1.0` Release APK；本机无 JDK/Android SDK。
+- 本机无 JDK/Android SDK；待 GitHub Actions 编译发布 `v1.2.0` Release APK 后真机实测后台服务与语音。
 ## 下一步建议
-- Actions 打包完成后在手机打开 APP 触发自动更新，实测安卓真机离线中文 TTS 播报音量与覆盖安装。
+- 约 2–3 分钟后确认 Actions 绿勾，手机打开 APP 自动更新至 `v1.2.0`，重点实测切后台 5-4-3-2-1 语音与通知栏倒计时。
