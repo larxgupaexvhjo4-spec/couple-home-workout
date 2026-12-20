@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>居家体态健身 · 有狐 &amp; 柳</title>
+  <title>健身 · 有狐 &amp; 柳</title>
 
   <!-- PWA 与移动端全屏配置（白天模式） -->
   <meta name="theme-color" content="#f5f7fa" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="居家体态健身" />
+  <meta name="apple-mobile-web-app-title" content="健身" />
   <link id="appIconLink" rel="icon" type="image/svg+xml" href="" />
   <link id="appleIconLink" rel="apple-touch-icon" href="" />
 
@@ -271,6 +271,37 @@
       font-size: 11.5px; font-weight: 600; color: var(--text-1);
     }
     .hiit-current-row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rest-context-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 10px;
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      font-size: 11.5px; font-weight: 700; color: var(--primary);
+    }
+    .rest-context-row.is-done {
+      background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal);
+    }
+    .rest-context-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .completed-drawer {
+      display: flex; flex-direction: column; gap: 8px; margin-top: 2px;
+    }
+    .completed-toggle-btn {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; border-radius: 12px;
+      background: var(--bg-card); border: 1px dashed var(--border-strong);
+      color: var(--text-2); font-size: 12px; font-weight: 700;
+    }
+    .completed-list { display: flex; flex-direction: column; gap: 10px; }
+    .workout-card.is-completed {
+      opacity: 0.86; border-style: dashed; background: var(--bg-soft); box-shadow: none;
+    }
+    .all-done-card {
+      padding: 18px 16px; border-radius: 16px;
+      background: var(--teal-soft); border: 1.5px solid var(--teal-border);
+      text-align: center; display: flex; flex-direction: column; gap: 4px;
+    }
+    .all-done-title { font-size: 14.5px; font-weight: 800; color: var(--teal); }
+    .all-done-sub { font-size: 11.5px; color: var(--text-2); }
     .hiit-toggle {
       padding: 7px 15px; border-radius: 9px; background: var(--amber);
       color: #fff; font-size: 12px; font-weight: 700;
@@ -337,6 +368,158 @@
       color: var(--text-1); font-size: 11px; font-weight: 700; white-space: nowrap;
     }
     .dh-btn.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+
+    /* Detail Page Big Eye-Catching HIIT Countdown Panel (below video) */
+    @keyframes hiitBigPop {
+      0% { transform: scale(1.26); opacity: 0.72; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .detail-hiit-big {
+      margin: 10px 14px 0;
+      padding: 12px 16px 14px;
+      border-radius: 18px;
+      border: 2px solid var(--amber-border);
+      background: linear-gradient(160deg, #fffbeb 0%, #fef3c7 100%);
+      box-shadow: 0 8px 24px rgba(217, 119, 6, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .detail-hiit-big.is-prep {
+      background: linear-gradient(160deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #60a5fa;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.24);
+    }
+    .detail-hiit-big.is-rest-alert {
+      background: linear-gradient(160deg, #ecfdf5 0%, #a7f3d0 100%);
+      border-color: #34d399;
+      box-shadow: 0 10px 28px rgba(5, 150, 105, 0.24);
+    }
+    .detail-hiit-big.is-rest {
+      background: linear-gradient(160deg, #f0fdfa 0%, #ccfbf1 100%);
+      border-color: var(--teal-border);
+      box-shadow: 0 8px 22px rgba(13, 148, 136, 0.15);
+    }
+    .dh-big-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(217, 119, 6, 0.25);
+      color: var(--amber);
+    }
+    .detail-hiit-big.is-prep .dh-big-badge { color: var(--primary); border-color: rgba(37, 99, 235, 0.28); }
+    .detail-hiit-big.is-rest-alert .dh-big-badge { color: #047857; border-color: rgba(5, 150, 105, 0.34); }
+    .detail-hiit-big.is-rest .dh-big-badge { color: var(--teal); border-color: rgba(13, 148, 136, 0.25); }
+    .dh-big-num-row {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+      min-height: 74px;
+    }
+    .dh-big-num {
+      font-size: clamp(64px, 17vw, 88px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--amber);
+      text-shadow: 0 2px 10px rgba(217, 119, 6, 0.18);
+      font-variant-numeric: tabular-nums;
+      display: inline-block;
+    }
+    .detail-hiit-big.is-prep .dh-big-num {
+      color: var(--primary);
+      text-shadow: 0 3px 14px rgba(37, 99, 235, 0.22);
+    }
+    .detail-hiit-big.is-rest-alert .dh-big-num {
+      color: #059669;
+      text-shadow: 0 3px 14px rgba(5, 150, 105, 0.22);
+    }
+    .detail-hiit-big.is-rest .dh-big-num {
+      color: var(--teal);
+      text-shadow: 0 2px 10px rgba(13, 148, 136, 0.16);
+    }
+    .dh-big-num.is-urgent {
+      font-size: clamp(80px, 22vw, 108px);
+    }
+    .dh-big-num.is-lead {
+      font-size: clamp(32px, 9vw, 44px);
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+    }
+    .dh-big-num.is-pop {
+      animation: hiitBigPop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dh-big-unit {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-2);
+    }
+    .dh-big-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      line-height: 1.35;
+    }
+
+    /* Fullscreen Lightbox Synced Big Countdown */
+    .lightbox-hiit-big {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-width: min(300px, 86vw);
+      padding: 8px 20px;
+      border-radius: 16px;
+      border: 2px solid var(--amber-border);
+      background: linear-gradient(90deg, #fffbeb, #fef3c7);
+      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.18);
+    }
+    .lightbox-hiit-big.is-prep {
+      background: linear-gradient(90deg, #eff6ff, #dbeafe);
+      border-color: #60a5fa;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.24);
+    }
+    .lightbox-hiit-big.is-rest-alert {
+      background: linear-gradient(90deg, #ecfdf5, #a7f3d0);
+      border-color: #34d399;
+      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.24);
+    }
+    .lightbox-hiit-big.is-rest {
+      background: linear-gradient(90deg, #f0fdfa, #ccfbf1);
+      border-color: var(--teal-border);
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.16);
+    }
+    .lb-hiit-phase {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-1);
+    }
+    .lb-hiit-num {
+      font-size: clamp(44px, 12vw, 56px);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--amber);
+      font-variant-numeric: tabular-nums;
+      display: inline-block;
+    }
+    .lightbox-hiit-big.is-prep .lb-hiit-num { color: var(--primary); }
+    .lightbox-hiit-big.is-rest-alert .lb-hiit-num { color: #059669; }
+    .lightbox-hiit-big.is-rest .lb-hiit-num { color: var(--teal); }
+    .lb-hiit-num.is-lead { font-size: clamp(22px, 6vw, 28px); }
+    .lb-hiit-num.is-pop {
+      animation: hiitBigPop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     /* Subpage: Cardio Plan Editor */
     .editor-list { display: flex; flex-direction: column; gap: 8px; }
@@ -1243,6 +1426,9 @@
             <button data-preset="120" class="preset-btn" type="button">120s</button>
           </div>
         </div>
+        <div id="restContextRow" class="rest-context-row hidden">
+          <span id="restContextText">已完成第 1 组 · 即将自动进入第 2 组</span>
+        </div>
         <div class="timer-body">
           <div id="timerDisplay" class="timer-display mono">01:30</div>
           <div class="timer-controls">
@@ -1364,7 +1550,7 @@
 
       <p class="settings-note">全部数据离线保存在本机，换人可在「当前训练成员」中切换。</p>
       <div class="version-bar">
-        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.0.0 · 检查更新</button>
+        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.1.0 · 检查更新</button>
       </div>
     </main>
 
@@ -1406,6 +1592,15 @@
         <div id="stageClipWrap" class="stage-clip-wrap hidden">
           <div id="stageClipBar" class="stage-clip-bar"></div>
         </div>
+      </section>
+
+      <section id="detailHiitBigPanel" class="detail-hiit-big hidden" aria-live="assertive">
+        <div id="dhBigBadge" class="dh-big-badge">准备开始 · 第 1/10 段</div>
+        <div class="dh-big-num-row">
+          <span id="dhBigNum" class="dh-big-num mono">5</span>
+          <span id="dhBigUnit" class="dh-big-unit hidden">秒</span>
+        </div>
+        <div id="dhBigHint" class="dh-big-hint">准备开始 5-4-3-2-1 倒计时</div>
       </section>
 
       <div class="detail-content-wrap">
@@ -1618,7 +1813,7 @@
           <path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M8 4v16M16 4v16"/>
         </svg>
       </div>
-      <h1 id="obTitle" class="ob-title">欢迎使用居家体态健身</h1>
+      <h1 id="obTitle" class="ob-title">欢迎使用健身</h1>
       <p class="ob-sub">请选择你当前的训练成员，选好后下次打开会直接进入你的「今日开练」。</p>
 
       <div class="ob-cards">
@@ -1650,6 +1845,10 @@
       <button id="btnLightboxClose" class="lightbox-close" type="button">关闭</button>
     </div>
     <div id="lightboxMediaHost" class="lightbox-media-host"></div>
+    <div id="lightboxHiitBig" class="lightbox-hiit-big hidden" aria-live="assertive">
+      <span id="lbHiitPhase" class="lb-hiit-phase">准备开始</span>
+      <span id="lbHiitNum" class="lb-hiit-num mono">5</span>
+    </div>
     <div id="lightboxControls" class="video-controls lightbox-controls hidden"></div>
     <div id="lightboxClipBar" class="lightbox-clip-bar hidden"></div>
     <div class="lightbox-hint">轻点画面播放/暂停 · 轻点空白处返回详情页</div>
@@ -1661,8 +1860,8 @@
       <div class="update-head">
         <div style="min-width:0;">
           <span id="updateVersionBadge" class="mini-badge">发现新版本</span>
-          <h2 id="updateTitle" class="update-title">居家体态健身 · 版本更新</h2>
-          <p id="updateSub" class="update-sub">当前版本 v1.0.0 · 覆盖安装不丢训练与打卡记录</p>
+          <h2 id="updateTitle" class="update-title">健身 · 版本更新</h2>
+          <p id="updateSub" class="update-sub">当前版本 v1.1.0 · 覆盖安装不丢训练与打卡记录</p>
         </div>
         <button id="btnCloseUpdate" class="update-x" type="button" aria-label="暂不更新">×</button>
       </div>
@@ -1715,8 +1914,8 @@
 
       try {
         const manifest = {
-          name: '居家体态健身 · 有狐 & 柳',
-          short_name: '居家体态健身',
+          name: '健身 · 有狐 & 柳',
+          short_name: '健身',
           start_url: '.',
           display: 'standalone',
           background_color: '#f5f7fa',
@@ -2191,6 +2390,8 @@
       timerInitial: 90,
       timerRunning: false,
       timerInterval: null,
+      timerContext: null,
+      completedSectionExpanded: false,
       hiitWorkSec: 40,
       hiitRestSec: 20,
       hiitPhase: 'idle',
@@ -2264,8 +2465,100 @@
     /* =========================================================================
        3. 休息倒计时 & HIIT 5-4-3-2-1 语音/震动反馈（共享已解锁 AudioContext）
        ========================================================================= */
+    const HIIT_VOICE_CUES = {
+      prepLead: '准备开始',
+      restLead: '准备休息',
+      startWork: '开始',
+      startRest: '休息',
+      finish: '训练完成',
+      exerciseDone: '动作完成',
+      digits: { 5: '五', 4: '四', 3: '三', 2: '二', 1: '一' }
+    };
+    let lastBigCountdownKey = '';
+
+    function getVoiceCoachPlugin() {
+      try {
+        return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.VoiceCoach) || null;
+      } catch (e) { return null; }
+    }
+    function warmupHiitVoice() {
+      try {
+        const plugin = getVoiceCoachPlugin();
+        if (plugin && typeof plugin.warmup === 'function') {
+          plugin.warmup().catch(() => {});
+        }
+      } catch (e) {}
+      try {
+        if ('speechSynthesis' in window && typeof window.speechSynthesis.getVoices === 'function') {
+          window.speechSynthesis.getVoices();
+        }
+      } catch (e) {}
+    }
+    function stopHiitVoice() {
+      try {
+        const plugin = getVoiceCoachPlugin();
+        if (plugin && typeof plugin.stop === 'function') {
+          plugin.stop().catch(() => {});
+        }
+      } catch (e) {}
+      try {
+        if ('speechSynthesis' in window && typeof window.speechSynthesis.cancel === 'function') {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+    }
+    function pickChineseWebVoice() {
+      try {
+        if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return voices.find(v => /^zh(-|_)(CN|Hans)/i.test(v.lang))
+          || voices.find(v => /^zh/i.test(v.lang))
+          || null;
+      } catch (e) { return null; }
+    }
+    function speakViaWebSpeech(text, rate, fallbackBeepSec) {
+      try {
+        if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+          if (fallbackBeepSec !== null) playCountdownTick(fallbackBeepSec);
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = rate;
+        utter.pitch = 1.0;
+        const zhVoice = pickChineseWebVoice();
+        if (zhVoice) utter.voice = zhVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        if (fallbackBeepSec !== null) playCountdownTick(fallbackBeepSec);
+      }
+    }
+    function speakHiitVoice(text, opts = {}) {
+      const rate = typeof opts.rate === 'number' ? opts.rate : 1.12;
+      const fallbackBeepSec = opts.fallbackBeepSec !== undefined ? opts.fallbackBeepSec : null;
+      if (!text) return;
+      const plugin = getVoiceCoachPlugin();
+      if (plugin && typeof plugin.speak === 'function') {
+        plugin.speak({ text, rate, queue: false }).then(res => {
+          if (!res || !res.ok) {
+            speakViaWebSpeech(text, rate, fallbackBeepSec);
+          }
+        }).catch(() => {
+          speakViaWebSpeech(text, rate, fallbackBeepSec);
+        });
+        return;
+      }
+      speakViaWebSpeech(text, rate, fallbackBeepSec);
+    }
+    function speakCountdownDigit(sec) {
+      triggerHaptics('tick');
+      speakHiitVoice(HIIT_VOICE_CUES.digits[sec] || String(sec), { rate: 1.15, fallbackBeepSec: sec });
+    }
+
     let sharedAudioCtx = null;
     function unlockAudio() {
+      warmupHiitVoice();
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return null;
@@ -2348,18 +2641,83 @@
         btn.classList.toggle('active', parseInt(btn.dataset.preset, 10) === sec);
       });
     }
+    function getNonCardioSetStatus(user, mode, ex) {
+      const setKey = `${mode.key}_${ex.id}`;
+      const rawArr = Array.isArray(state.sets[user.id] && state.sets[user.id][setKey]) ? state.sets[user.id][setKey] : [];
+      const doneArr = Array.from(new Set(rawArr.filter(i => Number.isInteger(i) && i >= 0 && i < ex.setCount))).sort((a, b) => a - b);
+      const doneSet = new Set(doneArr);
+      let nextIdx = -1;
+      for (let i = 0; i < ex.setCount; i++) {
+        if (!doneSet.has(i)) {
+          nextIdx = i;
+          break;
+        }
+      }
+      return {
+        setKey,
+        doneArr,
+        doneCount: doneArr.length,
+        totalSets: ex.setCount,
+        nextIdx,
+        nextSetNum: nextIdx >= 0 ? nextIdx + 1 : ex.setCount,
+        isAllDone: nextIdx === -1
+      };
+    }
+    function isRestDetailCountdownActive() {
+      const ctx = state.timerContext;
+      return !!(
+        state.hiitPhase === 'idle' &&
+        state.activeSubpage === 'detail' &&
+        ctx &&
+        !ctx.isExerciseDone &&
+        ctx.userId === state.activeUser &&
+        ctx.exId === state.detailExId &&
+        state.timerSeconds >= 1 &&
+        state.timerSeconds <= 6 &&
+        (state.timerRunning || state.timerSeconds <= 5)
+      );
+    }
+    function clearRestTimerContext() {
+      state.timerContext = null;
+      stopHiitVoice();
+    }
+    function updateDetailRestButton() {
+      const btn = document.getElementById('btnDetailRest');
+      if (!btn || state.hiitPhase !== 'idle' || !state.detailExId) return;
+      if (isRestDetailCountdownActive()) {
+        btn.textContent = '跳过休息';
+        btn.dataset.restAction = 'skip';
+        return;
+      }
+      const user = getUser();
+      const mode = getCurrentMode(user);
+      const ex = getExById(user, state.detailExId);
+      if (state.detailSource === 'workout' && !mode.isCardio) {
+        const info = getNonCardioSetStatus(user, mode, ex);
+        if (!info.isAllDone) {
+          btn.textContent = `✓完第${info.nextSetNum}组·休${ex.restSec}s`;
+          btn.dataset.restAction = 'guided';
+          return;
+        }
+      }
+      btn.textContent = `⏱ 休${ex.restSec}s`;
+      btn.dataset.restAction = 'manual';
+    }
     function updateMiniTimerPill() {
       const pill = document.getElementById('miniTimerPill');
       const txtEl = document.getElementById('miniTimerText');
       if (state.hiitRunning) {
         const isPrep = state.hiitPhase === 'prep';
         const isWork = state.hiitPhase === 'work';
-        txtEl.textContent = isPrep ? `准备 ${state.hiitSeconds}s` : `${isWork ? '练' : '休'} ${formatTime(state.hiitSeconds)}`;
+        txtEl.textContent = isPrep
+          ? (state.hiitSeconds > 5 ? '准备开始' : `准备 ${state.hiitSeconds}s`)
+          : `${isWork ? '练' : '休'} ${formatTime(state.hiitSeconds)}`;
         pill.className = 'mini-timer-pill ' + (isPrep ? '' : (isWork ? 'cardio-work' : 'cardio-rest'));
         return;
       }
       if (state.timerRunning) {
-        txtEl.textContent = formatTime(state.timerSeconds);
+        const isGuidedPrep = !!(state.timerContext && !state.timerContext.isExerciseDone && state.timerSeconds <= 5);
+        txtEl.textContent = isGuidedPrep ? `准备 ${state.timerSeconds}s` : formatTime(state.timerSeconds);
         pill.className = 'mini-timer-pill';
         return;
       }
@@ -2369,12 +2727,28 @@
       const txt = formatTime(state.timerSeconds);
       document.getElementById('timerDisplay').textContent = txt;
       document.getElementById('btnTimerToggle').textContent = state.timerRunning ? '暂停' : '开始';
+      const ctxRow = document.getElementById('restContextRow');
+      const ctxText = document.getElementById('restContextText');
+      if (ctxRow && ctxText) {
+        const ctx = state.timerContext;
+        const showCtx = !!(ctx && ctx.userId === state.activeUser && (state.timerRunning || state.timerSeconds > 0));
+        ctxRow.classList.toggle('hidden', !showCtx);
+        if (showCtx) {
+          ctxRow.classList.toggle('is-done', !!ctx.isExerciseDone);
+          ctxText.textContent = ctx.isExerciseDone
+            ? `刚完成「${ctx.exName}」全部 ${ctx.totalSets} 组 · 休息结束提醒动作完成`
+            : `「${ctx.exName}」已完成 ${ctx.completedSets}/${ctx.totalSets} 组 · 倒数后进入第 ${ctx.nextSetNum} 组`;
+        }
+      }
       updateMiniTimerPill();
+      updateDetailRestButton();
+      updateDetailHiitBigPanel();
     }
     function pauseHiitIfRunning() {
       if (state.hiitRunning) {
         clearInterval(state.hiitInterval);
         state.hiitRunning = false;
+        stopHiitVoice();
         updateHiitUI();
       }
     }
@@ -2382,11 +2756,16 @@
       if (state.timerRunning) {
         clearInterval(state.timerInterval);
         state.timerRunning = false;
+        stopHiitVoice();
         updateTimerUI();
       }
     }
-    function startTimer(sec = null) {
+    function startTimer(sec = null, context = undefined) {
       pauseHiitIfRunning();
+      unlockAudio();
+      if (context !== undefined) {
+        state.timerContext = context;
+      }
       if (sec !== null) {
         state.timerSeconds = sec;
         state.timerInitial = sec;
@@ -2398,6 +2777,57 @@
       updateTimerUI();
       state.timerInterval = setInterval(() => {
         state.timerSeconds -= 1;
+        const ctx = state.timerContext;
+        const isValidCtx = !!(ctx && ctx.userId === state.activeUser);
+
+        if (isValidCtx && !ctx.isExerciseDone) {
+          if (state.timerSeconds === 6) {
+            triggerHaptics('tick');
+            speakHiitVoice(HIIT_VOICE_CUES.prepLead);
+          } else if (state.timerSeconds === 5) {
+            openDetailPage(ctx.exId, 'workout', { autoFromRest: true });
+            if (state.timerInitial <= 5) {
+              triggerHaptics('tick');
+              speakHiitVoice(`${HIIT_VOICE_CUES.prepLead}，${HIIT_VOICE_CUES.digits[5]}`, { rate: 1.15, fallbackBeepSec: 5 });
+            } else {
+              speakCountdownDigit(5);
+            }
+          } else if (state.timerSeconds >= 1 && state.timerSeconds <= 4) {
+            speakCountdownDigit(state.timerSeconds);
+          } else if (state.timerSeconds <= 0) {
+            state.timerSeconds = 0;
+            clearInterval(state.timerInterval);
+            state.timerRunning = false;
+            const { exId, exName, nextSetNum } = ctx;
+            state.timerContext = null;
+            playTimerFeedback('go');
+            speakHiitVoice(HIIT_VOICE_CUES.startWork);
+            if (state.activeSubpage !== 'detail' || state.detailExId !== exId) {
+              openDetailPage(exId, 'workout', { autoFromRest: true });
+            } else {
+              renderDetailPage();
+            }
+            showToast(`开始第 ${nextSetNum} 组：${exName}`, 'success');
+          }
+          updateTimerUI();
+          return;
+        }
+
+        if (isValidCtx && ctx.isExerciseDone) {
+          if (state.timerSeconds <= 0) {
+            state.timerSeconds = 0;
+            clearInterval(state.timerInterval);
+            state.timerRunning = false;
+            const exName = ctx.exName;
+            state.timerContext = null;
+            playTimerFeedback('finish');
+            speakHiitVoice(HIIT_VOICE_CUES.exerciseDone);
+            showToast(`「${exName}」动作完成，可选择下一个动作！`, 'success');
+          }
+          updateTimerUI();
+          return;
+        }
+
         if (state.timerSeconds <= 0) {
           state.timerSeconds = 0;
           clearInterval(state.timerInterval);
@@ -2412,6 +2842,7 @@
       if (state.timerRunning) {
         clearInterval(state.timerInterval);
         state.timerRunning = false;
+        stopHiitVoice();
         updateTimerUI();
       } else {
         startTimer();
@@ -2441,37 +2872,216 @@
       state.sets[user.id][setKey] = arr;
       writeJSON(STORAGE_KEYS.SETS, state.sets);
     }
-    function updateDetailHiitBar() {
-      const bar = document.getElementById('detailHiitBar');
-      const restBtn = document.getElementById('btnDetailRest');
-      if (!bar) return;
-      const show = state.hiitPhase !== 'idle' && state.activeSubpage === 'detail';
-      bar.classList.toggle('hidden', !show);
-      if (restBtn) restBtn.classList.toggle('hidden', show);
-      if (!show) return;
+    function triggerPopClass(el) {
+      if (!el) return;
+      el.classList.remove('is-pop');
+      void el.offsetWidth;
+      el.classList.add('is-pop');
+    }
+    function updateDetailHiitBigPanel() {
+      const panel = document.getElementById('detailHiitBigPanel');
+      const lbPanel = document.getElementById('lightboxHiitBig');
+      const lbOverlay = document.getElementById('mediaLightbox');
+      const isHiitActive = state.hiitPhase !== 'idle';
+      const isRestActive = !isHiitActive && isRestDetailCountdownActive();
+      const showDetail = (isHiitActive && state.activeSubpage === 'detail') || isRestActive;
+      const showLb = (isHiitActive || isRestActive) && lbOverlay && !lbOverlay.classList.contains('hidden');
+
+      if (panel) panel.classList.toggle('hidden', !showDetail);
+      if (lbPanel) lbPanel.classList.toggle('hidden', !showLb);
+      if (!showDetail && !showLb) {
+        lastBigCountdownKey = '';
+        return;
+      }
+
+      if (isRestActive) {
+        const ctx = state.timerContext;
+        const sec = Math.max(1, state.timerSeconds);
+        const pauseTag = state.timerRunning ? '' : '（已暂停）';
+        const isLead = sec > 5;
+        const numText = isLead ? '准备开始' : String(sec);
+        const badgeText = `准备开始 · 第 ${ctx.nextSetNum}/${ctx.totalSets} 组${pauseTag}`;
+        const hintText = `倒数结束后开始第 ${ctx.nextSetNum} 组 · ${ctx.exName}`;
+        const shouldPop = state.timerRunning && sec >= 1 && sec <= 5;
+        const popKey = shouldPop ? `rest_${ctx.exId}_${ctx.nextSetNum}_${sec}` : '';
+        const triggerPop = shouldPop && popKey !== lastBigCountdownKey;
+        if (shouldPop) lastBigCountdownKey = popKey;
+        else if (sec > 5) lastBigCountdownKey = '';
+
+        if (showDetail && panel) {
+          panel.className = 'detail-hiit-big is-prep';
+          document.getElementById('dhBigBadge').textContent = badgeText;
+          const numEl = document.getElementById('dhBigNum');
+          numEl.textContent = numText;
+          numEl.classList.toggle('is-urgent', !isLead);
+          numEl.classList.toggle('is-lead', isLead);
+          document.getElementById('dhBigUnit').classList.add('hidden');
+          document.getElementById('dhBigHint').textContent = hintText;
+          if (triggerPop) triggerPopClass(numEl);
+        }
+        if (showLb && lbPanel) {
+          lbPanel.className = 'lightbox-hiit-big is-prep';
+          document.getElementById('lbHiitPhase').textContent = '准备开始';
+          const lbNumEl = document.getElementById('lbHiitNum');
+          lbNumEl.textContent = numText;
+          lbNumEl.classList.toggle('is-lead', isLead);
+          if (triggerPop) triggerPopClass(lbNumEl);
+        }
+        return;
+      }
 
       const user = getUser();
       const plan = getCardioPlan(user.id);
       const totalSteps = plan.length;
       const isPrep = state.hiitPhase === 'prep';
       const isRest = state.hiitPhase === 'rest';
+      const isWork = state.hiitPhase === 'work';
+      const sec = Math.max(0, state.hiitSeconds);
       const nextIdx = Math.min(state.hiitStep + 1, totalSteps - 1);
-
-      bar.className = 'detail-hiit-bar' + (isPrep ? ' is-prep' : (isRest ? ' is-rest' : ''));
-      document.getElementById('dhCount').textContent = isPrep ? String(state.hiitSeconds) : (isRest && state.hiitSeconds <= 5 ? String(state.hiitSeconds) : formatTime(state.hiitSeconds));
       const pauseTag = state.hiitRunning ? '' : '（已暂停）';
+
+      let themeCls = 'is-work';
+      let badgeText = `训练中 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
+      let numText = String(sec);
+      let showUnit = true;
+      let isUrgent = false;
+      let isLead = false;
+      let hintText = `坚持住，最后 5 秒语音提醒准备休息`;
+      let lbPhaseText = '训练中';
+
       if (isPrep) {
-        document.getElementById('dhPhase').textContent = `准备开练 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
-        document.getElementById('dhSub').textContent = `倒数 5-4-3-2-1 后自动进入训练`;
+        themeCls = 'is-prep';
+        badgeText = `准备开始 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
+        lbPhaseText = '准备开始';
+        if (sec > 5) {
+          numText = '准备开始';
+          showUnit = false;
+          isLead = true;
+          hintText = '马上进入 5-4-3-2-1 语音倒数';
+        } else {
+          numText = String(sec);
+          showUnit = false;
+          isUrgent = true;
+          hintText = '倒数结束后立即开始训练';
+        }
+      } else if (isWork && sec <= 6) {
+        themeCls = 'is-rest-alert';
+        badgeText = `准备休息 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
+        lbPhaseText = '准备休息';
+        if (sec > 5) {
+          numText = String(sec);
+          showUnit = true;
+          hintText = '即将进入 5-4-3-2-1 休息倒数';
+        } else {
+          numText = String(sec);
+          showUnit = false;
+          isUrgent = true;
+          hintText = state.hiitStep + 1 >= totalSteps ? '坚持到最后，本轮即将完成！' : `倒数结束后休息 ${state.hiitRestSec} 秒`;
+        }
       } else if (isRest) {
         const nextEx = getExById(user, plan[nextIdx].exId);
-        document.getElementById('dhPhase').textContent = `下一动作预备 · 第 ${nextIdx + 1}/${totalSteps} 段${pauseTag}`;
+        if (sec <= 6) {
+          themeCls = 'is-prep';
+          badgeText = `准备开始 · 第 ${nextIdx + 1}/${totalSteps} 段${pauseTag}`;
+          lbPhaseText = '准备开始';
+          if (sec > 5) {
+            numText = String(sec);
+            showUnit = true;
+            hintText = `下一动作：${nextEx.name}`;
+          } else {
+            numText = String(sec);
+            showUnit = false;
+            isUrgent = true;
+            hintText = `马上开练：${nextEx.name}`;
+          }
+        } else {
+          themeCls = 'is-rest';
+          badgeText = `休息中 · 下一段 ${nextIdx + 1}/${totalSteps}${pauseTag}`;
+          lbPhaseText = '休息中';
+          numText = String(sec);
+          showUnit = true;
+          hintText = `下一动作：${nextEx.name}`;
+        }
+      }
+
+      const shouldPop = state.hiitRunning && sec >= 1 && sec <= 5;
+      const popKey = shouldPop ? `${state.hiitPhase}_${state.hiitStep}_${sec}` : '';
+      const triggerPop = shouldPop && popKey !== lastBigCountdownKey;
+      if (shouldPop) lastBigCountdownKey = popKey;
+      else if (sec > 5) lastBigCountdownKey = '';
+
+      if (showDetail && panel) {
+        panel.className = `detail-hiit-big ${themeCls}`;
+        document.getElementById('dhBigBadge').textContent = badgeText;
+        const numEl = document.getElementById('dhBigNum');
+        numEl.textContent = numText;
+        numEl.classList.toggle('is-urgent', isUrgent);
+        numEl.classList.toggle('is-lead', isLead);
+        document.getElementById('dhBigUnit').classList.toggle('hidden', !showUnit);
+        document.getElementById('dhBigHint').textContent = hintText;
+        if (triggerPop) triggerPopClass(numEl);
+      }
+
+      if (showLb && lbPanel) {
+        lbPanel.className = `lightbox-hiit-big ${themeCls}`;
+        document.getElementById('lbHiitPhase').textContent = lbPhaseText;
+        const lbNumEl = document.getElementById('lbHiitNum');
+        lbNumEl.textContent = showUnit ? `${numText}s` : numText;
+        lbNumEl.classList.toggle('is-lead', isLead);
+        if (triggerPop) triggerPopClass(lbNumEl);
+      }
+    }
+    function updateDetailHiitBar() {
+      const bar = document.getElementById('detailHiitBar');
+      const restBtn = document.getElementById('btnDetailRest');
+      if (!bar) {
+        updateDetailHiitBigPanel();
+        return;
+      }
+      const show = state.hiitPhase !== 'idle' && state.activeSubpage === 'detail';
+      bar.classList.toggle('hidden', !show);
+      if (restBtn) restBtn.classList.toggle('hidden', show);
+      if (!show) {
+        updateDetailHiitBigPanel();
+        return;
+      }
+
+      const user = getUser();
+      const plan = getCardioPlan(user.id);
+      const totalSteps = plan.length;
+      const isPrep = state.hiitPhase === 'prep';
+      const isRest = state.hiitPhase === 'rest';
+      const isWorkRestAlert = state.hiitPhase === 'work' && state.hiitSeconds <= 6;
+      const nextIdx = Math.min(state.hiitStep + 1, totalSteps - 1);
+
+      bar.className = 'detail-hiit-bar' + (isPrep ? ' is-prep' : ((isRest || isWorkRestAlert) ? ' is-rest' : ''));
+      const countEl = document.getElementById('dhCount');
+      if (isPrep) {
+        countEl.textContent = state.hiitSeconds > 5 ? '准备' : String(state.hiitSeconds);
+      } else if (isWorkRestAlert) {
+        countEl.textContent = state.hiitSeconds <= 5 ? String(state.hiitSeconds) : '准备';
+      } else if (isRest && state.hiitSeconds <= 5) {
+        countEl.textContent = String(state.hiitSeconds);
+      } else {
+        countEl.textContent = formatTime(state.hiitSeconds);
+      }
+      const pauseTag = state.hiitRunning ? '' : '（已暂停）';
+      if (isPrep) {
+        document.getElementById('dhPhase').textContent = `准备开始 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
+        document.getElementById('dhSub').textContent = `语音 5-4-3-2-1 倒数后开始`;
+      } else if (isWorkRestAlert) {
+        document.getElementById('dhPhase').textContent = `准备休息 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
+        document.getElementById('dhSub').textContent = `语音 5-4-3-2-1 倒数后休息`;
+      } else if (isRest) {
+        const nextEx = getExById(user, plan[nextIdx].exId);
+        document.getElementById('dhPhase').textContent = `${state.hiitSeconds <= 6 ? '准备开始' : '下一动作预备'} · 第 ${nextIdx + 1}/${totalSteps} 段${pauseTag}`;
         document.getElementById('dhSub').textContent = `马上开练：${nextEx.name}`;
       } else {
         document.getElementById('dhPhase').textContent = `训练中 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
         document.getElementById('dhSub').textContent = `${state.hiitWorkSec}s 练 / ${state.hiitRestSec}s 休 · 完段自动勾选`;
       }
       document.getElementById('btnDetailHiitToggle').textContent = state.hiitRunning ? '暂停' : '继续';
+      updateDetailHiitBigPanel();
     }
     function updateHiitUI() {
       const user = getUser();
@@ -2487,12 +3097,14 @@
       const isPrep = state.hiitPhase === 'prep';
       const isRest = state.hiitPhase === 'rest';
 
-      document.getElementById('hiitDisplay').textContent = isIdle ? formatTime(state.hiitWorkSec) : formatTime(state.hiitSeconds);
+      document.getElementById('hiitDisplay').textContent = isIdle
+        ? formatTime(state.hiitWorkSec)
+        : (isPrep && state.hiitSeconds > 5 ? '准备' : formatTime(state.hiitSeconds));
       document.getElementById('hiitDot').className = 'dot ' + (isPrep ? '' : (isRest ? 'teal' : 'amber'));
       const pill = document.getElementById('hiitPhasePill');
       pill.className = 'mini-badge ' + (isPrep ? '' : (isRest ? 'teal' : 'amber'));
       if (isIdle) pill.textContent = `待开练 · 共 ${totalSteps} 段`;
-      else if (isPrep) pill.textContent = `准备 ${state.hiitSeconds}s · ${state.hiitStep + 1}/${totalSteps}`;
+      else if (isPrep) pill.textContent = state.hiitSeconds > 5 ? `准备开始 · ${state.hiitStep + 1}/${totalSteps}` : `准备 ${state.hiitSeconds}s · ${state.hiitStep + 1}/${totalSteps}`;
       else if (isRest) pill.textContent = `休息中 · 下一段 ${nextIdx + 1}/${totalSteps}`;
       else pill.textContent = `训练中 · ${state.hiitStep + 1}/${totalSteps}`;
 
@@ -2514,11 +3126,13 @@
       state.hiitPhase = 'idle';
       state.hiitStep = 0;
       state.hiitSeconds = state.hiitWorkSec;
+      stopHiitVoice();
       updateHiitUI();
     }
     function finishHiitRound(planLength) {
       stopHiitAndResetToIdle();
       playTimerFeedback('finish');
+      speakHiitVoice(HIIT_VOICE_CUES.finish);
       if (state.activeSubpage === 'detail') closeSubpage({ autoFromHiit: true });
       if (state.activeTab === 'workout') renderWorkoutTab();
       showToast(`已完成 1 整轮（${planLength} 动作）！可点「开始」继续或直接打卡`, 'success');
@@ -2532,12 +3146,13 @@
         state.hiitSeconds -= 1;
 
         if (state.hiitPhase === 'prep') {
-          if (state.hiitSeconds > 0) {
-            playCountdownTick(state.hiitSeconds);
-          } else {
+          if (state.hiitSeconds >= 1 && state.hiitSeconds <= 5) {
+            speakCountdownDigit(state.hiitSeconds);
+          } else if (state.hiitSeconds <= 0) {
             state.hiitPhase = 'work';
             state.hiitSeconds = state.hiitWorkSec;
             playTimerFeedback('go');
+            speakHiitVoice(HIIT_VOICE_CUES.startWork);
             showToast(`开练！第 ${state.hiitStep + 1}/${totalSteps} 段`, 'success');
           }
           updateHiitUI();
@@ -2545,8 +3160,11 @@
         }
 
         if (state.hiitPhase === 'work') {
-          if (state.hiitSeconds >= 1 && state.hiitSeconds <= 3) {
-            playCountdownTick(state.hiitSeconds);
+          if (state.hiitSeconds === 6) {
+            triggerHaptics('tick');
+            speakHiitVoice(HIIT_VOICE_CUES.restLead);
+          } else if (state.hiitSeconds >= 1 && state.hiitSeconds <= 5) {
+            speakCountdownDigit(state.hiitSeconds);
           } else if (state.hiitSeconds <= 0) {
             autoCheckCardioSlot(user, plan[state.hiitStep]);
             if (state.hiitStep + 1 >= totalSteps) {
@@ -2556,6 +3174,7 @@
             state.hiitPhase = 'rest';
             state.hiitSeconds = state.hiitRestSec;
             playTimerFeedback('rest');
+            speakHiitVoice(HIIT_VOICE_CUES.startRest);
             if (state.hiitRestSec > 5) {
               if (state.activeSubpage === 'detail') closeSubpage({ autoFromHiit: true });
               if (state.activeTab === 'workout') renderWorkoutTab();
@@ -2570,17 +3189,26 @@
         }
 
         if (state.hiitPhase === 'rest') {
-          if (state.hiitSeconds === 5 && state.hiitStep + 1 < totalSteps) {
+          if (state.hiitSeconds === 6 && state.hiitStep + 1 < totalSteps) {
+            triggerHaptics('tick');
+            speakHiitVoice(HIIT_VOICE_CUES.prepLead);
+          } else if (state.hiitSeconds === 5 && state.hiitStep + 1 < totalSteps) {
             const nextEx = getExById(user, plan[state.hiitStep + 1].exId);
             openDetailPage(nextEx.id, 'hiit', { autoFromHiit: true });
-            playCountdownTick(5);
+            if (state.hiitRestSec <= 5) {
+              triggerHaptics('tick');
+              speakHiitVoice(`${HIIT_VOICE_CUES.prepLead}，${HIIT_VOICE_CUES.digits[5]}`, { rate: 1.15, fallbackBeepSec: 5 });
+            } else {
+              speakCountdownDigit(5);
+            }
           } else if (state.hiitSeconds >= 1 && state.hiitSeconds <= 4) {
-            playCountdownTick(state.hiitSeconds);
+            speakCountdownDigit(state.hiitSeconds);
           } else if (state.hiitSeconds <= 0) {
             state.hiitStep += 1;
             state.hiitPhase = 'work';
             state.hiitSeconds = state.hiitWorkSec;
             playTimerFeedback('go');
+            speakHiitVoice(HIIT_VOICE_CUES.startWork);
             const curEx = getExById(user, plan[state.hiitStep].exId);
             if (state.activeSubpage !== 'detail' || state.detailExId !== curEx.id) {
               openDetailPage(curEx.id, 'hiit', { autoFromHiit: true });
@@ -2593,6 +3221,7 @@
     }
     function advanceHiitPhase(manual = false) {
       unlockAudio();
+      if (manual) stopHiitVoice();
       const user = getUser();
       const plan = getCardioPlan(user.id);
       const totalSteps = plan.length;
@@ -2647,10 +3276,11 @@
       if (isFresh) {
         state.hiitStep = stepIdx !== null ? Math.max(0, Math.min(plan.length - 1, stepIdx)) : 0;
         state.hiitPhase = 'prep';
-        state.hiitSeconds = 5;
+        state.hiitSeconds = 6;
         state.hiitRunning = true;
         const firstEx = getExById(user, plan[state.hiitStep].exId);
-        playCountdownTick(5);
+        triggerHaptics('tick');
+        speakHiitVoice(HIIT_VOICE_CUES.prepLead);
         openDetailPage(firstEx.id, 'hiit', { autoFromHiit: true });
       } else {
         state.hiitRunning = true;
@@ -2674,6 +3304,7 @@
       if (state.hiitRunning) {
         clearInterval(state.hiitInterval);
         state.hiitRunning = false;
+        stopHiitVoice();
         updateHiitUI();
       } else {
         startHiitTimer();
@@ -2690,6 +3321,7 @@
       state.hiitPhase = 'idle';
       state.hiitStep = 0;
       state.hiitSeconds = workSec;
+      stopHiitVoice();
       updateHiitUI();
     }
 
@@ -2721,6 +3353,10 @@
           pauseHiitIfRunning();
           showToast('已暂停燃脂间歇计时');
         }
+        if (!opts.autoFromRest && isRestDetailCountdownActive() && state.timerRunning) {
+          pauseRestIfRunning();
+          showToast('已暂停组间休息');
+        }
       }
       state.activeSubpage = null;
 
@@ -2736,7 +3372,7 @@
       else if (state.activeTab === 'workout') renderWorkoutTab();
       else if (state.activeTab === 'library') renderLibraryTab();
 
-      requestAnimationFrame(() => window.scrollTo(0, state.savedScrollY || 0));
+      requestAnimationFrame(() => window.scrollTo(0, opts.scrollTop ? 0 : (state.savedScrollY || 0)));
     }
 
     function updateHeader() {
@@ -2754,9 +3390,14 @@
       if (userId !== 'youhu' && userId !== 'liu') return;
       state.activeUser = userId;
       state.hasSavedUser = true;
+      state.completedSectionExpanded = false;
       ensureUserBuckets(userId);
       try { localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, userId); } catch (e) {}
 
+      if (state.timerContext && state.timerContext.userId !== userId) {
+        clearRestTimerContext();
+        pauseRestIfRunning();
+      }
       if (!state.timerRunning) {
         const def = USERS[userId].defaultRest;
         state.timerSeconds = def;
@@ -3118,6 +3759,7 @@
       }
       document.getElementById('mediaLightbox').classList.remove('hidden');
       renderMediaLightbox(handoff);
+      updateDetailHiitBigPanel();
     }
 
     function closeMediaLightbox() {
@@ -3138,6 +3780,7 @@
       document.getElementById('lightboxControls').classList.add('hidden');
       document.getElementById('lightboxControls').innerHTML = '';
       overlay.classList.add('hidden');
+      updateDetailHiitBigPanel();
 
       const sv = document.getElementById('stageVideo');
       if (sv && handoff) {
@@ -3159,7 +3802,7 @@
       document.getElementById('btnDetailBack').textContent =
         state.detailSource === 'library' ? '‹ 返回动作库' : '‹ 返回今日开练';
       document.getElementById('detailHeaderTitle').textContent = ex.name;
-      document.getElementById('btnDetailRest').textContent = `⏱ 休${ex.restSec}s`;
+      updateDetailRestButton();
       document.getElementById('detailStepper').classList.toggle('hidden', state.detailSource !== 'library');
       updateDetailHiitBar();
 
@@ -3241,7 +3884,13 @@
       }).join('');
       segWrap.querySelectorAll('[data-mode-key]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.modes[user.id] = btn.dataset.modeKey;
+          const nextModeKey = btn.dataset.modeKey;
+          if (state.timerContext && state.timerContext.modeKey !== nextModeKey) {
+            clearRestTimerContext();
+            pauseRestIfRunning();
+          }
+          state.completedSectionExpanded = false;
+          state.modes[user.id] = nextModeKey;
           writeJSON(STORAGE_KEYS.MODES, state.modes);
           renderWorkoutTab();
         });
@@ -3268,7 +3917,7 @@
       document.getElementById('finishBtnLabel').textContent = `完成「${mode.label}」并打卡`;
 
       const list = document.getElementById('workoutList');
-      list.innerHTML = items.map((item, itemIdx) => {
+      const renderWorkoutCardHTML = (item, itemIdx, isCompletedCard = false) => {
         const ex = getExById(user, item.exId);
         const setKey = `${mode.key}_${item.uid}`;
         const noteKey = mode.isCardio ? item.uid : ex.id;
@@ -3281,7 +3930,7 @@
           ? `第${itemIdx + 1}段 · ${ex.name}`
           : `${ex.badge}. ${ex.name}`;
         return `
-          <div class="workout-card">
+          <div class="workout-card${isCompletedCard ? ' is-completed' : ''}">
             <button data-open-detail="${ex.id}" class="w-header-btn" type="button">
               <div class="w-header-main">
                 <div class="w-title-row">
@@ -3311,7 +3960,52 @@
             </div>
           </div>
         `;
-      }).join('');
+      };
+
+      if (mode.isCardio) {
+        list.innerHTML = items.map((item, itemIdx) => renderWorkoutCardHTML(item, itemIdx, false)).join('');
+      } else {
+        const pendingEntries = [];
+        const completedEntries = [];
+        items.forEach((item, itemIdx) => {
+          const ex = getExById(user, item.exId);
+          if (getNonCardioSetStatus(user, mode, ex).isAllDone) {
+            completedEntries.push({ item, itemIdx });
+          } else {
+            pendingEntries.push({ item, itemIdx });
+          }
+        });
+        let html = pendingEntries.map(({ item, itemIdx }) => renderWorkoutCardHTML(item, itemIdx, false)).join('');
+        if (pendingEntries.length === 0 && completedEntries.length > 0) {
+          html += `
+            <div class="all-done-card">
+              <div class="all-done-title">本轮全部动作已完成 🎉</div>
+              <div class="all-done-sub">可直接点击下方打卡按钮记录今日训练</div>
+            </div>
+          `;
+        }
+        if (completedEntries.length > 0) {
+          const drawerLabel = state.completedSectionExpanded
+            ? `已完成 ${completedEntries.length} 个动作 · 点击收起 ▴`
+            : `已完成 ${completedEntries.length} 个动作 · 点开可撤回 ▾`;
+          html += `
+            <div class="completed-drawer">
+              <button id="btnToggleCompletedDrawer" class="completed-toggle-btn" type="button">
+                <span>${drawerLabel}</span>
+              </button>
+              ${state.completedSectionExpanded ? `<div class="completed-list">${completedEntries.map(({ item, itemIdx }) => renderWorkoutCardHTML(item, itemIdx, true)).join('')}</div>` : ''}
+            </div>
+          `;
+        }
+        list.innerHTML = html;
+        const toggleDrawerBtn = document.getElementById('btnToggleCompletedDrawer');
+        if (toggleDrawerBtn) {
+          toggleDrawerBtn.addEventListener('click', () => {
+            state.completedSectionExpanded = !state.completedSectionExpanded;
+            renderWorkoutTab();
+          });
+        }
+      }
 
       list.querySelectorAll('[data-open-detail]').forEach(btn => {
         btn.addEventListener('click', () => openDetailPage(btn.dataset.openDetail, 'workout'));
@@ -3340,7 +4034,7 @@
       list.querySelectorAll('[data-rest]').forEach(btn => {
         btn.addEventListener('click', () => {
           const sec = parseInt(btn.dataset.rest, 10);
-          startTimer(sec);
+          startTimer(sec, null);
           showToast(`已开始 ${sec} 秒组间休息`);
         });
       });
@@ -3773,8 +4467,55 @@
       // 动作详情操作 + 燃脂跟练条控制
       document.getElementById('btnDetailRest').addEventListener('click', () => {
         unlockAudio();
-        const ex = getExById(getUser(), state.detailExId);
-        startTimer(ex.restSec);
+        const btn = document.getElementById('btnDetailRest');
+        const user = getUser();
+        const mode = getCurrentMode(user);
+        const ex = getExById(user, state.detailExId);
+        const action = btn.dataset.restAction || 'manual';
+
+        if (action === 'skip') {
+          clearInterval(state.timerInterval);
+          state.timerRunning = false;
+          state.timerSeconds = 0;
+          stopHiitVoice();
+          const nextSetNum = (state.timerContext && state.timerContext.nextSetNum) || '';
+          state.timerContext = null;
+          renderDetailPage();
+          updateTimerUI();
+          showToast(nextSetNum ? `已跳过休息，开始第 ${nextSetNum} 组` : '已跳过休息', 'success');
+          return;
+        }
+
+        if (action === 'guided' && state.detailSource === 'workout' && !mode.isCardio) {
+          ensureUserBuckets(user.id);
+          const info = getNonCardioSetStatus(user, mode, ex);
+          if (!info.isAllDone) {
+            const nextArr = [...info.doneArr, info.nextIdx];
+            state.sets[user.id][info.setKey] = nextArr;
+            writeJSON(STORAGE_KEYS.SETS, state.sets);
+            const after = getNonCardioSetStatus(user, mode, ex);
+            const ctx = {
+              userId: user.id,
+              modeKey: mode.key,
+              exId: ex.id,
+              exName: ex.name,
+              completedSets: after.doneCount,
+              totalSets: after.totalSets,
+              nextSetNum: after.nextSetNum,
+              isExerciseDone: after.isAllDone
+            };
+            closeSubpage({ autoFromRest: true, scrollTop: true });
+            startTimer(ex.restSec, ctx);
+            if (after.isAllDone) {
+              showToast(`已完成「${ex.name}」全部 ${after.totalSets} 组，休息 ${ex.restSec} 秒`, 'success');
+            } else {
+              showToast(`已完成第 ${info.nextSetNum}/${after.totalSets} 组，休 ${ex.restSec}s 后进入第 ${after.nextSetNum} 组`);
+            }
+            return;
+          }
+        }
+
+        startTimer(ex.restSec, null);
         showToast(`已开始 ${ex.restSec} 秒组间休息`);
       });
       document.getElementById('btnDetailHiitToggle').addEventListener('click', toggleHiitTimer);
@@ -3823,6 +4564,11 @@
         ensureUserBuckets(user.id);
         getModeItems(user, mode).forEach(item => { delete state.sets[user.id][`${mode.key}_${item.uid}`]; });
         writeJSON(STORAGE_KEYS.SETS, state.sets);
+        state.completedSectionExpanded = false;
+        if (state.timerContext && state.timerContext.userId === user.id && state.timerContext.modeKey === mode.key) {
+          clearRestTimerContext();
+          pauseRestIfRunning();
+        }
         renderWorkoutTab();
         showToast('已清空本轮勾选');
       });
@@ -3846,12 +4592,24 @@
           state.timerRunning = false;
           state.timerSeconds = sec;
           state.timerInitial = sec;
+          clearRestTimerContext();
           highlightPresets(sec);
           updateTimerUI();
         });
       });
       document.getElementById('btnTimerMinus').addEventListener('click', () => {
-        state.timerSeconds = Math.max(5, state.timerSeconds - 15); updateTimerUI();
+        state.timerSeconds = Math.max(5, state.timerSeconds - 15);
+        if (state.timerRunning && state.timerContext && !state.timerContext.isExerciseDone && state.timerContext.userId === state.activeUser) {
+          if (state.timerSeconds === 5) {
+            openDetailPage(state.timerContext.exId, 'workout', { autoFromRest: true });
+            triggerHaptics('tick');
+            speakHiitVoice(`${HIIT_VOICE_CUES.prepLead}，${HIIT_VOICE_CUES.digits[5]}`, { rate: 1.15, fallbackBeepSec: 5 });
+          } else if (state.timerSeconds === 6) {
+            triggerHaptics('tick');
+            speakHiitVoice(HIIT_VOICE_CUES.prepLead);
+          }
+        }
+        updateTimerUI();
       });
       document.getElementById('btnTimerPlus').addEventListener('click', () => {
         state.timerSeconds = Math.min(300, state.timerSeconds + 15); updateTimerUI();
@@ -3861,6 +4619,7 @@
         clearInterval(state.timerInterval);
         state.timerRunning = false;
         state.timerSeconds = state.timerInitial;
+        clearRestTimerContext();
         updateTimerUI();
       });
 
@@ -3886,6 +4645,11 @@
         writeJSON(STORAGE_KEYS.CHECKINS, state.checkins);
         getModeItems(user, mode).forEach(item => { delete state.sets[user.id][`${mode.key}_${item.uid}`]; });
         writeJSON(STORAGE_KEYS.SETS, state.sets);
+        state.completedSectionExpanded = false;
+        if (state.timerContext && state.timerContext.userId === user.id && state.timerContext.modeKey === mode.key) {
+          clearRestTimerContext();
+          pauseRestIfRunning();
+        }
         renderWorkoutTab();
         showToast(`${user.name} · ${mode.shortLabel} 打卡成功！（${done}/${total} ${mode.isCardio ? '轮次' : '组'}）`, 'success');
       });
@@ -3908,6 +4672,7 @@
         document.body.classList.add('ob-open');
       }
 
+      warmupHiitVoice();
       bindUpdateEvents();
       setTimeout(() => { checkForUpdates({ manual: false }); }, 1800);
     });
@@ -3915,8 +4680,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.0.0';
-    const APP_VERSION_CODE = 1;
+    const APP_VERSION = '1.1.0';
+    const APP_VERSION_CODE = 2;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
