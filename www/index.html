@@ -265,6 +265,66 @@
     }
     .preset-btn.active { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
     .hiit-preset-btn.active { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .hiit-preset-chip {
+      display: inline-flex; align-items: center; border-radius: 7px;
+      background: var(--bg-elev); border: 1px solid transparent;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .hiit-preset-chip.active { background: var(--amber-soft); border-color: var(--amber-border); }
+    .hiit-preset-chip .hiit-preset-btn {
+      background: transparent; border: none; border-radius: 0;
+      padding: 4px 6px 4px 8px;
+    }
+    .hiit-preset-del {
+      padding: 4px 6px 4px 2px; font-size: 11px; line-height: 1;
+      color: var(--text-3); background: transparent; border: none;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .hiit-preset-chip.active .hiit-preset-del { color: var(--amber); }
+    .hiit-custom-toggle.is-open { border-color: var(--amber-border); color: var(--amber); }
+    .hiit-custom-drawer {
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .hiit-custom-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .hiit-custom-label {
+      font-size: 11.5px; font-weight: 700; color: var(--text-1);
+      white-space: nowrap; display: inline-flex; align-items: baseline; gap: 4px;
+    }
+    .hiit-custom-sub { font-size: 10px; font-weight: 600; color: var(--text-3); }
+    .hiit-stepper { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .hiit-step-btn {
+      padding: 5px 8px; border-radius: 8px;
+      background: var(--bg-card); border: 1px solid var(--border-strong);
+      color: var(--text-1); font-size: 11px; font-weight: 700;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .hiit-num-input {
+      width: 58px; text-align: center; padding: 5px 4px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--bg-card);
+      color: var(--text-1); font-size: 13px; font-weight: 800;
+      -moz-appearance: textfield;
+    }
+    .hiit-num-input::-webkit-outer-spin-button,
+    .hiit-num-input::-webkit-inner-spin-button {
+      -webkit-appearance: none; margin: 0;
+    }
+    .hiit-custom-actions { display: flex; align-items: center; gap: 6px; }
+    .hiit-custom-save-btn, .hiit-custom-apply-btn {
+      flex: 1; white-space: nowrap; flex-shrink: 0;
+      padding: 7px 10px; border-radius: 9px;
+      font-size: 11.5px; font-weight: 700; text-align: center;
+    }
+    .hiit-custom-save-btn {
+      background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber);
+    }
+    .hiit-custom-apply-btn {
+      background: var(--amber); border: 1px solid var(--amber); color: #fff;
+      box-shadow: 0 3px 10px var(--amber-shadow);
+    }
     .hiit-current-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 7px 10px; border-radius: 10px;
@@ -1620,10 +1680,33 @@
             <span>燃脂间歇计时</span>
             <span id="hiitPhasePill" class="mini-badge amber">训练中 · 1/10</span>
           </div>
-          <div class="timer-presets">
+          <div id="hiitPresetsBar" class="timer-presets">
             <button data-hiit="30-15" class="hiit-preset-btn" type="button">30/15</button>
             <button data-hiit="40-20" class="hiit-preset-btn active" type="button">40/20</button>
             <button data-hiit="45-15" class="hiit-preset-btn" type="button">45/15</button>
+            <button id="btnHiitCustomToggle" class="hiit-preset-btn hiit-custom-toggle" type="button">自定义</button>
+          </div>
+        </div>
+        <div id="hiitCustomDrawer" class="hiit-custom-drawer hidden">
+          <div class="hiit-custom-row">
+            <label for="hiitCustomWorkInput" class="hiit-custom-label">训练时长<span class="hiit-custom-sub">(秒)</span></label>
+            <div class="hiit-stepper">
+              <button id="btnHiitWorkMinus" class="hiit-step-btn" type="button">-5</button>
+              <input id="hiitCustomWorkInput" class="hiit-num-input mono" type="number" min="5" max="600" inputmode="numeric" value="40" aria-label="训练时长秒数" />
+              <button id="btnHiitWorkPlus" class="hiit-step-btn" type="button">+5</button>
+            </div>
+          </div>
+          <div class="hiit-custom-row">
+            <label for="hiitCustomRestInput" class="hiit-custom-label">休息时长<span class="hiit-custom-sub">0=连练</span></label>
+            <div class="hiit-stepper">
+              <button id="btnHiitRestMinus" class="hiit-step-btn" type="button">-5</button>
+              <input id="hiitCustomRestInput" class="hiit-num-input mono" type="number" min="0" max="300" inputmode="numeric" value="20" aria-label="休息时长秒数" />
+              <button id="btnHiitRestPlus" class="hiit-step-btn" type="button">+5</button>
+            </div>
+          </div>
+          <div class="hiit-custom-actions">
+            <button id="btnHiitCustomSavePreset" class="hiit-custom-save-btn" type="button">存为常用预设</button>
+            <button id="btnHiitCustomApply" class="hiit-custom-apply-btn" type="button">应用本次</button>
           </div>
         </div>
         <div id="hiitCurrentRow" class="hiit-current-row">
@@ -1785,7 +1868,7 @@
 
       <p class="settings-note">全部数据离线保存在本机，换人可在「当前训练成员」中切换。</p>
       <div class="version-bar">
-        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.2.0 · 检查更新</button>
+        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.3.0 · 检查更新</button>
       </div>
     </main>
 
@@ -2071,7 +2154,7 @@
         <div style="min-width:0;">
           <span id="updateVersionBadge" class="mini-badge">发现新版本</span>
           <h2 id="updateTitle" class="update-title">健身 · 版本更新</h2>
-          <p id="updateSub" class="update-sub">当前版本 v1.2.0 · 覆盖安装不丢训练与打卡记录</p>
+          <p id="updateSub" class="update-sub">当前版本 v1.3.0 · 覆盖安装不丢训练与打卡记录</p>
         </div>
         <button id="btnCloseUpdate" class="update-x" type="button" aria-label="暂不更新">×</button>
       </div>
@@ -2537,8 +2620,19 @@
       CHECKINS: 'couple_workout_v1_checkins',
       PLAYBACK_RATE: 'couple_workout_v1_playbackRate',
       CARDIO_PLANS: 'couple_workout_v1_cardioPlans',
+      HIIT_SETTINGS: 'couple_workout_v1_hiitSettings',
       PREFS: 'couple_workout_v1_prefs'
     };
+    const DEFAULT_HIIT_PRESETS = [
+      { work: 30, rest: 15 },
+      { work: 40, rest: 20 },
+      { work: 45, rest: 15 }
+    ];
+    const HIIT_WORK_MIN = 5;
+    const HIIT_WORK_MAX = 600;
+    const HIIT_REST_MIN = 0;
+    const HIIT_REST_MAX = 300;
+    const MAX_CUSTOM_HIIT_PRESETS = 6;
     const MAX_CARDIO_SLOTS = 20;
     function genSlotUid() {
       return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
@@ -2602,6 +2696,7 @@
       weights: readJSON(STORAGE_KEYS.WEIGHTS, { youhu: {}, liu: {} }),
       checkins: readJSON(STORAGE_KEYS.CHECKINS, { youhu: [], liu: [] }),
       cardioPlans: readJSON(STORAGE_KEYS.CARDIO_PLANS, {}),
+      hiitSettings: readJSON(STORAGE_KEYS.HIIT_SETTINGS, {}),
       prefs: Object.assign({ soundEnabled: true, vibrationEnabled: true }, readJSON(STORAGE_KEYS.PREFS, {})),
       detailExId: null,
       detailSource: 'library',
@@ -2620,6 +2715,7 @@
       completedSectionExpanded: false,
       hiitWorkSec: 40,
       hiitRestSec: 20,
+      hiitCustomOpen: false,
       hiitPhase: 'idle',
       hiitStep: 0,
       hiitNextStep: 0,
@@ -2632,6 +2728,65 @@
 
     function getUser() { return USERS[state.activeUser]; }
     function getExById(user, id) { return user.exercises.find(e => e.id === id) || user.exercises[0]; }
+    function clampHiitWork(v) {
+      const n = parseInt(v, 10);
+      if (!Number.isFinite(n)) return 40;
+      return Math.max(HIIT_WORK_MIN, Math.min(HIIT_WORK_MAX, n));
+    }
+    function clampHiitRest(v) {
+      const n = parseInt(v, 10);
+      if (!Number.isFinite(n)) return 20;
+      return Math.max(HIIT_REST_MIN, Math.min(HIIT_REST_MAX, n));
+    }
+    function isDefaultHiitPreset(work, rest) {
+      return DEFAULT_HIIT_PRESETS.some(p => p.work === work && p.rest === rest);
+    }
+    function formatHiitRuleText(work, rest) {
+      return rest <= 0 ? `${work}s练 / 无休息` : `${work}s练 / ${rest}s休`;
+    }
+    function getUserHiitConfig(userId) {
+      const raw = state.hiitSettings && state.hiitSettings[userId] && typeof state.hiitSettings[userId] === 'object'
+        ? state.hiitSettings[userId]
+        : {};
+      const workSec = clampHiitWork(raw.workSec);
+      const restSec = Number.isFinite(parseInt(raw.restSec, 10)) ? clampHiitRest(raw.restSec) : 20;
+      const seen = new Set();
+      const customPresets = [];
+      if (Array.isArray(raw.customPresets)) {
+        for (const it of raw.customPresets) {
+          if (!it || typeof it !== 'object') continue;
+          const wRaw = parseInt(it.work, 10);
+          const rRaw = parseInt(it.rest, 10);
+          if (!Number.isFinite(wRaw) || !Number.isFinite(rRaw)) continue;
+          const w = clampHiitWork(wRaw);
+          const r = clampHiitRest(rRaw);
+          if (isDefaultHiitPreset(w, r)) continue;
+          const key = `${w}-${r}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          customPresets.push({ work: w, rest: r });
+          if (customPresets.length >= MAX_CUSTOM_HIIT_PRESETS) break;
+        }
+      }
+      return { workSec, restSec, customPresets };
+    }
+    function saveUserHiitConfig(userId, cfg) {
+      if (!state.hiitSettings || typeof state.hiitSettings !== 'object') state.hiitSettings = {};
+      state.hiitSettings[userId] = {
+        workSec: clampHiitWork(cfg.workSec),
+        restSec: Number.isFinite(parseInt(cfg.restSec, 10)) ? clampHiitRest(cfg.restSec) : 20,
+        customPresets: Array.isArray(cfg.customPresets) ? cfg.customPresets.slice(0, MAX_CUSTOM_HIIT_PRESETS) : []
+      };
+      writeJSON(STORAGE_KEYS.HIIT_SETTINGS, state.hiitSettings);
+    }
+    function syncActiveUserHiitFromStorage() {
+      const cfg = getUserHiitConfig(state.activeUser);
+      state.hiitWorkSec = cfg.workSec;
+      state.hiitRestSec = cfg.restSec;
+      if (state.hiitPhase === 'idle') {
+        state.hiitSeconds = cfg.workSec;
+      }
+    }
     function getCardioPlan(userId) {
       const user = USERS[userId] || getUser();
       const raw = state.cardioPlans && Array.isArray(state.cardioPlans[userId]) ? state.cardioPlans[userId] : null;
@@ -2697,6 +2852,7 @@
     const HIIT_VOICE_CUES = {
       prepLead: '准备开始',
       restLead: '准备休息',
+      nextLead: '准备切换',
       startWork: '开始',
       startRest: '休息',
       finish: '训练完成',
@@ -2836,15 +2992,21 @@
         ];
       }
       if (phase === 'work') {
-        return [
-          { atSec: 6, text: HIIT_VOICE_CUES.restLead, vibrate: 'tick' },
+        const noRestNext = !isLastStep && state.hiitRestSec <= 0;
+        const rawCues = [
+          { atSec: 6, text: noRestNext ? HIIT_VOICE_CUES.nextLead : HIIT_VOICE_CUES.restLead, vibrate: 'tick' },
           { atSec: 5, text: '五', vibrate: 'tick' },
           { atSec: 4, text: '四', vibrate: 'tick' },
           { atSec: 3, text: '三', vibrate: 'tick' },
           { atSec: 2, text: '二', vibrate: 'tick' },
           { atSec: 1, text: '一', vibrate: 'tick' },
-          { atSec: 0, text: isLastStep ? HIIT_VOICE_CUES.finish : HIIT_VOICE_CUES.startRest, vibrate: isLastStep ? 'finish' : 'rest' }
+          {
+            atSec: 0,
+            text: isLastStep ? HIIT_VOICE_CUES.finish : (noRestNext ? HIIT_VOICE_CUES.startWork : HIIT_VOICE_CUES.startRest),
+            vibrate: isLastStep ? 'finish' : (noRestNext ? 'go' : 'rest')
+          }
         ];
+        return rawCues.filter(c => c.atSec === 0 || c.atSec < state.hiitWorkSec);
       }
       return [
         { atSec: 6, text: HIIT_VOICE_CUES.prepLead, vibrate: 'tick' },
@@ -3295,11 +3457,98 @@
     }
 
     /* HIIT 燃脂间歇自动跟练（5-4-3-2-1 倒计时 + 自动弹出/关闭详情页 + 自动勾选） */
-    function highlightHiitPresets() {
-      const cur = `${state.hiitWorkSec}-${state.hiitRestSec}`;
-      document.querySelectorAll('.hiit-preset-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.hiit === cur);
+    function renderHiitPresets() {
+      const bar = document.getElementById('hiitPresetsBar');
+      if (!bar) return;
+      const cfg = getUserHiitConfig(state.activeUser);
+      const curKey = `${state.hiitWorkSec}-${state.hiitRestSec}`;
+      const matchedDefault = DEFAULT_HIIT_PRESETS.some(p => `${p.work}-${p.rest}` === curKey);
+      const matchedCustom = cfg.customPresets.some(p => `${p.work}-${p.rest}` === curKey);
+      const parts = [];
+      for (const p of DEFAULT_HIIT_PRESETS) {
+        const key = `${p.work}-${p.rest}`;
+        const activeCls = key === curKey ? ' active' : '';
+        parts.push(`<button data-hiit="${key}" class="hiit-preset-btn${activeCls}" type="button">${p.work}/${p.rest}</button>`);
+      }
+      for (const p of cfg.customPresets) {
+        const key = `${p.work}-${p.rest}`;
+        const activeCls = key === curKey ? ' active' : '';
+        parts.push(
+          `<span class="hiit-preset-chip${activeCls}">` +
+          `<button data-hiit="${key}" class="hiit-preset-btn${activeCls}" type="button">${p.work}/${p.rest}</button>` +
+          `<button data-hiit-del="${key}" class="hiit-preset-del" type="button" aria-label="删除预设 ${p.work}/${p.rest}">×</button>` +
+          `</span>`
+        );
+      }
+      const isTempCustom = !matchedDefault && !matchedCustom;
+      const toggleLabel = isTempCustom ? `${state.hiitWorkSec}/${state.hiitRestSec}` : '自定义';
+      const toggleCls = `hiit-preset-btn hiit-custom-toggle${isTempCustom ? ' active' : ''}${state.hiitCustomOpen ? ' is-open' : ''}`;
+      parts.push(`<button id="btnHiitCustomToggle" class="${toggleCls}" type="button" aria-expanded="${state.hiitCustomOpen ? 'true' : 'false'}">${toggleLabel}</button>`);
+      bar.innerHTML = parts.join('');
+    }
+    function renderHiitCustomDrawer() {
+      const drawer = document.getElementById('hiitCustomDrawer');
+      if (!drawer) return;
+      drawer.classList.toggle('hidden', !state.hiitCustomOpen);
+    }
+    function syncHiitCustomInputs() {
+      const workInput = document.getElementById('hiitCustomWorkInput');
+      const restInput = document.getElementById('hiitCustomRestInput');
+      if (workInput) workInput.value = String(state.hiitWorkSec);
+      if (restInput) restInput.value = String(state.hiitRestSec);
+    }
+    function adjustHiitCustomInput(inputId, delta, min, max) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const raw = parseInt(el.value, 10);
+      const base = Number.isFinite(raw) ? raw : min;
+      const next = Math.max(min, Math.min(max, base + delta));
+      el.value = String(next);
+    }
+    function deleteCustomHiitPreset(workSec, restSec) {
+      const cfg = getUserHiitConfig(state.activeUser);
+      const nextPresets = cfg.customPresets.filter(p => !(p.work === workSec && p.rest === restSec));
+      saveUserHiitConfig(state.activeUser, {
+        workSec: cfg.workSec,
+        restSec: cfg.restSec,
+        customPresets: nextPresets
       });
+      renderHiitPresets();
+      showToast(`已删除预设 ${workSec}/${restSec}`);
+    }
+    function applyCustomHiit(saveAsPreset) {
+      const workInput = document.getElementById('hiitCustomWorkInput');
+      const restInput = document.getElementById('hiitCustomRestInput');
+      const work = clampHiitWork(workInput ? workInput.value : state.hiitWorkSec);
+      const restRaw = restInput ? parseInt(restInput.value, 10) : state.hiitRestSec;
+      const rest = Number.isFinite(restRaw) ? clampHiitRest(restRaw) : 20;
+      if (workInput) workInput.value = String(work);
+      if (restInput) restInput.value = String(rest);
+
+      let toastMsg = `已设为 ${formatHiitRuleText(work, rest)}`;
+      if (saveAsPreset) {
+        const cfg = getUserHiitConfig(state.activeUser);
+        const exists = isDefaultHiitPreset(work, rest) || cfg.customPresets.some(p => p.work === work && p.rest === rest);
+        if (exists) {
+          toastMsg = `已切换为 ${formatHiitRuleText(work, rest)}`;
+        } else if (cfg.customPresets.length >= MAX_CUSTOM_HIIT_PRESETS) {
+          toastMsg = `最多保存 ${MAX_CUSTOM_HIIT_PRESETS} 个常用预设，请先删除不常用的`;
+        } else {
+          const nextPresets = [...cfg.customPresets, { work, rest }];
+          saveUserHiitConfig(state.activeUser, {
+            workSec: work,
+            restSec: rest,
+            customPresets: nextPresets
+          });
+          toastMsg = `已保存并切换为 ${formatHiitRuleText(work, rest)}`;
+        }
+      }
+      state.hiitCustomOpen = false;
+      setHiitPreset(work, rest);
+      showToast(toastMsg);
+    }
+    function highlightHiitPresets() {
+      renderHiitPresets();
     }
     function autoCheckCardioSlot(user, slot) {
       if (!slot) return;
@@ -3402,7 +3651,9 @@
       let showUnit = true;
       let isUrgent = false;
       let isLead = false;
-      let hintText = `坚持住，最后 5 秒语音提醒准备休息`;
+      let hintText = state.hiitRestSec <= 0
+        ? `坚持住，最后 5 秒语音提醒准备切换`
+        : `坚持住，最后 5 秒语音提醒准备休息`;
       let lbPhaseText = '训练中';
 
       if (isPrep) {
@@ -3421,19 +3672,26 @@
           hintText = '倒数结束后立即开始训练';
         }
       } else if (isWork && sec <= 6) {
-        themeCls = 'is-rest-alert';
-        badgeText = `准备休息 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
-        lbPhaseText = '准备休息';
+        const nextWorkIdx = findNextIncompleteCardioStep(user, plan, state.hiitStep + 1);
+        const hasMore = nextWorkIdx !== -1;
+        const noRestNext = hasMore && state.hiitRestSec <= 0;
+        const nextWorkEx = hasMore ? getExById(user, plan[nextWorkIdx].exId) : null;
+        themeCls = noRestNext ? 'is-prep' : 'is-rest-alert';
+        badgeText = `${noRestNext ? '准备切换' : '准备休息'} · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
+        lbPhaseText = noRestNext ? '准备切换' : '准备休息';
         if (sec > 5) {
           numText = String(sec);
           showUnit = true;
-          hintText = '即将进入 5-4-3-2-1 休息倒数';
+          hintText = noRestNext
+            ? `下一动作：${nextWorkEx.name}（无休息连练）`
+            : '即将进入 5-4-3-2-1 休息倒数';
         } else {
           numText = String(sec);
           showUnit = false;
           isUrgent = true;
-          const hasMore = findNextIncompleteCardioStep(user, plan, state.hiitStep + 1) !== -1;
-          hintText = !hasMore ? '坚持到最后，本轮即将完成！' : `倒数结束后休息 ${state.hiitRestSec} 秒`;
+          hintText = !hasMore
+            ? '坚持到最后，本轮即将完成！'
+            : (noRestNext ? `下一动作：${nextWorkEx.name}（无休息连练）` : `倒数结束后休息 ${state.hiitRestSec} 秒`);
         }
       } else if (isRest) {
         const nextEx = getExById(user, plan[nextIdx].exId);
@@ -3510,9 +3768,11 @@
       const isPrep = state.hiitPhase === 'prep';
       const isRest = state.hiitPhase === 'rest';
       const isWorkRestAlert = state.hiitPhase === 'work' && state.hiitSeconds <= 6;
+      const nextWorkIdx = isWorkRestAlert ? findNextIncompleteCardioStep(user, plan, state.hiitStep + 1) : -1;
+      const isNoRestSwitchAlert = isWorkRestAlert && nextWorkIdx !== -1 && state.hiitRestSec <= 0;
       const nextIdx = Math.min(state.hiitNextStep || (state.hiitStep + 1), totalSteps - 1);
 
-      bar.className = 'detail-hiit-bar' + (isPrep ? ' is-prep' : ((isRest || isWorkRestAlert) ? ' is-rest' : ''));
+      bar.className = 'detail-hiit-bar' + ((isPrep || isNoRestSwitchAlert) ? ' is-prep' : ((isRest || isWorkRestAlert) ? ' is-rest' : ''));
       const countEl = document.getElementById('dhCount');
       if (isPrep) {
         countEl.textContent = state.hiitSeconds > 5 ? '准备' : String(state.hiitSeconds);
@@ -3527,6 +3787,10 @@
       if (isPrep) {
         document.getElementById('dhPhase').textContent = `准备开始 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
         document.getElementById('dhSub').textContent = `语音 5-4-3-2-1 倒数后开始`;
+      } else if (isNoRestSwitchAlert) {
+        const nextWorkEx = getExById(user, plan[nextWorkIdx].exId);
+        document.getElementById('dhPhase').textContent = `准备切换 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
+        document.getElementById('dhSub').textContent = `下一动作：${nextWorkEx.name}（无休息连练）`;
       } else if (isWorkRestAlert) {
         document.getElementById('dhPhase').textContent = `准备休息 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
         document.getElementById('dhSub').textContent = `语音 5-4-3-2-1 倒数后休息`;
@@ -3536,7 +3800,7 @@
         document.getElementById('dhSub').textContent = `马上开练：${nextEx.name}`;
       } else {
         document.getElementById('dhPhase').textContent = `训练中 · 第 ${state.hiitStep + 1}/${totalSteps} 段${pauseTag}`;
-        document.getElementById('dhSub').textContent = `${state.hiitWorkSec}s 练 / ${state.hiitRestSec}s 休 · 完段自动勾选`;
+        document.getElementById('dhSub').textContent = `${formatHiitRuleText(state.hiitWorkSec, state.hiitRestSec)} · 完段自动勾选`;
       }
       document.getElementById('btnDetailHiitToggle').textContent = state.hiitRunning ? '暂停' : '继续';
       updateDetailHiitBigPanel();
@@ -3569,12 +3833,13 @@
       document.getElementById('hiitCurrentEx').textContent = isRest
         ? `下一段：#${nextIdx + 1} ${nextEx.name}`
         : `当前：#${state.hiitStep + 1} ${curEx.name}`;
-      document.getElementById('hiitRuleHint').textContent = `${state.hiitWorkSec}s练 / ${state.hiitRestSec}s休`;
+      document.getElementById('hiitRuleHint').textContent = formatHiitRuleText(state.hiitWorkSec, state.hiitRestSec);
 
       const toggleBtn = document.getElementById('btnHiitToggle');
       toggleBtn.textContent = state.hiitRunning ? '暂停' : (isIdle ? '开始' : '继续');
       toggleBtn.className = 'hiit-toggle' + (isPrep ? ' is-prep' : (isRest ? ' is-rest' : ''));
-      highlightHiitPresets();
+      renderHiitPresets();
+      renderHiitCustomDrawer();
       updateMiniTimerPill();
       updateDetailHiitBar();
     }
@@ -3640,8 +3905,9 @@
 
       if (state.hiitPhase === 'work') {
         if (rem === 6) {
+          const nextLeadIdx = findNextIncompleteCardioStep(user, plan, state.hiitStep + 1);
           triggerHaptics('tick');
-          speakHiitVoice(HIIT_VOICE_CUES.restLead);
+          speakHiitVoice(nextLeadIdx !== -1 && state.hiitRestSec <= 0 ? HIIT_VOICE_CUES.nextLead : HIIT_VOICE_CUES.restLead);
         } else if (rem >= 1 && rem <= 5) {
           speakCountdownDigit(rem);
         } else if (rem <= 0) {
@@ -3649,6 +3915,23 @@
           const nextIdx = findNextIncompleteCardioStep(user, plan, state.hiitStep + 1);
           if (nextIdx === -1) {
             finishHiitRound(totalSteps);
+            return;
+          }
+          if (state.hiitRestSec <= 0) {
+            state.hiitStep = nextIdx;
+            state.hiitNextStep = nextIdx;
+            state.hiitPhase = 'work';
+            state.hiitSeconds = state.hiitWorkSec;
+            state.hiitEndAt = Date.now() + state.hiitWorkSec * 1000;
+            state.hiitLastAnnouncedSec = state.hiitWorkSec;
+            syncHiitBgTimer();
+            playTimerFeedback('go');
+            speakHiitVoice(HIIT_VOICE_CUES.startWork);
+            const nextEx = getExById(user, plan[nextIdx].exId);
+            openDetailPage(nextEx.id, 'hiit', { autoFromHiit: true });
+            if (state.activeTab === 'workout') renderWorkoutTab();
+            showToast(`连练切换！第 ${state.hiitStep + 1}/${totalSteps} 段`, 'success');
+            updateHiitUI();
             return;
           }
           state.hiitNextStep = nextIdx;
@@ -3742,6 +4025,22 @@
         const nextIdx = findNextIncompleteCardioStep(user, plan, state.hiitStep + 1);
         if (nextIdx === -1) {
           finishHiitRound(totalSteps);
+          return;
+        }
+        if (state.hiitRestSec <= 0) {
+          state.hiitStep = nextIdx;
+          state.hiitNextStep = nextIdx;
+          state.hiitPhase = 'work';
+          state.hiitSeconds = state.hiitWorkSec;
+          state.hiitEndAt = Date.now() + state.hiitWorkSec * 1000;
+          state.hiitLastAnnouncedSec = state.hiitWorkSec;
+          syncHiitBgTimer();
+          if (!manual) playTimerFeedback('go');
+          const nextEx = getExById(user, plan[state.hiitStep].exId);
+          openDetailPage(nextEx.id, 'hiit', { autoFromHiit: true });
+          if (state.activeTab === 'workout') renderWorkoutTab();
+          showToast(`已切换至第 ${state.hiitStep + 1}/${totalSteps} 段`, 'success');
+          updateHiitUI();
           return;
         }
         state.hiitNextStep = nextIdx;
@@ -3842,14 +4141,27 @@
       stopHiitAndResetToIdle();
     }
     function setHiitPreset(workSec, restSec) {
+      const w = clampHiitWork(workSec);
+      const rRaw = parseInt(restSec, 10);
+      const r = Number.isFinite(rRaw) ? clampHiitRest(rRaw) : 20;
       clearInterval(state.hiitInterval);
       state.hiitRunning = false;
-      state.hiitWorkSec = workSec;
-      state.hiitRestSec = restSec;
+      state.hiitWorkSec = w;
+      state.hiitRestSec = r;
       state.hiitPhase = 'idle';
       state.hiitStep = 0;
-      state.hiitSeconds = workSec;
+      state.hiitNextStep = 0;
+      state.hiitSeconds = w;
+      state.hiitEndAt = 0;
+      state.hiitLastAnnouncedSec = null;
       stopHiitVoice();
+      if (!state.timerRunning) stopNativeBgTimer();
+      const cfg = getUserHiitConfig(state.activeUser);
+      saveUserHiitConfig(state.activeUser, {
+        workSec: w,
+        restSec: r,
+        customPresets: cfg.customPresets
+      });
       updateHiitUI();
     }
 
@@ -3980,6 +4292,12 @@
         highlightPresets(def);
         updateTimerUI();
       }
+      if (state.hiitRunning || state.hiitPhase !== 'idle') {
+        stopHiitAndResetToIdle();
+      }
+      state.hiitCustomOpen = false;
+      syncActiveUserHiitFromStorage();
+      updateHiitUI();
       if (opts.closeOnboarding) {
         document.getElementById('onboardingModal').classList.add('hidden');
         document.body.classList.remove('ob-open');
@@ -5223,12 +5541,49 @@
         showToast('已清空本轮勾选');
       });
 
-      document.querySelectorAll('.hiit-preset-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [w, r] = btn.dataset.hiit.split('-').map(n => parseInt(n, 10));
-          setHiitPreset(w, r);
-          showToast(`已切换为 ${w}s 练 / ${r}s 休`);
+      const hiitPresetsBar = document.getElementById('hiitPresetsBar');
+      if (hiitPresetsBar) {
+        hiitPresetsBar.addEventListener('click', e => {
+          const delBtn = e.target.closest('.hiit-preset-del');
+          if (delBtn) {
+            e.stopPropagation();
+            const [w, r] = delBtn.dataset.hiitDel.split('-').map(n => parseInt(n, 10));
+            deleteCustomHiitPreset(w, r);
+            return;
+          }
+          const toggleBtn = e.target.closest('#btnHiitCustomToggle');
+          if (toggleBtn) {
+            state.hiitCustomOpen = !state.hiitCustomOpen;
+            if (state.hiitCustomOpen) syncHiitCustomInputs();
+            renderHiitPresets();
+            renderHiitCustomDrawer();
+            return;
+          }
+          const presetBtn = e.target.closest('.hiit-preset-btn[data-hiit]');
+          if (presetBtn) {
+            const [w, r] = presetBtn.dataset.hiit.split('-').map(n => parseInt(n, 10));
+            state.hiitCustomOpen = false;
+            setHiitPreset(w, r);
+            showToast(`已切换为 ${formatHiitRuleText(w, r)}`);
+          }
         });
+      }
+      document.getElementById('btnHiitWorkMinus').addEventListener('click', () => adjustHiitCustomInput('hiitCustomWorkInput', -5, HIIT_WORK_MIN, HIIT_WORK_MAX));
+      document.getElementById('btnHiitWorkPlus').addEventListener('click', () => adjustHiitCustomInput('hiitCustomWorkInput', 5, HIIT_WORK_MIN, HIIT_WORK_MAX));
+      document.getElementById('btnHiitRestMinus').addEventListener('click', () => adjustHiitCustomInput('hiitCustomRestInput', -5, HIIT_REST_MIN, HIIT_REST_MAX));
+      document.getElementById('btnHiitRestPlus').addEventListener('click', () => adjustHiitCustomInput('hiitCustomRestInput', 5, HIIT_REST_MIN, HIIT_REST_MAX));
+      document.getElementById('btnHiitCustomApply').addEventListener('click', () => applyCustomHiit(false));
+      document.getElementById('btnHiitCustomSavePreset').addEventListener('click', () => applyCustomHiit(true));
+      ['hiitCustomWorkInput', 'hiitCustomRestInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              applyCustomHiit(false);
+            }
+          });
+        }
       });
       document.getElementById('btnHiitToggle').addEventListener('click', toggleHiitTimer);
       document.getElementById('btnHiitNext').addEventListener('click', () => advanceHiitPhase(true));
@@ -5310,6 +5665,7 @@
       state.timerInitial = defRest;
       highlightPresets(defRest);
       updateTimerUI();
+      syncActiveUserHiitFromStorage();
       updateHiitUI();
       bindEvents();
       switchTab('workout');
@@ -5328,8 +5684,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.2.0';
-    const APP_VERSION_CODE = 3;
+    const APP_VERSION = '1.3.0';
+    const APP_VERSION_CODE = 4;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 

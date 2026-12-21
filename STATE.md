@@ -1,13 +1,12 @@
 ## 已跑通功能
-- 已升版至 `v1.2.0`（`versionCode: 3`），窄屏防折行、原生后台保活计时/离屏语音、两步选计划页、置顶「切换训练日」及打卡自动返回均已就绪。
-- 非燃脂日留在动作页原地倒计时，完成按钮移至视频下方放大（54px高）；组间休息卡片排为两行并新增「跳过休息」。
-- 燃脂日动作全轮次完成后归入底部可撤回折叠区；「靠墙收下巴」与「门框展胸」已为双人拆为独立动作与独立视频。
-- 底部导航改为「今日开练 / 打卡日历 / 设置」，动作库移入设置；设置新增独立声音与震动开关（本地持久化）。
+- 已升版并推送 `v1.3.0`（`versionCode: 4`）：燃脂间歇计时新增「自定义」展开抽屉（`-5/+5` 与直接输入训练/休息秒数）、双人独立保存最多 6 个常用预设及一键删除。
+- 支持 `0s` 无休息连练模式，规则显示 `无休息`，最后 5 秒语音改为「准备切换」并无缝切入下一动作。
+- 沿用 `v1.2.0` 全部已跑通能力（窄屏防折行、原生后台保活计时/离屏语音、两步选计划页、打卡自动返回、独立声音与震动开关）。
 ## 刚改文件路径
-- `package.json`、`package-lock.json`、`version.json`、`README.md`、`STATE.md`、`www/index.html`
-- `android/app/build.gradle`、`android/app/src/main/AndroidManifest.xml`
-- `android/app/src/main/java/com/youhu/coupleworkout/VoiceCoachPlugin.java`、`WorkoutTimerService.java`
+- `package.json`、`package-lock.json`、`version.json`、`README.md`、`STATE.md`
+- `www/index.html`、`android/app/build.gradle`、`android/app/src/main/assets/public/index.html`
 ## 遗留问题
-- 本机无 JDK/Android SDK；待 GitHub Actions 编译发布 `v1.2.0` Release APK 后真机实测后台服务与语音。
+- 本机无 JDK/Android SDK；待 GitHub Actions 编译发布 `v1.3.0` Release APK 后真机实测。
+- 详情页顶部提示条在 `360px` 窄屏有既有轻微省略号截断，可按需后续单独优化。
 ## 下一步建议
-- 约 2–3 分钟后确认 Actions 绿勾，手机打开 APP 自动更新至 `v1.2.0`，重点实测切后台 5-4-3-2-1 语音与通知栏倒计时。
+- 约 2–3 分钟后确认 Actions 绿勾，手机打开 APP 自动更新至 `v1.3.0` 并体验自定义时长与无休息连练。
