@@ -325,6 +325,20 @@
       background: var(--amber); border: 1px solid var(--amber); color: #fff;
       box-shadow: 0 3px 10px var(--amber-shadow);
     }
+    .edge-swipe-indicator {
+      position: fixed; top: 50%; z-index: 260; pointer-events: none;
+      width: 34px; height: 64px; margin-top: -32px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.56); color: #fff;
+      font-size: 22px; font-weight: 700; line-height: 1;
+      opacity: 0; transition: opacity 0.14s ease, background-color 0.14s ease;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(4px);
+    }
+    .edge-swipe-indicator.is-left { left: 0; border-radius: 0 18px 18px 0; transform: translateX(-100%); }
+    .edge-swipe-indicator.is-right { right: 0; border-radius: 18px 0 0 18px; transform: translateX(100%); }
+    .edge-swipe-indicator.is-active { opacity: 1; }
+    .edge-swipe-indicator.is-ready { background: var(--primary); opacity: 1; }
     .hiit-current-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 7px 10px; border-radius: 10px;
@@ -1681,9 +1695,6 @@
             <span id="hiitPhasePill" class="mini-badge amber">训练中 · 1/10</span>
           </div>
           <div id="hiitPresetsBar" class="timer-presets">
-            <button data-hiit="30-15" class="hiit-preset-btn" type="button">30/15</button>
-            <button data-hiit="40-20" class="hiit-preset-btn active" type="button">40/20</button>
-            <button data-hiit="45-15" class="hiit-preset-btn" type="button">45/15</button>
             <button id="btnHiitCustomToggle" class="hiit-preset-btn hiit-custom-toggle" type="button">自定义</button>
           </div>
         </div>
@@ -1868,7 +1879,7 @@
 
       <p class="settings-note">全部数据离线保存在本机，换人可在「当前训练成员」中切换。</p>
       <div class="version-bar">
-        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.3.0 · 检查更新</button>
+        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.4.0 · 检查更新</button>
       </div>
     </main>
 
@@ -2154,7 +2165,7 @@
         <div style="min-width:0;">
           <span id="updateVersionBadge" class="mini-badge">发现新版本</span>
           <h2 id="updateTitle" class="update-title">健身 · 版本更新</h2>
-          <p id="updateSub" class="update-sub">当前版本 v1.3.0 · 覆盖安装不丢训练与打卡记录</p>
+          <p id="updateSub" class="update-sub">当前版本 v1.4.0 · 覆盖安装不丢训练与打卡记录</p>
         </div>
         <button id="btnCloseUpdate" class="update-x" type="button" aria-label="暂不更新">×</button>
       </div>
@@ -2623,16 +2634,14 @@
       HIIT_SETTINGS: 'couple_workout_v1_hiitSettings',
       PREFS: 'couple_workout_v1_prefs'
     };
-    const DEFAULT_HIIT_PRESETS = [
-      { work: 30, rest: 15 },
-      { work: 40, rest: 20 },
-      { work: 45, rest: 15 }
+    const INITIAL_CUSTOM_HIIT_PRESETS = [
+      { work: 40, rest: 20 }
     ];
     const HIIT_WORK_MIN = 5;
     const HIIT_WORK_MAX = 600;
     const HIIT_REST_MIN = 0;
     const HIIT_REST_MAX = 300;
-    const MAX_CUSTOM_HIIT_PRESETS = 6;
+    const MAX_CUSTOM_HIIT_PRESETS = 3;
     const MAX_CARDIO_SLOTS = 20;
     function genSlotUid() {
       return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
@@ -2738,9 +2747,6 @@
       if (!Number.isFinite(n)) return 20;
       return Math.max(HIIT_REST_MIN, Math.min(HIIT_REST_MAX, n));
     }
-    function isDefaultHiitPreset(work, rest) {
-      return DEFAULT_HIIT_PRESETS.some(p => p.work === work && p.rest === rest);
-    }
     function formatHiitRuleText(work, rest) {
       return rest <= 0 ? `${work}s练 / 无休息` : `${work}s练 / ${rest}s休`;
     }
@@ -2751,7 +2757,7 @@
       const workSec = clampHiitWork(raw.workSec);
       const restSec = Number.isFinite(parseInt(raw.restSec, 10)) ? clampHiitRest(raw.restSec) : 20;
       const seen = new Set();
-      const customPresets = [];
+      let customPresets = [];
       if (Array.isArray(raw.customPresets)) {
         for (const it of raw.customPresets) {
           if (!it || typeof it !== 'object') continue;
@@ -2760,22 +2766,28 @@
           if (!Number.isFinite(wRaw) || !Number.isFinite(rRaw)) continue;
           const w = clampHiitWork(wRaw);
           const r = clampHiitRest(rRaw);
-          if (isDefaultHiitPreset(w, r)) continue;
           const key = `${w}-${r}`;
           if (seen.has(key)) continue;
           seen.add(key);
           customPresets.push({ work: w, rest: r });
-          if (customPresets.length >= MAX_CUSTOM_HIIT_PRESETS) break;
         }
       }
-      return { workSec, restSec, customPresets };
+      if (customPresets.length > MAX_CUSTOM_HIIT_PRESETS) {
+        customPresets = customPresets.slice(-MAX_CUSTOM_HIIT_PRESETS);
+      }
+      if (!raw.presetsSeeded && customPresets.length === 0) {
+        customPresets = INITIAL_CUSTOM_HIIT_PRESETS.map(p => ({ work: workSec, rest: restSec }));
+      }
+      return { workSec, restSec, customPresets, presetsSeeded: !!raw.presetsSeeded };
     }
     function saveUserHiitConfig(userId, cfg) {
       if (!state.hiitSettings || typeof state.hiitSettings !== 'object') state.hiitSettings = {};
+      const list = Array.isArray(cfg.customPresets) ? cfg.customPresets : [];
       state.hiitSettings[userId] = {
         workSec: clampHiitWork(cfg.workSec),
         restSec: Number.isFinite(parseInt(cfg.restSec, 10)) ? clampHiitRest(cfg.restSec) : 20,
-        customPresets: Array.isArray(cfg.customPresets) ? cfg.customPresets.slice(0, MAX_CUSTOM_HIIT_PRESETS) : []
+        customPresets: list.slice(-MAX_CUSTOM_HIIT_PRESETS),
+        presetsSeeded: true
       };
       writeJSON(STORAGE_KEYS.HIIT_SETTINGS, state.hiitSettings);
     }
@@ -3462,14 +3474,8 @@
       if (!bar) return;
       const cfg = getUserHiitConfig(state.activeUser);
       const curKey = `${state.hiitWorkSec}-${state.hiitRestSec}`;
-      const matchedDefault = DEFAULT_HIIT_PRESETS.some(p => `${p.work}-${p.rest}` === curKey);
       const matchedCustom = cfg.customPresets.some(p => `${p.work}-${p.rest}` === curKey);
       const parts = [];
-      for (const p of DEFAULT_HIIT_PRESETS) {
-        const key = `${p.work}-${p.rest}`;
-        const activeCls = key === curKey ? ' active' : '';
-        parts.push(`<button data-hiit="${key}" class="hiit-preset-btn${activeCls}" type="button">${p.work}/${p.rest}</button>`);
-      }
       for (const p of cfg.customPresets) {
         const key = `${p.work}-${p.rest}`;
         const activeCls = key === curKey ? ' active' : '';
@@ -3480,7 +3486,7 @@
           `</span>`
         );
       }
-      const isTempCustom = !matchedDefault && !matchedCustom;
+      const isTempCustom = !matchedCustom;
       const toggleLabel = isTempCustom ? `${state.hiitWorkSec}/${state.hiitRestSec}` : '自定义';
       const toggleCls = `hiit-preset-btn hiit-custom-toggle${isTempCustom ? ' active' : ''}${state.hiitCustomOpen ? ' is-open' : ''}`;
       parts.push(`<button id="btnHiitCustomToggle" class="${toggleCls}" type="button" aria-expanded="${state.hiitCustomOpen ? 'true' : 'false'}">${toggleLabel}</button>`);
@@ -3528,19 +3534,23 @@
       let toastMsg = `已设为 ${formatHiitRuleText(work, rest)}`;
       if (saveAsPreset) {
         const cfg = getUserHiitConfig(state.activeUser);
-        const exists = isDefaultHiitPreset(work, rest) || cfg.customPresets.some(p => p.work === work && p.rest === rest);
+        const exists = cfg.customPresets.some(p => p.work === work && p.rest === rest);
         if (exists) {
           toastMsg = `已切换为 ${formatHiitRuleText(work, rest)}`;
-        } else if (cfg.customPresets.length >= MAX_CUSTOM_HIIT_PRESETS) {
-          toastMsg = `最多保存 ${MAX_CUSTOM_HIIT_PRESETS} 个常用预设，请先删除不常用的`;
         } else {
           const nextPresets = [...cfg.customPresets, { work, rest }];
+          let replacedItem = null;
+          while (nextPresets.length > MAX_CUSTOM_HIIT_PRESETS) {
+            replacedItem = nextPresets.shift();
+          }
           saveUserHiitConfig(state.activeUser, {
             workSec: work,
             restSec: rest,
             customPresets: nextPresets
           });
-          toastMsg = `已保存并切换为 ${formatHiitRuleText(work, rest)}`;
+          toastMsg = replacedItem
+            ? `已保存并切换为 ${formatHiitRuleText(work, rest)}（已替换最早的 ${replacedItem.work}/${replacedItem.rest}）`
+            : `已保存并切换为 ${formatHiitRuleText(work, rest)}`;
         }
       }
       state.hiitCustomOpen = false;
@@ -5334,6 +5344,182 @@
     /* =========================================================================
        9. Tab 切换与事件绑定
        ========================================================================= */
+    let lastBackExitPromptAt = 0;
+    function canAppNavigateBack() {
+      const ob = document.getElementById('onboardingModal');
+      if (ob && !ob.classList.contains('hidden')) return true;
+      const lb = document.getElementById('mediaLightbox');
+      if (lb && !lb.classList.contains('hidden')) return true;
+      const um = document.getElementById('updateModal');
+      if (um && !um.classList.contains('hidden')) return true;
+      if (state.activeSubpage) return true;
+      if (state.activeTab === 'workout' && state.workoutView === 'session') return true;
+      if (state.activeTab !== 'workout') return true;
+      return false;
+    }
+    function handleAppBack() {
+      const ob = document.getElementById('onboardingModal');
+      if (ob && !ob.classList.contains('hidden')) return true;
+      const lb = document.getElementById('mediaLightbox');
+      if (lb && !lb.classList.contains('hidden')) {
+        closeMediaLightbox();
+        return true;
+      }
+      const um = document.getElementById('updateModal');
+      if (um && !um.classList.contains('hidden')) {
+        if (updaterState.phase !== 'downloading' && !(updaterState.manifest && updaterState.manifest.forceUpdate)) {
+          closeUpdateModal(true);
+        }
+        return true;
+      }
+      if (state.activeSubpage) {
+        closeSubpage();
+        return true;
+      }
+      if (state.activeTab === 'workout' && state.workoutView === 'session') {
+        state.workoutView = 'picker';
+        renderWorkoutTab();
+        window.scrollTo(0, 0);
+        return true;
+      }
+      if (state.activeTab !== 'workout') {
+        state.workoutView = 'picker';
+        switchTab('workout');
+        window.scrollTo(0, 0);
+        return true;
+      }
+      return false;
+    }
+    window.__handleNativeBack = function () {
+      if (handleAppBack()) return 'handled';
+      const now = Date.now();
+      if (now - lastBackExitPromptAt < 2000) {
+        return 'exit';
+      }
+      lastBackExitPromptAt = now;
+      showToast('再按一次退出应用');
+      return 'prompt';
+    };
+    function initEdgeSwipeBack() {
+      const indicator = document.createElement('div');
+      indicator.id = 'edgeSwipeIndicator';
+      indicator.className = 'edge-swipe-indicator is-left';
+      indicator.setAttribute('aria-hidden', 'true');
+      indicator.textContent = '‹';
+      document.body.appendChild(indicator);
+
+      const EDGE_PX = 36;
+      const TRIGGER_PX = 56;
+      const MAX_DURATION_MS = 650;
+      let tracking = null;
+
+      function hideIndicator() {
+        indicator.classList.remove('is-active', 'is-ready');
+        indicator.style.transform = '';
+      }
+      function shouldIgnoreTarget(el) {
+        if (!el || !el.closest) return false;
+        if (el.closest('input, textarea, select, [contenteditable="true"], .video-seek, input[type="range"]')) return true;
+        let cur = el;
+        while (cur && cur !== document.body) {
+          if (cur.scrollWidth > cur.clientWidth + 4) {
+            const ov = window.getComputedStyle(cur).overflowX;
+            if (ov === 'auto' || ov === 'scroll') return true;
+          }
+          cur = cur.parentElement;
+        }
+        return false;
+      }
+
+      document.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1 || !canAppNavigateBack()) {
+          tracking = null;
+          hideIndicator();
+          return;
+        }
+        if (shouldIgnoreTarget(e.target)) {
+          tracking = null;
+          return;
+        }
+        const t = e.touches[0];
+        const w = window.innerWidth || document.documentElement.clientWidth || 360;
+        let side = null;
+        if (t.clientX <= EDGE_PX) side = 'left';
+        else if (t.clientX >= w - EDGE_PX) side = 'right';
+        if (!side) {
+          tracking = null;
+          return;
+        }
+        tracking = {
+          side,
+          startX: t.clientX,
+          startY: t.clientY,
+          startAt: Date.now(),
+          cancelled: false
+        };
+        indicator.className = `edge-swipe-indicator ${side === 'left' ? 'is-left' : 'is-right'}`;
+        indicator.textContent = side === 'left' ? '‹' : '›';
+      }, { passive: true });
+
+      document.addEventListener('touchmove', e => {
+        if (!tracking || tracking.cancelled) return;
+        if (e.touches.length !== 1) {
+          tracking = null;
+          hideIndicator();
+          return;
+        }
+        const t = e.touches[0];
+        const dx = t.clientX - tracking.startX;
+        const dy = t.clientY - tracking.startY;
+        const inward = tracking.side === 'left' ? dx : -dx;
+        const absDy = Math.abs(dy);
+        if (absDy > 24 && absDy > Math.abs(inward) * 0.9) {
+          tracking.cancelled = true;
+          hideIndicator();
+          return;
+        }
+        if (inward > 8) {
+          const shift = Math.min(34, Math.max(0, inward * 0.45));
+          const offsetPct = tracking.side === 'left'
+            ? `calc(-100% + ${shift}px)`
+            : `calc(100% - ${shift}px)`;
+          indicator.style.transform = `translateX(${offsetPct})`;
+          indicator.classList.add('is-active');
+          indicator.classList.toggle('is-ready', inward >= TRIGGER_PX && inward > absDy * 1.45);
+        } else {
+          hideIndicator();
+        }
+      }, { passive: true });
+
+      function endSwipe(e) {
+        if (!tracking || tracking.cancelled) {
+          tracking = null;
+          hideIndicator();
+          return;
+        }
+        const cur = tracking;
+        tracking = null;
+        hideIndicator();
+        const t = (e.changedTouches && e.changedTouches[0]) || null;
+        if (!t) return;
+        const dx = t.clientX - cur.startX;
+        const dy = t.clientY - cur.startY;
+        const inward = cur.side === 'left' ? dx : -dx;
+        const absDy = Math.abs(dy);
+        const dt = Date.now() - cur.startAt;
+        if (dt <= MAX_DURATION_MS && inward >= TRIGGER_PX && inward > absDy * 1.45) {
+          if (handleAppBack()) {
+            triggerHaptics('tick');
+          }
+        }
+      }
+      document.addEventListener('touchend', endSwipe, { passive: true });
+      document.addEventListener('touchcancel', () => {
+        tracking = null;
+        hideIndicator();
+      }, { passive: true });
+    }
+
     function switchTab(tabId) {
       stopStageVideo();
       if (state.activeSubpage) closeSubpage({ forceToTab: true });
@@ -5419,13 +5605,10 @@
       });
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
-          if (!document.getElementById('mediaLightbox').classList.contains('hidden')) {
-            closeMediaLightbox();
-          } else if (state.activeSubpage) {
-            closeSubpage();
-          }
+          handleAppBack();
         }
       });
+      initEdgeSwipeBack();
 
       // 放大灯箱事件
       document.getElementById('stageStatusBadge').addEventListener('click', openMediaLightbox);
@@ -5684,8 +5867,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.3.0';
-    const APP_VERSION_CODE = 4;
+    const APP_VERSION = '1.4.0';
+    const APP_VERSION_CODE = 5;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 

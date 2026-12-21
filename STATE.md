@@ -1,12 +1,11 @@
 ## 已跑通功能
-- 已升版并推送 `v1.3.0`（`versionCode: 4`）：燃脂间歇计时新增「自定义」展开抽屉（`-5/+5` 与直接输入训练/休息秒数）、双人独立保存最多 6 个常用预设及一键删除。
-- 支持 `0s` 无休息连练模式，规则显示 `无休息`，最后 5 秒语音改为「准备切换」并无缝切入下一动作。
-- 沿用 `v1.2.0` 全部已跑通能力（窄屏防折行、原生后台保活计时/离屏语音、两步选计划页、打卡自动返回、独立声音与震动开关）。
+- 已升版至 `v1.4.0`（`versionCode: 5`）：燃脂间歇移除 3 个内置预设，改为纯自定义（初始带可删 `40/20` 胶囊，最多保留最新 3 组、满后自动替换最早）。
+- 已将「前后剪刀跳」视频（`08_scissor_jacks.mp4`）精准裁掉前 2.0 秒（现约 5.0 秒，原片备份于 `_backups/`）。
+- 新增屏幕左右边缘滑动与 Android `OnBackPressedCallback` 原生系统返回接管（灯箱/弹窗→子页→执行页→其他 Tab→首页，首页连按两次退出）。
 ## 刚改文件路径
-- `package.json`、`package-lock.json`、`version.json`、`README.md`、`STATE.md`
-- `www/index.html`、`android/app/build.gradle`、`android/app/src/main/assets/public/index.html`
+- `www/index.html`、`www/media/cardio/08_scissor_jacks.mp4`、`android/app/src/main/java/com/youhu/coupleworkout/MainActivity.java`
+- `package.json`、`package-lock.json`、`version.json`、`README.md`、`STATE.md`、`android/app/build.gradle`
 ## 遗留问题
-- 本机无 JDK/Android SDK；待 GitHub Actions 编译发布 `v1.3.0` Release APK 后真机实测。
-- 详情页顶部提示条在 `360px` 窄屏有既有轻微省略号截断，可按需后续单独优化。
+- 本机无 JDK/Android SDK；待 GitHub Actions 编译发布 `v1.4.0` Release APK 后真机实测全面屏边缘返回手势。
 ## 下一步建议
-- 约 2–3 分钟后确认 Actions 绿勾，手机打开 APP 自动更新至 `v1.3.0` 并体验自定义时长与无休息连练。
+- 约 2–3 分钟后确认 Actions 绿勾，手机打开 APP 自动更新至 `v1.4.0`，重点体验边缘滑动返回、剪刀跳视频与纯自定义 3 预设。
