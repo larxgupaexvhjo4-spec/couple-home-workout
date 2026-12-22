@@ -1599,6 +1599,202 @@
       width: 100%; padding: 7px 12px; border-radius: 10px;
       color: var(--text-3); font-size: 12px; font-weight: 600;
     }
+
+    /* v1.5.0: Picker Streak Banner & Session Duration Pill */
+    .picker-streak-bar {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 13px; border-radius: 14px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid #fcd34d;
+      color: #92400e; font-size: 12px; font-weight: 700;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.1);
+      text-align: left;
+    }
+    .picker-streak-bar.is-idle {
+      background: var(--bg-card); border-color: var(--border); color: var(--text-2);
+      box-shadow: var(--card-shadow);
+    }
+    .picker-streak-left { display: flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; }
+    .picker-streak-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .picker-streak-cta { font-size: 11px; font-weight: 700; color: var(--amber); white-space: nowrap; flex-shrink: 0; }
+    .picker-streak-bar.is-idle .picker-streak-cta { color: var(--primary); }
+    .session-dur-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 999px;
+      background: var(--teal-soft); border: 1px solid var(--teal-border);
+      color: var(--teal); font-size: 10.5px; font-weight: 700;
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* v1.5.0: Calendar 2x2 Stats, Streak & Milestones */
+    .stats-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .streak-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #ffffff 68%);
+      border: 1px solid #fde68a; border-radius: 16px;
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 2px 10px rgba(217, 119, 6, 0.08);
+    }
+    .streak-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .streak-main { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .streak-flame {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: #fef3c7; border: 1px solid #fcd34d;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .streak-title { font-size: 14.5px; font-weight: 800; color: var(--text-1); line-height: 1.25; }
+    .streak-sub { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+    .streak-toggle-btn {
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--amber-soft); border: 1px solid var(--amber-border);
+      color: var(--amber); font-size: 11px; font-weight: 700;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .milestone-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .milestone-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px;
+      background: var(--bg-soft); display: flex; flex-direction: column; gap: 4px;
+      opacity: 0.72; min-width: 0;
+    }
+    .milestone-item.unlocked {
+      background: #fffdf5; border-color: #fcd34d; opacity: 1;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.08);
+    }
+    .ms-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .ms-icon { font-size: 17px; line-height: 1; }
+    .ms-status {
+      font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+      background: var(--bg-elev); color: var(--text-3); white-space: nowrap; flex-shrink: 0;
+    }
+    .milestone-item.unlocked .ms-status { background: #fef3c7; color: #b45309; }
+    .ms-title { font-size: 12px; font-weight: 700; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ms-desc { font-size: 10px; color: var(--text-2); line-height: 1.35; }
+
+    /* v1.5.0: Day Detail Per-Exercise Chips & Cumulative Card */
+    .history-item.has-detail { flex-direction: column; align-items: stretch; gap: 7px; }
+    .h-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+    .h-dur-tag {
+      font-size: 10px; font-weight: 700; color: var(--teal);
+      background: var(--teal-soft); border: 1px solid var(--teal-border);
+      padding: 1px 6px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
+    }
+    .h-ex-chips { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 6px; border-top: 1px dashed var(--border); }
+    .h-ex-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 8px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      font-size: 10.5px; color: var(--text-2); line-height: 1.3;
+      white-space: nowrap; flex-shrink: 0; max-width: 100%;
+    }
+    .h-ex-chip strong { color: var(--primary); font-weight: 700; }
+    .h-ex-chip .chip-w { color: var(--text-3); font-size: 10px; }
+    .h-ex-chip:hover { border-color: var(--primary-border); background: var(--primary-soft); }
+    .h-est-tag {
+      font-size: 10px; color: var(--warn-title); background: var(--warn-bg);
+      border: 1px solid var(--warn-border); padding: 2px 6px; border-radius: 6px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .cal-cum-seg {
+      display: inline-flex; background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 9px; padding: 2px; gap: 2px; flex-shrink: 0;
+    }
+    .cal-cum-tab {
+      padding: 4px 10px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      color: var(--text-2); white-space: nowrap; flex-shrink: 0;
+    }
+    .cal-cum-tab.active {
+      background: var(--bg-card); color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .cum-meta { font-size: 11px; color: var(--text-2); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .cum-list { display: flex; flex-direction: column; gap: 8px; }
+    .cum-row {
+      width: 100%; text-align: left;
+      display: flex; flex-direction: column; gap: 5px;
+      padding: 8px 10px; border-radius: 11px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+    }
+    .cum-row:hover { border-color: var(--primary-border); background: #fafcff; }
+    .cum-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cum-row-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .cum-rank { font-size: 10.5px; font-weight: 800; color: var(--text-3); width: 16px; flex-shrink: 0; text-align: center; }
+    .cum-rank.top { color: var(--amber); }
+    .cum-name { font-size: 12.5px; font-weight: 700; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cum-sets { font-size: 12px; font-weight: 800; color: var(--primary); white-space: nowrap; flex-shrink: 0; }
+    .cum-bar-track { height: 6px; border-radius: 999px; background: var(--bg-elev); overflow: hidden; }
+    .cum-bar-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.25s ease; }
+    .cum-bar-fill.sky { background: #0284c7; }
+    .cum-bar-fill.teal { background: var(--teal); }
+    .cum-bar-fill.amber { background: var(--amber); }
+    .cum-expand-btn {
+      width: 100%; padding: 8px 10px; border-radius: 10px;
+      background: var(--bg-elev); color: var(--text-2);
+      font-size: 11.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* v1.5.0: Weekly Muscle Balance Radar */
+    .radar-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .radar-svg-box { width: 144px; height: 144px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .radar-legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .radar-leg-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--text-2); }
+    .radar-leg-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .radar-leg-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .radar-leg-val { font-weight: 800; color: var(--text-1); white-space: nowrap; flex-shrink: 0; }
+    .radar-tip {
+      font-size: 11.5px; color: var(--text-2); line-height: 1.45;
+      padding: 8px 10px; border-radius: 10px; background: var(--sky-soft); border: 1px solid var(--sky-border);
+    }
+    @media (max-width: 370px) {
+      .radar-svg-box { width: 132px; height: 132px; }
+    }
+
+    /* v1.5.0: Detail Weight Progress Curve & Backup Page */
+    .weight-chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .weight-hist-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .weight-hist-chip {
+      padding: 4px 8px; border-radius: 8px; background: var(--bg-soft); border: 1px solid var(--border);
+      font-size: 11px; color: var(--text-2); white-space: nowrap; flex-shrink: 0;
+    }
+    .weight-hist-chip strong { color: var(--text-1); }
+    .weight-chart-hint { font-size: 11.5px; color: var(--text-3); line-height: 1.5; }
+    .backup-textarea {
+      width: 100%; min-height: 92px; padding: 9px 10px; border-radius: 11px;
+      border: 1px solid var(--border-strong); background: var(--bg-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; color: var(--text-1); resize: vertical; line-height: 1.45;
+    }
+    .backup-textarea:focus { border-color: var(--primary); background: #fff; outline: none; }
+    .backup-confirm-box {
+      background: var(--warn-bg); border: 1px solid var(--warn-border);
+      border-radius: 13px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+      font-size: 12px; color: var(--warn-text); line-height: 1.45;
+    }
+    .backup-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .milestone-overlay {
+      position: fixed; inset: 0; z-index: 115;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+    }
+    .milestone-modal-card {
+      width: 100%; max-width: 360px; background: var(--bg-card);
+      border: 1px solid #fcd34d; border-radius: 22px; padding: 20px 18px;
+      display: flex; flex-direction: column; gap: 13px; text-align: center;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+    }
+    .ms-modal-hero { font-size: 40px; line-height: 1; }
+    .ms-modal-title { font-size: 18px; font-weight: 800; color: var(--text-1); }
+    .ms-modal-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .ms-modal-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 13px;
+      background: #fffbeb; border: 1px solid #fcd34d;
+    }
+    .ms-modal-row-icon { font-size: 24px; line-height: 1; flex-shrink: 0; }
+    .ms-modal-row-title { font-size: 13.5px; font-weight: 800; color: var(--text-1); }
+    .ms-modal-row-desc { font-size: 11px; color: var(--text-2); margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -1634,6 +1830,13 @@
     <!-- TAB 1: 今日开练（两步：先选训练日，再进动作进度） -->
     <main id="tab-workout" class="tab-panel">
       <div id="workoutPickerView" style="display:flex;flex-direction:column;gap:12px;">
+        <button id="pickerStreakBar" class="picker-streak-bar is-idle" type="button">
+          <span class="picker-streak-left">
+            <span id="pickerStreakIcon" aria-hidden="true">🔥</span>
+            <span id="pickerStreakText" class="picker-streak-text">完成训练，点亮连续打卡火苗</span>
+          </span>
+          <span class="picker-streak-cta">看日历 ›</span>
+        </button>
         <p class="picker-intro">选择今日训练计划，点击卡片进入动作进度与跟练</p>
         <div id="modePickerList" class="mode-picker-list"></div>
       </div>
@@ -1646,7 +1849,10 @@
         </div>
         <div class="progress-track"><div id="sessionProgressFill" class="progress-fill"></div></div>
         <div class="progress-foot">
-          <span id="sessionProgressPct">完成度 0%</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;">
+            <span id="sessionProgressPct">完成度 0%</span>
+            <span id="sessionDurationBadge" class="session-dur-pill hidden">⏱ 0分钟</span>
+          </span>
           <div class="progress-actions">
             <button id="btnEditCardio" class="editor-open-btn hidden" type="button">编排动作</button>
             <button id="btnClearSets" class="link-btn" type="button">清空本轮勾选</button>
@@ -1751,7 +1957,21 @@
 
     <!-- TAB 2: 打卡日历（原动作库位置） -->
     <main id="tab-calendar" class="tab-panel hidden">
-      <div id="calStatsGrid" class="stats-grid-3"></div>
+      <section id="calStreakCard" class="streak-card" aria-label="连续打卡与里程碑">
+        <div class="streak-top">
+          <div class="streak-main">
+            <span id="calStreakFlame" class="streak-flame" aria-hidden="true">🔥</span>
+            <div style="min-width:0;">
+              <div id="calStreakTitle" class="streak-title">连续打卡 0 天</div>
+              <div id="calStreakSub" class="streak-sub">历史最长 0 天 · 累计训练 0 天</div>
+            </div>
+          </div>
+          <button id="btnToggleBadges" class="streak-toggle-btn" type="button">徽章 0/8 ▾</button>
+        </div>
+        <div id="calMilestoneGrid" class="milestone-grid hidden"></div>
+      </section>
+
+      <div id="calStatsGrid" class="stats-grid-2"></div>
 
       <section class="card" style="gap:10px;">
         <div class="cal-header">
@@ -1775,6 +1995,31 @@
           <h2 id="calDayTitle" class="card-title">当日打卡详情</h2>
         </div>
         <div id="calDayRecords" class="history-list"></div>
+      </section>
+
+      <section id="calCumCard" class="card">
+        <div class="card-head">
+          <h2 class="card-title">动作累计</h2>
+          <div class="cal-cum-seg" role="tablist" aria-label="动作累计范围">
+            <button id="btnCumMonth" class="cal-cum-tab active" type="button" data-cum-scope="month">本月</button>
+            <button id="btnCumAll" class="cal-cum-tab" type="button" data-cum-scope="all">全部</button>
+          </div>
+        </div>
+        <div id="calCumMeta" class="cum-meta"></div>
+        <div id="calCumList" class="cum-list"></div>
+        <button id="btnCumExpand" class="cum-expand-btn hidden" type="button">展开全部动作 ▾</button>
+      </section>
+
+      <section id="calRadarCard" class="card">
+        <div class="card-head">
+          <h2 class="card-title">本周部位均衡</h2>
+          <span id="calRadarBadge" class="mini-badge">本周共 0 组</span>
+        </div>
+        <div class="radar-wrap">
+          <div id="calRadarSvgWrap" class="radar-svg-box"></div>
+          <div id="calRadarLegend" class="radar-legend"></div>
+        </div>
+        <div id="calRadarTip" class="radar-tip"></div>
       </section>
 
       <section class="card">
@@ -1877,9 +2122,30 @@
         </button>
       </section>
 
+      <div class="settings-section-title">数据管理</div>
+      <section class="menu-group" aria-label="数据管理">
+        <button id="openPageBackup" class="menu-row" type="button">
+          <div class="menu-left">
+            <span class="menu-icon sky" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </span>
+            <div>
+              <div class="menu-label">数据备份与恢复</div>
+              <div class="menu-desc">一键导出 / 导入双人全部打卡数据</div>
+            </div>
+          </div>
+          <div class="menu-right">
+            <span id="menuValBackup" class="menu-value">共 0 条</span>
+            <span class="menu-chevron">›</span>
+          </div>
+        </button>
+      </section>
+
       <p class="settings-note">全部数据离线保存在本机，换人可在「当前训练成员」中切换。</p>
       <div class="version-bar">
-        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.4.0 · 检查更新</button>
+        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.5.0 · 检查更新</button>
       </div>
     </main>
 
@@ -1972,6 +2238,17 @@
             </div>
             <p id="detailAntiError" class="anti-error-text"></p>
           </div>
+        </article>
+
+        <article id="detailProgressCard" class="card">
+          <div class="card-head">
+            <h2 class="card-title">训练累计与重量曲线</h2>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+              <span id="detailCumSetsBadge" class="mini-badge">累计 0 组</span>
+              <span id="detailPrBadge" class="mini-badge amber hidden">PR --</span>
+            </div>
+          </div>
+          <div id="detailWeightChartWrap"></div>
         </article>
       </div>
 
@@ -2081,6 +2358,57 @@
             <span class="mini-badge">可重复添加</span>
           </div>
           <div id="cardioEditorPool" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 整页子界面 6: 数据备份与恢复 -->
+    <section id="page-backup" class="subpage hidden" aria-label="数据备份与恢复">
+      <div class="subpage-header">
+        <div class="subpage-left">
+          <button id="btnBackupBack" class="subpage-back-btn" type="button">‹ 设置</button>
+          <span class="subpage-title">数据备份与恢复</span>
+        </div>
+      </div>
+
+      <div class="subpage-body">
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">本机数据概览</h2>
+            <span id="backupTotalBadge" class="mini-badge">双人合计 0 条</span>
+          </div>
+          <div id="backupOverviewGrid" class="stats-grid-2"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">导出备份</h2>
+            <span class="mini-badge teal">JSON 文件</span>
+          </div>
+          <p class="settings-note" style="text-align:left;padding:0;">包含有狐与柳的打卡日历、重量备注、燃脂编排、间歇预设及偏好设置，换手机或重装也不丢数据。</p>
+          <div class="backup-btn-row">
+            <button id="btnExportBackupFile" class="update-btn-primary" type="button" style="padding:10px 8px;font-size:12.5px;white-space:nowrap;">导出备份文件</button>
+            <button id="btnCopyBackupJson" class="update-btn-secondary" type="button" style="padding:10px 8px;font-size:12.5px;white-space:nowrap;">复制 JSON</button>
+          </div>
+          <textarea id="backupExportPreview" class="backup-textarea hidden" readonly aria-label="导出备份 JSON 预览"></textarea>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">导入恢复</h2>
+            <span class="mini-badge amber">覆盖前会确认</span>
+          </div>
+          <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" />
+          <button id="btnImportBackupFile" class="update-btn-secondary" type="button" style="white-space:nowrap;">选择 JSON 备份文件导入</button>
+          <textarea id="backupPasteInput" class="backup-textarea" placeholder="也可在此直接粘贴备份 JSON 文本后点击下方解析…"></textarea>
+          <button id="btnParseBackupText" class="update-btn-secondary" type="button" style="white-space:nowrap;">解析粘贴的 JSON</button>
+          <div id="backupConfirmBox" class="backup-confirm-box hidden">
+            <div id="backupConfirmText"></div>
+            <div class="backup-btn-row">
+              <button id="btnCancelBackupImport" class="update-btn-secondary" type="button" style="padding:9px 8px;font-size:12px;">取消</button>
+              <button id="btnConfirmBackupImport" class="update-btn-primary" type="button" style="padding:9px 8px;font-size:12px;background:var(--danger);box-shadow:none;">确认覆盖恢复</button>
+            </div>
+          </div>
         </section>
       </div>
     </section>
@@ -2195,6 +2523,16 @@
         <button id="btnBrowserUpdate" class="update-btn-secondary" type="button">改用浏览器直接下载（免梯子）</button>
         <button id="btnDismissUpdate" class="update-btn-ghost" type="button">暂不更新</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 里程碑解锁庆祝弹窗 -->
+  <div id="milestoneModal" class="milestone-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="msModalTitle">
+    <div class="milestone-modal-card">
+      <div class="ms-modal-hero" aria-hidden="true">🎉</div>
+      <div id="msModalTitle" class="ms-modal-title">解锁新里程碑！</div>
+      <div id="msModalList" class="ms-modal-list"></div>
+      <button id="btnCloseMilestoneModal" class="update-btn-primary" type="button">太棒了，继续加油！</button>
     </div>
   </div>
 
@@ -2632,7 +2970,8 @@
       PLAYBACK_RATE: 'couple_workout_v1_playbackRate',
       CARDIO_PLANS: 'couple_workout_v1_cardioPlans',
       HIIT_SETTINGS: 'couple_workout_v1_hiitSettings',
-      PREFS: 'couple_workout_v1_prefs'
+      PREFS: 'couple_workout_v1_prefs',
+      SESSION_STARTS: 'couple_workout_v1_sessionStarts'
     };
     const INITIAL_CUSTOM_HIIT_PRESETS = [
       { work: 40, rest: 20 }
@@ -2707,6 +3046,11 @@
       cardioPlans: readJSON(STORAGE_KEYS.CARDIO_PLANS, {}),
       hiitSettings: readJSON(STORAGE_KEYS.HIIT_SETTINGS, {}),
       prefs: Object.assign({ soundEnabled: true, vibrationEnabled: true }, readJSON(STORAGE_KEYS.PREFS, {})),
+      sessionStarts: readJSON(STORAGE_KEYS.SESSION_STARTS, {}),
+      calCumScope: 'month',
+      calCumExpanded: false,
+      calBadgesExpanded: false,
+      sessionTimerInterval: null,
       detailExId: null,
       detailSource: 'library',
       detailClipIdx: 0,
@@ -2856,6 +3200,255 @@
       const now = new Date();
       const dow = (now.getDay() + 6) % 7;
       return new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow).getTime();
+    }
+
+    /* =========================================================================
+       2.5. v1.5.0 统计、时长、里程碑与重量曲线核心函数
+       ========================================================================= */
+    const SESSION_STALE_MS = 4 * 3600 * 1000;
+    function getSessionStartKey(userId, modeKey) { return `${userId}_${modeKey}`; }
+    function ensureSessionStarted(userId, modeKey) {
+      if (!state.sessionStarts || typeof state.sessionStarts !== 'object') state.sessionStarts = {};
+      const key = getSessionStartKey(userId, modeKey);
+      const prev = parseInt(state.sessionStarts[key], 10);
+      if (!Number.isFinite(prev) || prev <= 0 || (Date.now() - prev) > SESSION_STALE_MS) {
+        state.sessionStarts[key] = Date.now();
+        writeJSON(STORAGE_KEYS.SESSION_STARTS, state.sessionStarts);
+      }
+    }
+    function clearSessionStart(userId, modeKey) {
+      if (!state.sessionStarts || typeof state.sessionStarts !== 'object') return;
+      const key = getSessionStartKey(userId, modeKey);
+      if (Object.prototype.hasOwnProperty.call(state.sessionStarts, key)) {
+        delete state.sessionStarts[key];
+        writeJSON(STORAGE_KEYS.SESSION_STARTS, state.sessionStarts);
+      }
+    }
+    function getActiveSessionDurationMin(userId, modeKey) {
+      if (!state.sessionStarts || typeof state.sessionStarts !== 'object') return 0;
+      const ts = parseInt(state.sessionStarts[getSessionStartKey(userId, modeKey)], 10);
+      if (!Number.isFinite(ts) || ts <= 0) return 0;
+      const diff = Date.now() - ts;
+      if (diff < 0 || diff > SESSION_STALE_MS) return 0;
+      return Math.floor(diff / 60000);
+    }
+    function updateSessionDurationBadge() {
+      const el = document.getElementById('sessionDurationBadge');
+      if (!el) return;
+      if (state.activeTab !== 'workout' || state.workoutView !== 'session') {
+        el.classList.add('hidden');
+        return;
+      }
+      const user = getUser();
+      const mode = getCurrentMode(user);
+      const mins = getActiveSessionDurationMin(user.id, mode.key);
+      el.textContent = mins >= 1 ? `⏱ 已练 ${mins} 分钟` : '⏱ 刚开练';
+      el.classList.remove('hidden');
+    }
+    function syncSessionDurationInterval() {
+      clearInterval(state.sessionTimerInterval);
+      state.sessionTimerInterval = null;
+      if (state.activeTab === 'workout' && state.workoutView === 'session') {
+        updateSessionDurationBadge();
+        state.sessionTimerInterval = setInterval(updateSessionDurationBadge, 15000);
+      }
+    }
+
+    function getCheckinExerciseBreakdown(user, c) {
+      if (c && Array.isArray(c.exercises) && c.exercises.length > 0) {
+        const merged = new Map();
+        c.exercises.forEach(item => {
+          if (!item || !item.exId) return;
+          const sets = Math.max(0, parseInt(item.sets, 10) || 0);
+          if (sets <= 0) return;
+          const ex = user.exercises.find(e => e.id === item.exId);
+          const name = item.name || (ex ? ex.name : item.exId);
+          const weight = typeof item.weight === 'string' ? item.weight.trim() : '';
+          if (merged.has(item.exId)) {
+            const cur = merged.get(item.exId);
+            cur.sets += sets;
+            if (weight) cur.weight = weight;
+          } else {
+            merged.set(item.exId, { exId: item.exId, name, sets, weight });
+          }
+        });
+        return { items: Array.from(merged.values()), estimated: false };
+      }
+      const totalDone = Math.max(0, parseInt(c && c.completedCount, 10) || 0);
+      if (totalDone <= 0) return { items: [], estimated: false };
+      const mode = user.modes.find(m => m.key === (c && c.mode));
+      if (!mode) return { items: [], estimated: false };
+      const tplItems = mode.isCardio ? CARDIO_MODE_ITEMS : (mode.items || []);
+      if (!tplItems.length) return { items: [], estimated: false };
+      const n = tplItems.length;
+      const base = Math.floor(totalDone / n);
+      const rem = totalDone % n;
+      const merged = new Map();
+      tplItems.forEach((tpl, idx) => {
+        const add = base + (idx < rem ? 1 : 0);
+        if (add <= 0) return;
+        const ex = user.exercises.find(e => e.id === tpl.exId);
+        const name = ex ? ex.name : tpl.exId;
+        if (merged.has(tpl.exId)) {
+          merged.get(tpl.exId).sets += add;
+        } else {
+          merged.set(tpl.exId, { exId: tpl.exId, name, sets: add, weight: '' });
+        }
+      });
+      return { items: Array.from(merged.values()), estimated: true };
+    }
+
+    function aggregateExerciseSets(user, checkinsList) {
+      const orderMap = new Map();
+      user.exercises.forEach((e, i) => orderMap.set(e.id, i));
+      const aggMap = new Map();
+      let totalSets = 0;
+      let hasEstimated = false;
+      (checkinsList || []).forEach(c => {
+        const br = getCheckinExerciseBreakdown(user, c);
+        if (br.estimated && br.items.length > 0) hasEstimated = true;
+        br.items.forEach(it => {
+          totalSets += it.sets;
+          if (aggMap.has(it.exId)) {
+            const cur = aggMap.get(it.exId);
+            cur.sets += it.sets;
+            if (br.estimated) cur.estimatedSets += it.sets;
+          } else {
+            const ex = user.exercises.find(e => e.id === it.exId);
+            aggMap.set(it.exId, {
+              exId: it.exId,
+              name: ex ? ex.name : it.name,
+              cat: ex ? ex.cat : 'core',
+              badge: ex ? ex.badge : '',
+              sets: it.sets,
+              estimatedSets: br.estimated ? it.sets : 0
+            });
+          }
+        });
+      });
+      const list = Array.from(aggMap.values()).sort((a, b) => {
+        if (b.sets !== a.sets) return b.sets - a.sets;
+        return (orderMap.has(a.exId) ? orderMap.get(a.exId) : 999) - (orderMap.has(b.exId) ? orderMap.get(b.exId) : 999);
+      });
+      return { list, totalSets, hasEstimated };
+    }
+
+    function addDaysToDateKey(dateKey, deltaDays) {
+      const parts = dateKey.split('-').map(n => parseInt(n, 10));
+      const dt = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+      return toDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    }
+
+    function computeStreakStats(checkins) {
+      const dateSet = new Set();
+      (checkins || []).forEach(c => dateSet.add(getCheckinDateKey(c)));
+      const uniqueDates = Array.from(dateSet).sort();
+      const now = new Date();
+      const todayKey = toDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      const yesterdayKey = addDaysToDateKey(todayKey, -1);
+      const todayDone = dateSet.has(todayKey);
+
+      let currentStreak = 0;
+      let cursor = todayDone ? todayKey : (dateSet.has(yesterdayKey) ? yesterdayKey : null);
+      while (cursor && dateSet.has(cursor)) {
+        currentStreak += 1;
+        cursor = addDaysToDateKey(cursor, -1);
+      }
+
+      let bestStreak = 0;
+      let run = 0;
+      let prev = null;
+      uniqueDates.forEach(dk => {
+        if (prev && addDaysToDateKey(prev, 1) === dk) run += 1;
+        else run = 1;
+        if (run > bestStreak) bestStreak = run;
+        prev = dk;
+      });
+
+      return { currentStreak, bestStreak, todayDone, totalDays: uniqueDates.length };
+    }
+
+    function computeMilestones(user) {
+      const all = state.checkins[user.id] || [];
+      const streak = computeStreakStats(all);
+      const agg = aggregateExerciseSets(user, all);
+      const maxExSets = agg.list.length ? agg.list[0].sets : 0;
+      const defs = [
+        { id: 'streak_3', icon: '🔥', title: '初燃火苗', desc: '连续打卡 3 天', unlocked: streak.bestStreak >= 3, progress: `${Math.min(streak.bestStreak, 3)}/3 天` },
+        { id: 'streak_7', icon: '⚡', title: '一周铁律', desc: '连续打卡 7 天', unlocked: streak.bestStreak >= 7, progress: `${Math.min(streak.bestStreak, 7)}/7 天` },
+        { id: 'streak_30', icon: '🏆', title: '月度坚持', desc: '连续打卡 30 天', unlocked: streak.bestStreak >= 30, progress: `${Math.min(streak.bestStreak, 30)}/30 天` },
+        { id: 'streak_100', icon: '👑', title: '百日王者', desc: '连续打卡 100 天', unlocked: streak.bestStreak >= 100, progress: `${Math.min(streak.bestStreak, 100)}/100 天` },
+        { id: 'checkin_10', icon: '📅', title: '习惯养成', desc: '累计打卡 10 次', unlocked: all.length >= 10, progress: `${Math.min(all.length, 10)}/10 次` },
+        { id: 'ex_50', icon: '💪', title: '单项精通', desc: '单动作累计满 50 组', unlocked: maxExSets >= 50, progress: `${Math.min(maxExSets, 50)}/50 组` },
+        { id: 'ex_100', icon: '🥇', title: '百组宗师', desc: '单动作累计满 100 组', unlocked: maxExSets >= 100, progress: `${Math.min(maxExSets, 100)}/100 组` },
+        { id: 'sets_500', icon: '🚀', title: '五百组铁人', desc: '总累计完成 500 组', unlocked: agg.totalSets >= 500, progress: `${Math.min(agg.totalSets, 500)}/500 组` }
+      ];
+      return defs;
+    }
+
+    function parseWeightValue(rawStr) {
+      if (typeof rawStr !== 'string') return null;
+      const s = rawStr.trim();
+      if (!s) return null;
+      const unit = s.includes('斤') ? '斤' : (s.includes('档') ? '档' : 'kg');
+      if (s.includes('+')) {
+        const nums = s.split('+').map(p => {
+          const m = p.match(/\d+(?:\.\d+)?/);
+          return m ? parseFloat(m[0]) : 0;
+        }).filter(v => Number.isFinite(v) && v > 0);
+        if (nums.length >= 2) {
+          const sum = nums.reduce((a, b) => a + b, 0);
+          return { value: Math.round(sum * 10) / 10, unit };
+        }
+      }
+      const rangeMatch = s.match(/(\d+(?:\.\d+)?)\s*[-–~]\s*(\d+(?:\.\d+)?)/);
+      if (rangeMatch) {
+        const a = parseFloat(rangeMatch[1]);
+        const b = parseFloat(rangeMatch[2]);
+        if (Number.isFinite(a) && Number.isFinite(b) && (a + b) > 0) {
+          return { value: Math.round(((a + b) / 2) * 10) / 10, unit };
+        }
+      }
+      const m = s.match(/\d+(?:\.\d+)?/);
+      if (!m) return null;
+      const val = parseFloat(m[0]);
+      if (!Number.isFinite(val) || val <= 0) return null;
+      return { value: Math.round(val * 10) / 10, unit };
+    }
+
+    function getExerciseWeightHistory(user, exId) {
+      const all = state.checkins[user.id] || [];
+      const entries = [];
+      for (let i = all.length - 1; i >= 0; i--) {
+        const c = all[i];
+        if (!c || !Array.isArray(c.exercises)) continue;
+        const found = c.exercises.find(it => it && it.exId === exId);
+        if (!found) continue;
+        const weightText = typeof found.weight === 'string' ? found.weight.trim() : '';
+        if (!weightText) continue;
+        const parsed = parseWeightValue(weightText);
+        const dateKey = getCheckinDateKey(c);
+        entries.push({
+          dateKey,
+          shortDate: dateKey.slice(5),
+          weightText,
+          numVal: parsed ? parsed.value : null,
+          unit: parsed ? parsed.unit : 'kg',
+          sets: Math.max(0, parseInt(found.sets, 10) || 0)
+        });
+      }
+      const recent = entries.slice(-10);
+      let bestNum = null;
+      let bestUnit = 'kg';
+      let bestText = '';
+      entries.forEach(en => {
+        if (en.numVal !== null && (bestNum === null || en.numVal > bestNum)) {
+          bestNum = en.numVal;
+          bestUnit = en.unit;
+          bestText = en.weightText;
+        }
+      });
+      return { recent, bestNum, bestUnit, bestText };
     }
 
     /* =========================================================================
@@ -3563,6 +4156,7 @@
     function autoCheckCardioSlot(user, slot) {
       if (!slot) return;
       ensureUserBuckets(user.id);
+      ensureSessionStarted(user.id, 'cardio');
       const ex = getExById(user, slot.exId);
       const maxRounds = ex.setCount || 3;
       const setKey = `cardio_${slot.uid}`;
@@ -4091,6 +4685,7 @@
       pauseRestIfRunning();
       const user = getUser();
       const plan = getCardioPlan(user.id);
+      ensureSessionStarted(user.id, 'cardio');
       const isFresh = stepIdx !== null || state.hiitPhase === 'idle';
       if (isFresh) {
         const targetIdx = stepIdx !== null
@@ -4697,13 +5292,90 @@
       }
     }
 
+    function renderDetailProgressCard(user, ex) {
+      const all = state.checkins[user.id] || [];
+      const agg = aggregateExerciseSets(user, all);
+      const exEntry = agg.list.find(it => it.exId === ex.id);
+      const exTotalSets = exEntry ? exEntry.sets : 0;
+      const setsBadge = document.getElementById('detailCumSetsBadge');
+      if (setsBadge) setsBadge.textContent = `累计 ${exTotalSets} 组`;
+
+      const hist = getExerciseWeightHistory(user, ex.id);
+      const prBadge = document.getElementById('detailPrBadge');
+      if (prBadge) {
+        if (hist.bestNum !== null) {
+          prBadge.textContent = `PR ${hist.bestNum}${hist.bestUnit}`;
+          prBadge.classList.remove('hidden');
+        } else {
+          prBadge.classList.add('hidden');
+        }
+      }
+
+      const wrap = document.getElementById('detailWeightChartWrap');
+      if (!wrap) return;
+      const numericPts = hist.recent.filter(pt => pt.numVal !== null);
+      if (numericPts.length >= 2) {
+        const w = 300; const h = 116;
+        const padL = 26; const padR = 16; const padT = 18; const padB = 22;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const vals = numericPts.map(p => p.numVal);
+        const minV = Math.min(...vals);
+        const maxV = Math.max(...vals);
+        const span = maxV - minV;
+        const coords = numericPts.map((p, idx) => {
+          const x = padL + (plotW * idx) / (numericPts.length - 1);
+          const norm = span > 0 ? (p.numVal - minV) / span : 0.5;
+          const y = padT + plotH * (1 - norm);
+          return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, p };
+        });
+        const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x},${c.y}`).join(' ');
+        const areaPath = `${linePath} L${coords[coords.length - 1].x},${padT + plotH} L${coords[0].x},${padT + plotH} Z`;
+        const dotsSvg = coords.map(c => {
+          const isPr = hist.bestNum !== null && c.p.numVal === hist.bestNum;
+          const r = isPr ? 4.5 : 3.2;
+          const fill = isPr ? '#d97706' : '#2563eb';
+          return `<circle cx="${c.x}" cy="${c.y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="1.5"/>
+            <text x="${c.x}" y="${Math.max(10, c.y - 7)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${isPr ? '#b45309' : '#1e293b'}">${c.p.numVal}</text>
+            <text x="${c.x}" y="${h - 5}" text-anchor="middle" font-size="9" fill="#64748b">${escapeHtml(c.p.shortDate)}</text>`;
+        }).join('');
+        wrap.innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" class="weight-chart-svg" role="img" aria-label="最近重量进步曲线">
+            <defs>
+              <linearGradient id="wtGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2563eb" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#2563eb" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+            <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#cbd5e1"/>
+            <path d="${areaPath}" fill="url(#wtGrad)"/>
+            <path d="${linePath}" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            ${dotsSvg}
+          </svg>
+          <div class="weight-chart-hint" style="margin-top:4px;">展示最近 ${numericPts.length} 次带数字重量记录（单位：${escapeHtml(hist.bestUnit)}，橙色圆点为 PR）</div>
+        `;
+      } else if (hist.recent.length > 0) {
+        wrap.innerHTML = `
+          <div class="weight-hist-list">${hist.recent.map(pt => `<span class="weight-hist-chip">${escapeHtml(pt.shortDate)} · <strong>${escapeHtml(pt.weightText)}</strong> · ${pt.sets}组</span>`).join('')}</div>
+          <div class="weight-chart-hint" style="margin-top:7px;">再完成 ${Math.max(1, 2 - numericPts.length)} 次带数字重量的打卡即可生成进步折线。</div>
+        `;
+      } else {
+        const curW = (state.weights[user.id] && state.weights[user.id][ex.id]) || '';
+        wrap.innerHTML = curW
+          ? `<div class="weight-hist-list"><span class="weight-hist-chip">当前备注：<strong>${escapeHtml(curW)}</strong></span></div><div class="weight-chart-hint" style="margin-top:7px;">完成本轮打卡后，这里会自动累计记录每次进步曲线。</div>`
+          : `<div class="weight-chart-hint">在「今日开练」填写重量并打卡，这里会自动记录每次进步曲线与个人最佳成绩（PR）。</div>`;
+      }
+    }
+
     function renderDetailPage() {
       const user = getUser();
       const ex = getExById(user, state.detailExId);
       const cat = user.categories[ex.cat];
 
       document.getElementById('btnDetailBack').textContent =
-        state.detailSource === 'library' ? '‹ 返回动作库' : '‹ 返回今日开练';
+        state.detailSource === 'library' ? '‹ 返回动作库'
+        : (state.detailSource === 'calendar' ? '‹ 返回打卡日历' : '‹ 返回今日开练');
       document.getElementById('detailHeaderTitle').textContent = ex.name;
       updateDetailRestButton();
       document.getElementById('detailStepper').classList.toggle('hidden', state.detailSource !== 'library');
@@ -4722,6 +5394,7 @@
       document.getElementById('detailTags').innerHTML = ex.tags.map(t => `<span class="target-tag">${escapeHtml(t)}</span>`).join('');
       document.getElementById('detailCue').textContent = ex.cue;
       document.getElementById('detailAntiError').textContent = ex.antiError;
+      renderDetailProgressCard(user, ex);
     }
 
     function openDetailPage(exId, source, opts = {}) {
@@ -4766,6 +5439,25 @@
     }
 
     function renderModePicker(user) {
+      const barEl = document.getElementById('pickerStreakBar');
+      const textEl = document.getElementById('pickerStreakText');
+      if (barEl && textEl) {
+        const all = state.checkins[user.id] || [];
+        const streak = computeStreakStats(all);
+        const ms = computeMilestones(user);
+        const unlockedCount = ms.filter(m => m.unlocked).length;
+        if (streak.currentStreak > 0) {
+          barEl.classList.remove('is-idle');
+          textEl.textContent = streak.todayDone
+            ? `已连续打卡 ${streak.currentStreak} 天 · 徽章 ${unlockedCount}/${ms.length}`
+            : `今日待续（已连 ${streak.currentStreak} 天）· 徽章 ${unlockedCount}/${ms.length}`;
+        } else {
+          barEl.classList.add('is-idle');
+          textEl.textContent = all.length > 0
+            ? `今日开练点亮火苗 · 已获徽章 ${unlockedCount}/${ms.length}`
+            : '完成首次训练，点亮连续打卡火苗';
+        }
+      }
       const listEl = document.getElementById('modePickerList');
       if (!listEl) return;
       listEl.innerHTML = user.modes.map(m => {
@@ -4805,6 +5497,7 @@
           state.completedSectionExpanded = false;
           state.modes[user.id] = nextModeKey;
           state.workoutView = 'session';
+          ensureSessionStarted(user.id, nextModeKey);
           writeJSON(STORAGE_KEYS.MODES, state.modes);
           renderWorkoutTab();
           window.scrollTo(0, 0);
@@ -4822,9 +5515,11 @@
       if (sessionView) sessionView.classList.toggle('hidden', isPicker);
       updateHeader();
       if (isPicker) {
+        syncSessionDurationInterval();
         renderModePicker(user);
         return;
       }
+      syncSessionDurationInterval();
 
       const mode = getCurrentMode(user);
       const variant = mode.isCardio ? 'cardio' : (mode.isAlt ? 'alt' : '');
@@ -4957,6 +5652,7 @@
           else arr.push(idx);
           state.sets[user.id][key] = arr;
           writeJSON(STORAGE_KEYS.SETS, state.sets);
+          ensureSessionStarted(user.id, mode.key);
           renderWorkoutTab();
         });
       });
@@ -5140,6 +5836,12 @@
       document.getElementById('menuValMember').textContent = user.name;
       const libVal = document.getElementById('menuValLibrary');
       if (libVal) libVal.textContent = `共 ${user.exercises.length} 项`;
+      const backupVal = document.getElementById('menuValBackup');
+      if (backupVal) {
+        const yhCnt = Array.isArray(state.checkins.youhu) ? state.checkins.youhu.length : 0;
+        const liuCnt = Array.isArray(state.checkins.liu) ? state.checkins.liu.length : 0;
+        backupVal.textContent = `共 ${yhCnt + liuCnt} 条`;
+      }
       const soundOn = isSoundEnabled();
       const vibOn = isVibrationEnabled();
       const soundRow = document.getElementById('toggleSoundRow');
@@ -5158,6 +5860,261 @@
       document.getElementById('memberOptLiu').className = 'member-option' + (!isYh ? ' active' : '');
       document.getElementById('memberBadgeYouhu').textContent = isYh ? '当前使用' : '切换';
       document.getElementById('memberBadgeLiu').textContent = !isYh ? '当前使用' : '切换';
+    }
+
+    let pendingBackupPayload = null;
+    function openMilestoneModal(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      const modal = document.getElementById('milestoneModal');
+      const titleEl = document.getElementById('msModalTitle');
+      const listEl = document.getElementById('msModalList');
+      if (!modal || !listEl) return;
+      if (titleEl) titleEl.textContent = list.length > 1 ? `一次解锁 ${list.length} 枚新徽章！` : '解锁新里程碑！';
+      listEl.innerHTML = list.map(m => `
+        <div class="ms-modal-row">
+          <span class="ms-modal-row-icon" aria-hidden="true">${m.icon}</span>
+          <div style="min-width:0;">
+            <div class="ms-modal-row-title">${escapeHtml(m.title)}</div>
+            <div class="ms-modal-row-desc">${escapeHtml(m.desc)}</div>
+          </div>
+        </div>
+      `).join('');
+      modal.classList.remove('hidden');
+      playTimerFeedback('finish');
+    }
+    function closeMilestoneModal() {
+      const modal = document.getElementById('milestoneModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderBackupPage() {
+      const yhAll = Array.isArray(state.checkins.youhu) ? state.checkins.youhu : [];
+      const liuAll = Array.isArray(state.checkins.liu) ? state.checkins.liu : [];
+      const yhAgg = aggregateExerciseSets(USERS.youhu, yhAll);
+      const liuAgg = aggregateExerciseSets(USERS.liu, liuAll);
+      const yhW = Object.keys(state.weights.youhu || {}).filter(k => String(state.weights.youhu[k] || '').trim()).length;
+      const liuW = Object.keys(state.weights.liu || {}).filter(k => String(state.weights.liu[k] || '').trim()).length;
+      const totalBadge = document.getElementById('backupTotalBadge');
+      if (totalBadge) totalBadge.textContent = `双人合计 ${yhAll.length + liuAll.length} 条`;
+      const grid = document.getElementById('backupOverviewGrid');
+      if (grid) {
+        grid.innerHTML = `
+          <div class="stat-card"><div class="stat-lbl">有狐</div><div class="stat-row"><span class="stat-num primary mono">${yhAll.length}</span><span class="stat-unit">条打卡</span></div><div class="stat-sub">累计 ${yhAgg.totalSets} 组 · 备注 ${yhW} 项</div></div>
+          <div class="stat-card"><div class="stat-lbl">柳</div><div class="stat-row"><span class="stat-num teal mono">${liuAll.length}</span><span class="stat-unit">条打卡</span></div><div class="stat-sub">累计 ${liuAgg.totalSets} 组 · 备注 ${liuW} 项</div></div>
+        `;
+      }
+      pendingBackupPayload = null;
+      const box = document.getElementById('backupConfirmBox');
+      if (box) box.classList.add('hidden');
+    }
+
+    function buildBackupJson() {
+      const payload = {
+        format: 'couple_workout_backup_v1',
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        data: {
+          activeUser: state.activeUser,
+          modes: state.modes,
+          sets: state.sets,
+          weights: state.weights,
+          checkins: state.checkins,
+          cardioPlans: state.cardioPlans,
+          hiitSettings: state.hiitSettings,
+          prefs: state.prefs
+        }
+      };
+      return JSON.stringify(payload, null, 2);
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+      }
+      return new Promise(resolve => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          resolve(!!ok);
+        } catch (e) { resolve(false); }
+      });
+    }
+
+    async function handleExportBackupFile() {
+      const json = buildBackupJson();
+      const now = new Date();
+      const fname = `couple-workout-backup-${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}.json`;
+      const preview = document.getElementById('backupExportPreview');
+      if (preview) {
+        preview.value = json;
+        preview.classList.remove('hidden');
+      }
+      if (navigator.share && typeof File === 'function') {
+        try {
+          const file = new File([json], fname, { type: 'application/json' });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: '健身数据备份' });
+            showToast('已调起系统分享导出备份', 'success');
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      try {
+        const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        const copied = await copyTextFallback(json);
+        showToast(copied ? '已下载备份并同步复制 JSON' : '已触发备份文件下载', 'success');
+      } catch (e) {
+        const copied = await copyTextFallback(json);
+        showToast(copied ? '已复制备份 JSON，请粘贴保存' : '已在上方显示备份 JSON，请全选复制');
+      }
+    }
+
+    function parseBackupTextAndConfirm(rawText) {
+      let parsed;
+      try { parsed = JSON.parse(String(rawText || '').trim()); }
+      catch (e) { showToast('JSON 格式有误，请检查是否粘贴完整'); return; }
+      const d = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+      if (!d || typeof d !== 'object' || !d.checkins || typeof d.checkins !== 'object') {
+        showToast('备份内容缺少打卡数据（checkins）');
+        return;
+      }
+      if (!Array.isArray(d.checkins.youhu) && !Array.isArray(d.checkins.liu)) {
+        showToast('未识别到有狐或柳的打卡记录数组');
+        return;
+      }
+      pendingBackupPayload = d;
+      const yhCnt = Array.isArray(d.checkins.youhu) ? d.checkins.youhu.length : 0;
+      const liuCnt = Array.isArray(d.checkins.liu) ? d.checkins.liu.length : 0;
+      const exportedLabel = parsed && parsed.exportedAt ? parsed.exportedAt.slice(0, 16).replace('T', ' ') : '未知时间';
+      const box = document.getElementById('backupConfirmBox');
+      const txt = document.getElementById('backupConfirmText');
+      if (txt) {
+        txt.innerHTML = `<strong>解析成功（导出于 ${escapeHtml(exportedLabel)}）</strong><br/>有狐 ${yhCnt} 条打卡 · 柳 ${liuCnt} 条打卡。<br/>确认覆盖恢复当前本机数据？`;
+      }
+      if (box) box.classList.remove('hidden');
+    }
+
+    function applyPendingBackup() {
+      if (!pendingBackupPayload) return;
+      const d = pendingBackupPayload;
+      if (d.activeUser === 'youhu' || d.activeUser === 'liu') {
+        state.activeUser = d.activeUser;
+        try { localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, d.activeUser); } catch (e) {}
+      }
+      if (d.modes && typeof d.modes === 'object') { state.modes = d.modes; writeJSON(STORAGE_KEYS.MODES, state.modes); }
+      if (d.sets && typeof d.sets === 'object') { state.sets = d.sets; writeJSON(STORAGE_KEYS.SETS, state.sets); }
+      if (d.weights && typeof d.weights === 'object') { state.weights = d.weights; writeJSON(STORAGE_KEYS.WEIGHTS, state.weights); }
+      if (d.checkins && typeof d.checkins === 'object') {
+        state.checkins = {
+          youhu: Array.isArray(d.checkins.youhu) ? d.checkins.youhu : [],
+          liu: Array.isArray(d.checkins.liu) ? d.checkins.liu : []
+        };
+        writeJSON(STORAGE_KEYS.CHECKINS, state.checkins);
+      }
+      if (d.cardioPlans && typeof d.cardioPlans === 'object') { state.cardioPlans = d.cardioPlans; writeJSON(STORAGE_KEYS.CARDIO_PLANS, state.cardioPlans); }
+      if (d.hiitSettings && typeof d.hiitSettings === 'object') { state.hiitSettings = d.hiitSettings; writeJSON(STORAGE_KEYS.HIIT_SETTINGS, state.hiitSettings); }
+      if (d.prefs && typeof d.prefs === 'object') { state.prefs = Object.assign({ soundEnabled: true, vibrationEnabled: true }, d.prefs); writeJSON(STORAGE_KEYS.PREFS, state.prefs); }
+      ensureUserBuckets('youhu');
+      ensureUserBuckets('liu');
+      syncActiveUserHiitFromStorage();
+      syncNativeAudioPrefs();
+      const pasteEl = document.getElementById('backupPasteInput');
+      if (pasteEl) pasteEl.value = '';
+      renderBackupPage();
+      renderSettingsMenu();
+      showToast('数据已成功恢复！', 'success');
+    }
+
+    function renderCalendarRadar(user, all) {
+      const monday = getWeekStartMs();
+      const weekRecs = all.filter(c => (c.ts || 0) >= monday);
+      const agg = aggregateExerciseSets(user, weekRecs);
+      const catKeys = Object.keys(user.categories);
+      const catTotals = {};
+      catKeys.forEach(k => { catTotals[k] = 0; });
+      agg.list.forEach(it => {
+        if (Object.prototype.hasOwnProperty.call(catTotals, it.cat)) catTotals[it.cat] += it.sets;
+        else catTotals[it.cat] = it.sets;
+      });
+      const badgeEl = document.getElementById('calRadarBadge');
+      if (badgeEl) badgeEl.textContent = `本周共 ${agg.totalSets} 组`;
+
+      const axes = catKeys.slice(0, 4).map(k => ({
+        key: k,
+        label: user.categories[k].label,
+        short: user.categories[k].label.slice(0, 2),
+        dotClass: user.categories[k].dotClass || '',
+        val: catTotals[k] || 0
+      }));
+      const maxVal = Math.max(4, ...axes.map(a => a.val));
+      const cx = 72; const cy = 72; const R = 44;
+      const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+      const pt = (r, idx) => {
+        const a = angles[idx] || 0;
+        return [Math.round((cx + Math.cos(a) * r) * 10) / 10, Math.round((cy + Math.sin(a) * r) * 10) / 10];
+      };
+      const ringsSvg = [0.33, 0.66, 1].map(f => {
+        const pts = axes.map((_, i) => pt(R * f, i).join(',')).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="#e2e8f0" stroke-width="1"/>`;
+      }).join('');
+      const axisSvg = axes.map((_, i) => {
+        const [x, y] = pt(R, i);
+        return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+      }).join('');
+      const dataCoords = axes.map((a, i) => pt(a.val > 0 ? Math.max(6, (a.val / maxVal) * R) : 2, i));
+      const dataPoly = dataCoords.map(p => p.join(',')).join(' ');
+      const dotsSvg = dataCoords.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${axes[i].val > 0 ? 3.2 : 2}" fill="${axes[i].val > 0 ? '#2563eb' : '#cbd5e1'}" stroke="#fff" stroke-width="1.2"/>`).join('');
+      const labelsSvg = axes.map((a, i) => {
+        const [lx, ly] = pt(R + 17, i);
+        return `<text x="${lx}" y="${ly + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">${escapeHtml(a.short)}</text>`;
+      }).join('');
+
+      const svgWrap = document.getElementById('calRadarSvgWrap');
+      if (svgWrap) {
+        svgWrap.innerHTML = `<svg viewBox="0 0 144 144" width="100%" height="100%" role="img" aria-label="本周部位均衡雷达图">${ringsSvg}${axisSvg}<polygon points="${dataPoly}" fill="rgba(37,99,235,0.18)" stroke="#2563eb" stroke-width="2"/>${dotsSvg}${labelsSvg}</svg>`;
+      }
+      const legEl = document.getElementById('calRadarLegend');
+      if (legEl) {
+        legEl.innerHTML = axes.map(a => `
+          <div class="radar-leg-row">
+            <span class="radar-leg-left"><span class="dot ${a.dotClass}"></span><span class="radar-leg-name">${escapeHtml(a.label)}</span></span>
+            <span class="radar-leg-val mono">${a.val} 组</span>
+          </div>
+        `).join('');
+      }
+      const tipEl = document.getElementById('calRadarTip');
+      if (tipEl) {
+        if (agg.totalSets === 0) {
+          tipEl.textContent = '本周尚未记录训练组数，完成一次打卡后自动生成部位均衡分析。';
+        } else {
+          const avg = agg.totalSets / Math.max(1, axes.length);
+          const zeros = axes.filter(a => a.val === 0).map(a => a.label);
+          const lows = axes.filter(a => a.val > 0 && a.val < avg * 0.45).map(a => a.label);
+          if (zeros.length) {
+            tipEl.textContent = `小提醒：本周「${zeros.join('、')}」还未练到，接下来几天可以优先补上。`;
+          } else if (lows.length) {
+            tipEl.textContent = `小提醒：「${lows.join('、')}」组数偏少，下次训练适当倾斜一下更均衡。`;
+          } else {
+            tipEl.textContent = '非常均衡！本周各个部位都得到了充分刺激，继续保持节奏。';
+          }
+        }
+      }
     }
 
     function renderPosturePage() {
@@ -5202,29 +6159,68 @@
         if (key.startsWith(monthPrefix)) monthEntries.push(rec);
       });
 
-      // 统计条（仅当前成员）
+      // 连续打卡火苗 & 里程碑徽章
+      const streak = computeStreakStats(all);
+      const milestones = computeMilestones(user);
+      const unlockedCnt = milestones.filter(m => m.unlocked).length;
+      const stTitle = document.getElementById('calStreakTitle');
+      const stSub = document.getElementById('calStreakSub');
+      const stBtn = document.getElementById('btnToggleBadges');
+      const msGrid = document.getElementById('calMilestoneGrid');
+      if (stTitle) {
+        stTitle.textContent = streak.currentStreak > 0
+          ? (streak.todayDone ? `连续打卡 ${streak.currentStreak} 天` : `今日待续 · 已连 ${streak.currentStreak} 天`)
+          : '连续打卡 0 天';
+      }
+      if (stSub) stSub.textContent = `历史最长 ${streak.bestStreak} 天 · 累计训练 ${streak.totalDays} 天`;
+      if (stBtn) stBtn.textContent = `徽章 ${unlockedCnt}/${milestones.length} ${state.calBadgesExpanded ? '▴' : '▾'}`;
+      if (msGrid) {
+        msGrid.classList.toggle('hidden', !state.calBadgesExpanded);
+        msGrid.innerHTML = milestones.map(m => `
+          <div class="milestone-item${m.unlocked ? ' unlocked' : ''}">
+            <div class="ms-head">
+              <span class="ms-icon" aria-hidden="true">${m.icon}</span>
+              <span class="ms-status">${m.unlocked ? '已解锁' : escapeHtml(m.progress)}</span>
+            </div>
+            <div class="ms-title">${escapeHtml(m.title)}</div>
+            <div class="ms-desc">${escapeHtml(m.desc)}</div>
+          </div>
+        `).join('');
+      }
+
+      // 统计条（2x2，含本月训练时长）
       const monday = getWeekStartMs();
       const isCardioRec = c => !!(c.isCardio || c.mode === 'cardio');
       const weekStrength = all.filter(c => c.ts >= monday && !c.isAlt && !isCardioRec(c)).length;
       const weekCardio = all.filter(c => c.ts >= monday && isCardioRec(c)).length;
       const monthStrength = monthEntries.filter(r => !r.c.isAlt && !isCardioRec(r.c)).length;
       const monthCardio = monthEntries.filter(r => isCardioRec(r.c)).length;
-      const totalStrength = all.filter(c => !c.isAlt && !isCardioRec(c)).length;
+      const monthDurationMin = monthEntries.reduce((s, r) => s + (parseInt(r.c.durationMin, 10) || 0), 0);
+      const monthTimedCnt = monthEntries.filter(r => (parseInt(r.c.durationMin, 10) || 0) > 0).length;
+      const avgDur = monthTimedCnt > 0 ? Math.round(monthDurationMin / monthTimedCnt) : 0;
+      const durMain = monthDurationMin >= 60 ? (monthDurationMin / 60).toFixed(1) : String(monthDurationMin);
+      const durUnit = monthDurationMin >= 60 ? '小时' : '分钟';
+      const durSub = monthTimedCnt > 0
+        ? (monthDurationMin >= 60 ? `共 ${monthDurationMin} 分钟 · 均 ${avgDur} 分` : `平均 ${avgDur} 分钟/次`)
+        : '打卡后自动统计时长';
       const totalCardio = all.filter(c => isCardioRec(c)).length;
       const totalReset = all.filter(c => c.isAlt).length;
+      const totalNonReset = all.length - totalReset;
 
       const statsEl = document.getElementById('calStatsGrid');
       if (user.id === 'liu') {
         statsEl.innerHTML = `
           <div class="stat-card"><div class="stat-lbl">本月打卡</div><div class="stat-row"><span class="stat-num primary mono">${monthEntries.length}</span><span class="stat-unit">条</span></div><div class="stat-sub">力量 ${monthStrength} · 燃脂 ${monthCardio}</div></div>
           <div class="stat-card"><div class="stat-lbl">本周力量</div><div class="stat-row"><span class="stat-num mono">${weekStrength}</span><span class="stat-unit">/ 3 次</span></div><div class="stat-sub">燃脂 ${weekCardio} 次</div></div>
-          <div class="stat-card"><div class="stat-lbl">累计打卡</div><div class="stat-row"><span class="stat-num teal mono">${totalStrength + totalCardio}</span><span class="stat-unit">次</span></div><div class="stat-sub">复位 ${totalReset} 次</div></div>
+          <div class="stat-card"><div class="stat-lbl">本月时长</div><div class="stat-row"><span class="stat-num teal mono">${durMain}</span><span class="stat-unit">${durUnit}</span></div><div class="stat-sub">${durSub}</div></div>
+          <div class="stat-card"><div class="stat-lbl">累计打卡</div><div class="stat-row"><span class="stat-num mono">${totalNonReset}</span><span class="stat-unit">次</span></div><div class="stat-sub">复位 ${totalReset} 次</div></div>
         `;
       } else {
         statsEl.innerHTML = `
           <div class="stat-card"><div class="stat-lbl">本月打卡</div><div class="stat-row"><span class="stat-num primary mono">${monthEntries.length}</span><span class="stat-unit">次</span></div><div class="stat-sub">力量 ${monthStrength} · 燃脂 ${monthCardio}</div></div>
           <div class="stat-card"><div class="stat-lbl">本周力量</div><div class="stat-row"><span class="stat-num mono">${weekStrength}</span><span class="stat-unit">/ 3 次</span></div><div class="stat-sub">燃脂 ${weekCardio} 次</div></div>
-          <div class="stat-card"><div class="stat-lbl">累计打卡</div><div class="stat-row"><span class="stat-num teal mono">${all.length}</span><span class="stat-unit">次</span></div><div class="stat-sub">燃脂 ${totalCardio} 次</div></div>
+          <div class="stat-card"><div class="stat-lbl">本月时长</div><div class="stat-row"><span class="stat-num teal mono">${durMain}</span><span class="stat-unit">${durUnit}</span></div><div class="stat-sub">${durSub}</div></div>
+          <div class="stat-card"><div class="stat-lbl">累计打卡</div><div class="stat-row"><span class="stat-num mono">${all.length}</span><span class="stat-unit">次</span></div><div class="stat-sub">燃脂 ${totalCardio} 次</div></div>
         `;
       }
 
@@ -5276,18 +6272,31 @@
       if (dayRecs.length === 0) {
         dayEl.innerHTML = '<div class="history-empty">当日暂无打卡记录</div>';
       } else {
-        dayEl.innerHTML = dayRecs.map(({ c, origIdx }) => `
-          <div class="history-item">
-            <div class="h-left">
-              <span class="h-badge ${isCardioRec(c) ? 'cardio' : (c.isAlt ? 'alt' : '')}">${escapeHtml(c.label)}</span>
-              ${c.totalCount ? `<span class="h-ratio mono">${c.completedCount}/${c.totalCount} 组</span>` : ''}
+        dayEl.innerHTML = dayRecs.map(({ c, origIdx }) => {
+          const br = getCheckinExerciseBreakdown(user, c);
+          const durHtml = (parseInt(c.durationMin, 10) || 0) > 0
+            ? `<span class="h-dur-tag mono">⏱ ${parseInt(c.durationMin, 10)}分</span>` : '';
+          const chipsHtml = br.items.length > 0 ? `
+            <div class="h-ex-chips">
+              ${br.items.map(it => `<button data-cal-ex="${escapeHtml(it.exId)}" class="h-ex-chip" type="button"><span>${escapeHtml(it.name)}</span><strong>${it.sets}组</strong>${it.weight ? `<span class="chip-w">${escapeHtml(it.weight)}</span>` : ''}</button>`).join('')}
+              ${br.estimated ? '<span class="h-est-tag">旧记录按模板估算</span>' : ''}
+            </div>` : '';
+          return `
+          <div class="history-item${br.items.length > 0 ? ' has-detail' : ''}">
+            <div class="h-top-row">
+              <div class="h-left">
+                <span class="h-badge ${isCardioRec(c) ? 'cardio' : (c.isAlt ? 'alt' : '')}">${escapeHtml(c.label)}</span>
+                ${c.totalCount ? `<span class="h-ratio mono">${c.completedCount}/${c.totalCount} 组</span>` : ''}
+                ${durHtml}
+              </div>
+              <div class="h-right">
+                <span class="h-date mono">${escapeHtml(getCheckinTimeStr(c))}</span>
+                <button data-del-orig="${origIdx}" class="h-del" type="button" aria-label="删除此条记录">×</button>
+              </div>
             </div>
-            <div class="h-right">
-              <span class="h-date mono">${escapeHtml(getCheckinTimeStr(c))}</span>
-              <button data-del-orig="${origIdx}" class="h-del" type="button" aria-label="删除此条记录">×</button>
-            </div>
-          </div>
-        `).join('');
+            ${chipsHtml}
+          </div>`;
+        }).join('');
         dayEl.querySelectorAll('[data-del-orig]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.checkins[user.id].splice(parseInt(btn.dataset.delOrig, 10), 1);
@@ -5296,7 +6305,64 @@
             showToast('已删除该条打卡记录');
           });
         });
+        dayEl.querySelectorAll('[data-cal-ex]').forEach(btn => {
+          btn.addEventListener('click', () => openDetailPage(btn.dataset.calEx, 'calendar'));
+        });
       }
+
+      // 动作累计卡片（支持本月 / 全部切换，按组数降序）
+      const btnCumM = document.getElementById('btnCumMonth');
+      const btnCumA = document.getElementById('btnCumAll');
+      if (btnCumM) btnCumM.classList.toggle('active', state.calCumScope === 'month');
+      if (btnCumA) btnCumA.classList.toggle('active', state.calCumScope === 'all');
+      const cumSource = state.calCumScope === 'month' ? monthEntries.map(r => r.c) : all;
+      const cumAgg = aggregateExerciseSets(user, cumSource);
+      const cumMetaEl = document.getElementById('calCumMeta');
+      if (cumMetaEl) {
+        cumMetaEl.innerHTML = `<span>共完成 <strong>${cumAgg.totalSets}</strong> 组 · 涉及 <strong>${cumAgg.list.length}</strong> 个动作</span>${cumAgg.hasEstimated ? '<span class="h-est-tag">旧记录按模板均分估算</span>' : ''}`;
+      }
+      const cumListEl = document.getElementById('calCumList');
+      const cumExpandBtn = document.getElementById('btnCumExpand');
+      if (cumListEl) {
+        if (cumAgg.list.length === 0) {
+          cumListEl.innerHTML = '<div class="history-empty">该时段暂无动作组数记录，完成训练打卡后自动累计</div>';
+          if (cumExpandBtn) cumExpandBtn.classList.add('hidden');
+        } else {
+          const maxSets = cumAgg.list[0].sets || 1;
+          const visibleItems = state.calCumExpanded ? cumAgg.list : cumAgg.list.slice(0, 8);
+          cumListEl.innerHTML = visibleItems.map((it, idx) => {
+            const pct = Math.max(6, Math.round((it.sets / maxSets) * 100));
+            const catDef = user.categories[it.cat] || { dotClass: '' };
+            const barCls = catDef.dotClass || '';
+            return `
+              <button data-cal-ex="${escapeHtml(it.exId)}" class="cum-row" type="button">
+                <div class="cum-row-top">
+                  <span class="cum-row-left">
+                    <span class="cum-rank mono${idx < 3 ? ' top' : ''}">${idx + 1}</span>
+                    <span class="dot ${catDef.dotClass}"></span>
+                    <span class="cum-name">${escapeHtml(it.name)}</span>
+                  </span>
+                  <span class="cum-sets mono">${it.sets} 组</span>
+                </div>
+                <div class="cum-bar-track"><div class="cum-bar-fill ${barCls}" style="width:${pct}%;"></div></div>
+              </button>`;
+          }).join('');
+          cumListEl.querySelectorAll('[data-cal-ex]').forEach(btn => {
+            btn.addEventListener('click', () => openDetailPage(btn.dataset.calEx, 'calendar'));
+          });
+          if (cumExpandBtn) {
+            if (cumAgg.list.length > 8) {
+              cumExpandBtn.classList.remove('hidden');
+              cumExpandBtn.textContent = state.calCumExpanded ? '收起 ▴' : `展开全部 ${cumAgg.list.length} 个动作 ▾`;
+            } else {
+              cumExpandBtn.classList.add('hidden');
+            }
+          }
+        }
+      }
+
+      // 本周部位均衡雷达
+      renderCalendarRadar(user, all);
 
       // 本月速览列表（点击跳转到对应日期）
       monthEntries.sort((a, b) => (b.c.ts || 0) - (a.c.ts || 0));
@@ -5310,6 +6376,7 @@
             <div class="h-left">
               <span class="h-badge ${isCardioRec(c) ? 'cardio' : (c.isAlt ? 'alt' : '')}">${escapeHtml(c.label)}</span>
               ${c.totalCount ? `<span class="h-ratio mono">${c.completedCount}/${c.totalCount} 组</span>` : ''}
+              ${(parseInt(c.durationMin, 10) || 0) > 0 ? `<span class="h-dur-tag mono">${parseInt(c.durationMin, 10)}分</span>` : ''}
             </div>
             <div class="h-right">
               <span class="h-date mono">${escapeHtml(key.slice(5))} ${escapeHtml(getCheckinTimeStr(c))}</span>
@@ -5350,6 +6417,8 @@
       if (ob && !ob.classList.contains('hidden')) return true;
       const lb = document.getElementById('mediaLightbox');
       if (lb && !lb.classList.contains('hidden')) return true;
+      const ms = document.getElementById('milestoneModal');
+      if (ms && !ms.classList.contains('hidden')) return true;
       const um = document.getElementById('updateModal');
       if (um && !um.classList.contains('hidden')) return true;
       if (state.activeSubpage) return true;
@@ -5363,6 +6432,11 @@
       const lb = document.getElementById('mediaLightbox');
       if (lb && !lb.classList.contains('hidden')) {
         closeMediaLightbox();
+        return true;
+      }
+      const ms = document.getElementById('milestoneModal');
+      if (ms && !ms.classList.contains('hidden')) {
+        closeMilestoneModal();
         return true;
       }
       const um = document.getElementById('updateModal');
@@ -5532,8 +6606,11 @@
       document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
       updateHeader();
       if (tabId === 'workout') renderWorkoutTab();
-      else if (tabId === 'calendar') renderCalendarPage();
-      else if (tabId === 'settings') renderSettingsMenu();
+      else {
+        syncSessionDurationInterval();
+        if (tabId === 'calendar') renderCalendarPage();
+        else if (tabId === 'settings') renderSettingsMenu();
+      }
     }
 
     function bindEvents() {
@@ -5576,6 +6653,17 @@
       document.getElementById('openPageMember').addEventListener('click', () => { renderMemberPage(); openSubpage('member'); });
       document.getElementById('openPageLibrary').addEventListener('click', () => { renderLibraryTab(); openSubpage('library'); });
       document.getElementById('openPagePosture').addEventListener('click', () => { renderPosturePage(); openSubpage('posture'); });
+      document.getElementById('openPageBackup').addEventListener('click', () => { renderBackupPage(); openSubpage('backup'); });
+
+      // 首页连击火苗 -> 跳转打卡日历
+      const pickerStreakBar = document.getElementById('pickerStreakBar');
+      if (pickerStreakBar) pickerStreakBar.addEventListener('click', () => switchTab('calendar'));
+
+      // 里程碑弹窗关闭
+      const msCloseBtn = document.getElementById('btnCloseMilestoneModal');
+      if (msCloseBtn) msCloseBtn.addEventListener('click', closeMilestoneModal);
+      const msOverlay = document.getElementById('milestoneModal');
+      if (msOverlay) msOverlay.addEventListener('click', e => { if (e.target.id === 'milestoneModal') closeMilestoneModal(); });
 
       // 声音 & 震动开关
       document.getElementById('toggleSoundRow').addEventListener('click', () => {
@@ -5595,6 +6683,37 @@
       document.getElementById('btnMemberBack').addEventListener('click', closeSubpage);
       document.getElementById('btnLibraryBack').addEventListener('click', closeSubpage);
       document.getElementById('btnPostureBack').addEventListener('click', closeSubpage);
+      document.getElementById('btnBackupBack').addEventListener('click', closeSubpage);
+
+      // 数据备份与恢复事件
+      document.getElementById('btnExportBackupFile').addEventListener('click', handleExportBackupFile);
+      document.getElementById('btnCopyBackupJson').addEventListener('click', async () => {
+        const json = buildBackupJson();
+        const preview = document.getElementById('backupExportPreview');
+        if (preview) { preview.value = json; preview.classList.remove('hidden'); }
+        const ok = await copyTextFallback(json);
+        showToast(ok ? '已复制完整备份 JSON 到剪贴板' : '已在上方显示备份 JSON，请全选复制', ok ? 'success' : 'normal');
+      });
+      document.getElementById('btnImportBackupFile').addEventListener('click', () => {
+        const inp = document.getElementById('backupFileInput');
+        if (inp) { inp.value = ''; inp.click(); }
+      });
+      document.getElementById('backupFileInput').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => parseBackupTextAndConfirm(reader.result);
+        reader.onerror = () => showToast('读取文件失败，请尝试粘贴 JSON 文本');
+        reader.readAsText(f);
+      });
+      document.getElementById('btnParseBackupText').addEventListener('click', () => {
+        parseBackupTextAndConfirm(document.getElementById('backupPasteInput').value);
+      });
+      document.getElementById('btnCancelBackupImport').addEventListener('click', () => {
+        pendingBackupPayload = null;
+        document.getElementById('backupConfirmBox').classList.add('hidden');
+      });
+      document.getElementById('btnConfirmBackupImport').addEventListener('click', applyPendingBackup);
 
       // 切回前台时立即校准真实倒计时剩余秒数
       document.addEventListener('visibilitychange', () => {
@@ -5633,6 +6752,7 @@
 
         if (action === 'guided' && state.detailSource === 'workout' && !mode.isCardio) {
           ensureUserBuckets(user.id);
+          ensureSessionStarted(user.id, mode.key);
           const info = getNonCardioSetStatus(user, mode, ex);
           if (!info.isAllDone) {
             const nextArr = [...info.doneArr, info.nextIdx];
@@ -5707,6 +6827,28 @@
         state.calSelectedDate = toDateKey(now.getFullYear(), now.getMonth(), now.getDate());
         renderCalendarPage();
       });
+      document.getElementById('btnToggleBadges').addEventListener('click', () => {
+        state.calBadgesExpanded = !state.calBadgesExpanded;
+        renderCalendarPage();
+      });
+      document.getElementById('btnCumMonth').addEventListener('click', () => {
+        if (state.calCumScope !== 'month') {
+          state.calCumScope = 'month';
+          state.calCumExpanded = false;
+          renderCalendarPage();
+        }
+      });
+      document.getElementById('btnCumAll').addEventListener('click', () => {
+        if (state.calCumScope !== 'all') {
+          state.calCumScope = 'all';
+          state.calCumExpanded = false;
+          renderCalendarPage();
+        }
+      });
+      document.getElementById('btnCumExpand').addEventListener('click', () => {
+        state.calCumExpanded = !state.calCumExpanded;
+        renderCalendarPage();
+      });
 
       // 今日开练清空与 HIIT 间歇计时
       document.getElementById('btnClearSets').addEventListener('click', () => {
@@ -5715,6 +6857,7 @@
         ensureUserBuckets(user.id);
         getModeItems(user, mode).forEach(item => { delete state.sets[user.id][`${mode.key}_${item.uid}`]; });
         writeJSON(STORAGE_KEYS.SETS, state.sets);
+        clearSessionStart(user.id, mode.key);
         state.completedSectionExpanded = false;
         if (state.timerContext && state.timerContext.userId === user.id && state.timerContext.modeKey === mode.key) {
           clearRestTimerContext();
@@ -5811,9 +6954,33 @@
         const user = getUser();
         const mode = getCurrentMode(user);
         ensureUserBuckets(user.id);
+        const beforeMs = new Set(computeMilestones(user).filter(m => m.unlocked).map(m => m.id));
         const { done, total } = getModeProgress(user, mode);
         const now = new Date();
         const dateStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+        const exMap = new Map();
+        getModeItems(user, mode).forEach(item => {
+          const ex = getExById(user, item.exId);
+          const arr = Array.isArray(state.sets[user.id][`${mode.key}_${item.uid}`]) ? state.sets[user.id][`${mode.key}_${item.uid}`] : [];
+          const doneSets = new Set(arr.filter(i => Number.isInteger(i) && i >= 0 && i < ex.setCount)).size;
+          if (doneSets <= 0) return;
+          const noteKey = mode.isCardio ? item.uid : ex.id;
+          const weight = String((state.weights[user.id] && state.weights[user.id][noteKey]) || '').trim();
+          if (exMap.has(ex.id)) {
+            const cur = exMap.get(ex.id);
+            cur.sets += doneSets;
+            if (weight) cur.weight = weight;
+          } else {
+            exMap.set(ex.id, { exId: ex.id, name: ex.name, sets: doneSets, weight });
+          }
+        });
+        const startKey = getSessionStartKey(user.id, mode.key);
+        const startedAt = parseInt((state.sessionStarts && state.sessionStarts[startKey]) || 0, 10);
+        const rawDurMs = Number.isFinite(startedAt) && startedAt > 0 ? (now.getTime() - startedAt) : 0;
+        const durationMin = rawDurMs > 0 && rawDurMs <= SESSION_STALE_MS
+          ? Math.max(1, Math.min(240, Math.round(rawDurMs / 60000)))
+          : 0;
 
         state.checkins[user.id].unshift({
           mode: mode.key,
@@ -5822,21 +6989,26 @@
           isCardio: !!mode.isCardio,
           completedCount: done,
           totalCount: total,
+          durationMin,
+          exercises: Array.from(exMap.values()),
           dateStr,
           ts: now.getTime()
         });
         writeJSON(STORAGE_KEYS.CHECKINS, state.checkins);
         getModeItems(user, mode).forEach(item => { delete state.sets[user.id][`${mode.key}_${item.uid}`]; });
         writeJSON(STORAGE_KEYS.SETS, state.sets);
+        clearSessionStart(user.id, mode.key);
         state.completedSectionExpanded = false;
         if (state.timerContext && state.timerContext.userId === user.id && state.timerContext.modeKey === mode.key) {
           clearRestTimerContext();
           pauseRestIfRunning();
         }
+        const newlyUnlocked = computeMilestones(user).filter(m => m.unlocked && !beforeMs.has(m.id));
         state.workoutView = 'picker';
         renderWorkoutTab();
         window.scrollTo(0, 0);
-        showToast(`${user.name} · ${mode.shortLabel} 打卡成功！（${done}/${total} ${mode.isCardio ? '轮次' : '组'}）`, 'success');
+        showToast(`${user.name} · ${mode.shortLabel} 打卡成功！（${done}/${total} ${mode.isCardio ? '轮次' : '组'}${durationMin > 0 ? ` · ${durationMin}分钟` : ''}）`, 'success');
+        if (newlyUnlocked.length > 0) openMilestoneModal(newlyUnlocked);
       });
     }
 
@@ -5867,8 +7039,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.4.0';
-    const APP_VERSION_CODE = 5;
+    const APP_VERSION = '1.5.0';
+    const APP_VERSION_CODE = 6;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 

@@ -4,31 +4,32 @@
 
 ## 1. 开工铁律
 1. 开工只读 `STATE.md` + 本文件；按需再读 `SPEC.md`、`RULES.md`。
-2. **严禁整文件通读 `www/index.html`（6,178 行 / 283.7 KB）**，必须按下方行号/锚点关键词切片读取 150–300 行。
+2. **严禁整文件通读 `www/index.html`（7,326 行 / 344.5 KB）**，必须按下方行号/锚点关键词切片读取 150–300 行。
 3. 本机无 JDK / Android SDK：不跑本地 Gradle 编译；改完运行 `npx cap sync android` + 静态校验，推送触发 GitHub Actions。
 4. 只改点名模块；完工必更新 `STATE.md`（≤ 20 行）；严禁写入任何签名密码、Token 或私钥。
 
 ## 2. 项目快照
-- **应用名 / 版本**：`健身` · `v1.4.0`（`versionCode: 5`）｜**包名**：`com.youhu.coupleworkout`
+- **应用名 / 版本**：`健身` · `v1.5.0`（`versionCode: 6`）｜**包名**：`com.youhu.coupleworkout`
 - **技术栈**：原生 HTML/CSS/JS 单页离线应用 + Capacitor 6 Android + 离线 MP4 视频
 - **在线试玩**：`https://larxgupaexvhjo4-spec.github.io/couple-home-workout/www/`
 - **GitHub 仓**：`https://github.com/larxgupaexvhjo4-spec/couple-home-workout`
 
-## 3. `www/index.html` 精准模块坐标表（基准 commit `c84f9e4`）
+## 3. `www/index.html` 精准模块坐标表（基准 `v1.5.0`）
 
 | 行号范围 | 模块 | 定位锚点（可直接搜索） |
 |---|---|---|
-| `L17–L1602` | CSS 样式区（含 360px 窄屏与按钮防换行） | `<style>` / `</style>` |
-| `L1604–L2208` | HTML 页面骨架与弹窗 DOM | `<body>` |
-| `L2209–L2622` | 动作与燃脂数据区 | `CARDIO_EXERCISES` (`L2249`)、`CARDIO_MODE_ITEMS` (`L2331`)、`USERS` (`L2344`) |
-| `L2623–L2860` | 全局状态与 HIIT 常量 | `HIIT_WORK_MIN` (`L2640`)、`const state` (`L2696`) |
-| `L2861–L3470` | 离线语音播报（TTS / WebSpeech / WebAudio） | `HIIT_VOICE_CUES` (`L2864`)、`speakHiitVoice` (`L3034`)、`speakCountdownDigit` (`L3052`) |
-| `L3472–L4177` | HIIT 纯自定义 3 预设、抽屉与计时器 | `renderHiitPresets` (`L3472`)、`renderHiitCustomDrawer` (`L3495`)、`stopHiitAndResetToIdle` (`L3856`)、`startHiitTimer` (`L4089`) |
-| `L4178–L4752` | 示范视频、慢放、全屏灯箱与动作详情页 | `renderMediaStage` (`L4519`)、`renderMediaLightbox` (`L4574`)、`renderDetailPage` (`L4700`) |
-| `L4753–L5096` | 训练主页、打卡卡片与燃脂自由编排器 | `renderModePicker` (`L4768`)、`renderWorkoutTab` (`L4815`)、`renderCardioEditorPage` (`L4978`) |
-| `L5097–L5343` | 动作库、设置菜单、成员/体态/日历页 | `renderLibraryTab` (`L5100`)、`renderSettingsMenu` (`L5138`)、`renderCalendarPage` (`L5181`) |
-| `L5344–L5866` | 事件绑定、全面屏边缘侧滑返回与初始化 | `window.__handleNativeBack` (`L5393`)、`initEdgeSwipeBack` (`L5403`) |
-| `L5867–L6176` | 版本号常量与免翻墙自动更新弹窗 | `APP_VERSION` (`L5870`)、`renderUpdateModalState` (`L6015`)、`checkForUpdates` (`L6058`) |
+| `L17–L1798` | CSS 样式区（含 360px 窄屏与 v1.5.0 新卡片样式） | `<style>` / `</style>` |
+| `L1800–L2547` | HTML 页面骨架与弹窗 DOM（含备份页/里程碑弹窗） | `<body>` |
+| `L2548–L2960` | 动作与燃脂数据区 | `CARDIO_EXERCISES` (`L2587`)、`CARDIO_MODE_ITEMS` (`L2669`)、`USERS` (`L2682`) |
+| `L2961–L3204` | 全局状态与 HIIT 常量 | `HIIT_WORK_MIN` (`L2979`)、`const state` (`L3035`) |
+| `L3205–L3453` | v1.5.0 统计/时长/里程碑/重量解析核心函数 | `SESSION_STALE_MS` (`L3208`)、`getCheckinExerciseBreakdown`、`computeStreakStats` |
+| `L3454–L4064` | 离线语音播报（TTS / WebSpeech / WebAudio） | `HIIT_VOICE_CUES`、`speakHiitVoice`、`speakCountdownDigit` |
+| `L4065–L4772` | HIIT 纯自定义 3 预设、抽屉与计时器 | `renderHiitPresets` (`L4065`)、`renderHiitCustomDrawer` (`L4088`)、`stopHiitAndResetToIdle` (`L4450`)、`startHiitTimer` (`L4683`) |
+| `L4773–L5425` | 示范视频、慢放、灯箱、动作详情与重量曲线 | `renderMediaStage` (`L5114`)、`renderMediaLightbox` (`L5169`)、`renderDetailPage` (`L5371`) |
+| `L5426–L5792` | 训练主页、打卡卡片与燃脂自由编排器 | `renderModePicker` (`L5441`)、`renderWorkoutTab` (`L5508`)、`renderCardioEditorPage` (`L5674`) |
+| `L5793–L6410` | 动作库、设置菜单、备份页、雷达图与日历页 | `renderLibraryTab` (`L5796`)、`renderSettingsMenu` (`L5834`)、`renderBackupPage` (`L5890`)、`renderCalendarRadar` (`L6044`)、`renderCalendarPage` (`L6138`) |
+| `L6411–L7038` | 事件绑定、全面屏边缘侧滑返回与初始化 | `window.__handleNativeBack` (`L6467`)、`initEdgeSwipeBack` (`L6477`) |
+| `L7039–L7326` | 版本号常量与免翻墙自动更新弹窗 | `APP_VERSION` (`L7042`)、`renderUpdateModalState` (`L7187`)、`checkForUpdates` (`L7230`) |
 
 > 离线视频目录：`www/media/{youhu,liu,cardio,shared}/`（H.264 MP4）；原片备份在 `_backups/`（已 `.gitignore`，勿扫勿提交）。
 
