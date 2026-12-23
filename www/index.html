@@ -967,6 +967,12 @@
     .menu-value { font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
     .menu-chevron { font-size: 18px; color: var(--text-3); font-weight: 600; line-height: 1; }
     .settings-note { font-size: 11.5px; color: var(--text-3); text-align: center; padding: 4px 10px; line-height: 1.5; }
+    .video-source-note {
+      margin: 8px 2px 0; padding: 10px 12px; border-radius: 12px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      color: var(--text-3); font-size: 11px; line-height: 1.55; text-align: left;
+    }
+    .video-source-note strong { display: block; margin-bottom: 4px; color: var(--text-2); font-size: 11.5px; }
 
     /* Subpage: Member Switcher */
     .member-list { display: flex; flex-direction: column; gap: 11px; }
@@ -2168,6 +2174,10 @@
       </section>
 
       <p class="settings-note">全部数据离线保存在本机，换人可在「当前训练成员」中切换。</p>
+      <div class="video-source-note">
+        <strong>示范视频来源</strong>
+        Exercise demo videos: Physique Development; Get Strong with Emily (Heartmybody); DIYBODY; Get Fit Done; Kim Schaper; Empowered Chris - Ellerby-Hemmings; Physio REHAB (Tim Keeley); Hybrid Fitness; Vikings Program; Fitnessyard — via YouTube, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), trimmed and muted.
+      </div>
       <div class="version-bar">
         <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.5.0 · 检查更新</button>
       </div>
@@ -2803,7 +2813,7 @@
             id: 'bb_wu_shoulder_circles', badge: '11', cat: 'back',
             name: '站姿肩部绕环', equip: '徒手', sets: '1组×前后各10次', setCount: 1, restSec: 30, rest: '休30秒',
             muscles: '三角肌 / 肩关节', tags: ['肩部活动', '热身', '不耸肩'],
-            defaultWeight: '徒手热身', slot: '', mediaUrl: '',
+            defaultWeight: '徒手热身', slot: 'media/shared/arm_circles.mp4', mediaUrl: 'media/shared/arm_circles.mp4',
             cue: '向前 10 次、向后 10 次。手臂伸直，幅度由小到大，不耸肩。',
             antiError: '幅度由小到大，肩膀保持下沉，不要耸肩或甩动手臂。'
           },
@@ -2811,7 +2821,7 @@
             id: 'bb_wu_foam_tspine', badge: '12', cat: 'back',
             name: '泡沫轴胸椎伸展', equip: '泡沫轴', sets: '2组×6次', setCount: 2, restSec: 30, rest: '休30秒',
             muscles: '胸椎 / 上背', tags: ['胸椎伸展', '热身', '上背打开'],
-            defaultWeight: '泡沫轴', slot: '', mediaUrl: '',
+            defaultWeight: '泡沫轴', slot: 'media/shared/foam_roller_thoracic_extension.mp4', mediaUrl: 'media/shared/foam_roller_thoracic_extension.mp4',
             cue: '泡沫轴横放在上背，双手托头，缓慢向后伸展上背，腰不要跟着塌下去。',
             antiError: '伸展发生在上背，腰不要跟着塌下去；动作缓慢，不要猛地向后甩。'
           },
@@ -2819,7 +2829,7 @@
             id: 'bb_wu_yt_raise', badge: '13', cat: 'back',
             name: '俯身徒手 Y-T 伸展', equip: '徒手', sets: '1组×Y和T各8次', setCount: 1, restSec: 30, rest: '休30秒',
             muscles: '中下斜方肌 / 肩后束', tags: ['肩胛控制', '热身', '上背激活'],
-            defaultWeight: '徒手热身', slot: '', mediaUrl: '',
+            defaultWeight: '徒手热身', slot: 'media/shared/bent_over_yt_raise.mp4', mediaUrl: 'media/shared/bent_over_yt_raise.mp4',
             cue: '微微俯身，背部平直，手臂分别摆成 Y 和 T，拇指朝上，不要甩。Y 和 T 各 8 次。',
             antiError: '背部保持平直，不要甩动手臂，也不要耸肩。'
           },
@@ -2827,7 +2837,7 @@
             id: 'bb_wu_scap_pushup', badge: '14', cat: 'back',
             name: '肩胛俯卧撑', equip: '徒手 / 瑜伽垫', sets: '2组×8次', setCount: 2, restSec: 45, rest: '休45秒',
             muscles: '前锯肌 / 肩胛稳定肌群', tags: ['肩胛开合', '热身', '沉肩'],
-            defaultWeight: '徒手', slot: '', mediaUrl: '',
+            defaultWeight: '徒手', slot: 'media/shared/scapular_push_up.mp4', mediaUrl: 'media/shared/scapular_push_up.mp4',
             cue: '俯卧撑起始姿势，手肘保持伸直，只让肩胛打开再合拢，胸口不要大幅下降。',
             antiError: '手肘保持伸直，这不是普通俯卧撑；胸口不要大幅下降，也不要塌腰。'
           },
@@ -2835,7 +2845,7 @@
             id: 'bb_wu_kneeling_open', badge: '15', cat: 'back',
             name: '跪姿开胸转体', equip: '徒手 / 瑜伽垫', sets: '1组×每侧6次', setCount: 1, restSec: 30, rest: '休30秒',
             muscles: '胸椎 / 胸大肌 / 肩前侧', tags: ['开胸转体', '热身', '胸椎活动'],
-            defaultWeight: '徒手热身', slot: '', mediaUrl: '',
+            defaultWeight: '徒手热身', slot: 'media/shared/thread_the_needle.mp4', mediaUrl: 'media/shared/thread_the_needle.mp4',
             cue: '一手撑地，另一手从体下穿出再向上打开，眼睛看向上方的手，动作慢。每侧 6 次。',
             antiError: '动作要慢，不要猛拧腰；眼睛跟随向上打开的手，肩膀不要耸起。'
           },
@@ -2843,7 +2853,7 @@
             id: 'bb_wu_db_er', badge: '16', cat: 'back',
             name: '哑铃轻重量肩外旋', equip: '轻哑铃', sets: '1组×每侧10次', setCount: 1, restSec: 30, rest: '休30秒',
             muscles: '肩袖 / 冈下肌', tags: ['肩外旋', '热身', '肩袖激活'],
-            defaultWeight: '很轻的哑铃', slot: '', mediaUrl: '',
+            defaultWeight: '很轻的哑铃', slot: 'media/shared/dumbbell_external_rotation.mp4', mediaUrl: 'media/shared/dumbbell_external_rotation.mp4',
             cue: '上臂贴住体侧，肘屈约 90 度，前臂向外打开再收回，重量要轻。每侧 10 次。',
             antiError: '上臂贴住体侧不要离开，重量要轻，不要借身体晃动完成。'
           },
@@ -2851,7 +2861,7 @@
             id: 'ladder_pullup', badge: '17', cat: 'back',
             name: '天梯正握引体向上', equip: '墙面天梯的单杠', sets: '3–4组×尽量完成5-8次', setCount: 3, restSec: 120, rest: '休120秒',
             muscles: '背阔肌、大圆肌、肱二头肌', tags: ['背部宽度', '肩背线条'],
-            defaultWeight: '自重', slot: '', mediaUrl: '',
+            defaultWeight: '自重', slot: 'media/shared/pull_up.mp4', mediaUrl: 'media/shared/pull_up.mp4',
             cue: '正握略宽于肩，先沉肩再把胸口拉向单杠，下巴过杠即可，下放时控制到手臂接近伸直。',
             antiError: '不要甩腿借力。'
           },
@@ -2867,7 +2877,7 @@
             id: 'seated_cable_row', badge: '19', cat: 'back',
             name: '坐姿绳索划船', equip: '拉索机低位，配直杆或 V 把', sets: '3–4组×10-12次', setCount: 3, restSec: 90, rest: '休90秒',
             muscles: '中斜方肌、菱形肌、背阔肌', tags: ['上背厚度', '圆肩矫正'],
-            defaultWeight: '拉索中档', slot: '', mediaUrl: '',
+            defaultWeight: '拉索中档', slot: 'media/shared/seated_cable_row.mp4', mediaUrl: 'media/shared/seated_cable_row.mp4',
             cue: '坐直，膝盖微屈。先沉肩，再把把手拉到腹部，肩胛向后夹紧，停顿 1 秒，缓慢放回。',
             antiError: '不要前后大幅摆动躯干。回放时肩膀可以自然前伸，但不要含胸塌腰。'
           },
@@ -2875,7 +2885,7 @@
             id: 'straight_arm_pulldown', badge: '20', cat: 'back',
             name: '直臂绳索下压', equip: '拉索机高位，配直杆或绳索', sets: '3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
             muscles: '背阔肌', tags: ['背部宽度', '背阔肌发力感'],
-            defaultWeight: '拉索轻中档', slot: '', mediaUrl: '',
+            defaultWeight: '拉索轻中档', slot: 'media/shared/straight_arm_pulldown.mp4', mediaUrl: 'media/shared/straight_arm_pulldown.mp4',
             cue: '手臂基本伸直，肘部只留一点弯曲。从肩前上方把杆压到大腿前侧，感觉腋下发力，再缓慢回到起始位置。',
             antiError: '不要弯腰借力，也不要把动作做成三头下压。肩膀保持下沉，不要耸肩。'
           },
@@ -2883,7 +2893,7 @@
             id: 'wide_elbow_row', badge: '21', cat: 'back',
             name: '俯身宽肘划船', equip: '杠铃或一对哑铃', sets: '3组×10-12次', setCount: 3, restSec: 90, rest: '休90秒',
             muscles: '中下斜方肌、菱形肌', tags: ['上背厚度', '肩胛后缩'],
-            defaultWeight: '轻中重量', slot: '', mediaUrl: '',
+            defaultWeight: '轻中重量', slot: 'media/shared/bent_over_wide_elbow_row.mp4', mediaUrl: 'media/shared/bent_over_wide_elbow_row.mp4',
             cue: '俯身姿势同划船，但肘部向外打开约 45–70 度，把重量拉向胸口下缘，重点感受肩胛向中间收紧。',
             antiError: '不要耸肩到耳朵。顶端是肩胛后收，不是把重量甩高。'
           },
@@ -2891,7 +2901,7 @@
             id: 'db_lateral_raise', badge: '22', cat: 'back',
             name: '哑铃侧平举', equip: '一对较轻的哑铃', sets: '3–4组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
             muscles: '三角肌中束', tags: ['肩部侧面宽度', '肩型更圆'],
-            defaultWeight: '较轻哑铃', slot: '', mediaUrl: '',
+            defaultWeight: '较轻哑铃', slot: 'media/shared/dumbbell_lateral_raise.mp4', mediaUrl: 'media/shared/dumbbell_lateral_raise.mp4',
             cue: '身体直立，肘部微屈。把哑铃向两侧抬到与肩同高，停顿 1 秒，缓慢放下。',
             antiError: '不要借甩腰把重量抛起来。不要耸肩。'
           },
@@ -2899,7 +2909,7 @@
             id: 'cable_one_arm_lateral', badge: '23', cat: 'back',
             name: '绳索单臂侧平举', equip: '拉索机低位，单手握把', sets: '每侧3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
             muscles: '三角肌中束', tags: ['肩部侧面宽度', '左右对称'],
-            defaultWeight: '拉索轻档', slot: '', mediaUrl: '',
+            defaultWeight: '拉索轻档', slot: 'media/shared/cable_single_arm_lateral_raise.mp4', mediaUrl: 'media/shared/cable_single_arm_lateral_raise.mp4',
             cue: '侧身站，远离器械的手做动作。手臂微屈，把把手从体前外侧抬到肩高，缓慢回放。',
             antiError: '身体不要侧倾借力。两侧同重同次。'
           },
@@ -2907,7 +2917,7 @@
             id: 'db_rear_fly', badge: '24', cat: 'back',
             name: '俯身哑铃反向飞鸟', equip: '一对轻哑铃，可坐在训练凳上俯身', sets: '3–4组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
             muscles: '三角肌后束、上背', tags: ['肩后束厚度', '圆肩矫正'],
-            defaultWeight: '轻哑铃', slot: '', mediaUrl: '',
+            defaultWeight: '轻哑铃', slot: 'media/shared/bent_over_dumbbell_reverse_fly.mp4', mediaUrl: 'media/shared/bent_over_dumbbell_reverse_fly.mp4',
             cue: '俯身，背部平直，肘部微屈。把哑铃向两侧打开到与肩接近同高，顶端轻轻夹紧肩胛，再缓慢放下。',
             antiError: '重量宜轻。不要靠甩动或挺腰完成，也不要做成耸肩。'
           },
@@ -2915,7 +2925,7 @@
             id: 'cable_rear_fly', badge: '25', cat: 'back',
             name: '俯身绳索反向飞鸟', equip: '拉索机', sets: '3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
             muscles: '三角肌后束', tags: ['肩后束', '圆肩矫正'],
-            defaultWeight: '拉索轻档', slot: '', mediaUrl: '',
+            defaultWeight: '拉索轻档', slot: 'media/shared/cable_reverse_fly.mp4', mediaUrl: 'media/shared/cable_reverse_fly.mp4',
             cue: '手臂微屈，把把手向后外侧打开，感受肩后侧发力，缓慢回到起始位置。',
             antiError: '不要用腰部后仰带动。回放时保持张力，不要让配重片猛地落下。'
           },
@@ -2923,7 +2933,7 @@
             id: 'ladder_dead_hang', badge: '26', cat: 'back',
             name: '天梯正握悬垂', equip: '墙面天梯的单杠', sets: '3–4组×20-40秒', setCount: 3, restSec: 90, rest: '休90秒',
             muscles: '背阔肌、肩胛稳定肌群、握力', tags: ['肩背线条', '沉肩习惯'],
-            defaultWeight: '自重', slot: '', mediaUrl: '',
+            defaultWeight: '自重', slot: 'media/shared/dead_hang.mp4', mediaUrl: 'media/shared/dead_hang.mp4',
             cue: '正握略宽于肩，双脚离地悬垂。肩膀不要完全松垮地挂着，保持轻微沉肩，身体不要前后摆。',
             antiError: '不要耸肩。如果握力先撑不住，就缩短每组时间，不要改成甩动。'
           },
@@ -3102,7 +3112,7 @@
             id: 'bb_wu_shoulder_circles', badge: '8', cat: 'upper',
             name: '站姿肩部绕环', equip: '徒手', sets: '1组×前后各10次', setCount: 1, restSec: 30, rest: '休30秒',
             muscles: '三角肌 / 肩关节', tags: ['肩部活动', '热身', '不耸肩'],
-            defaultWeight: '徒手热身', slot: '', mediaUrl: '',
+            defaultWeight: '徒手热身', slot: 'media/shared/arm_circles.mp4', mediaUrl: 'media/shared/arm_circles.mp4',
             cue: '向前 10 次、向后 10 次。手臂伸直，幅度由小到大，不耸肩。',
             antiError: '幅度由小到大，肩膀保持下沉，不要耸肩或甩动手臂。'
           },
@@ -3110,7 +3120,7 @@
             id: 'bb_wu_foam_tspine', badge: '9', cat: 'upper',
             name: '泡沫轴胸椎伸展', equip: '泡沫轴', sets: '2组×6次', setCount: 2, restSec: 30, rest: '休30秒',
             muscles: '胸椎 / 上背', tags: ['胸椎伸展', '热身', '上背打开'],
-            defaultWeight: '泡沫轴', slot: '', mediaUrl: '',
+            defaultWeight: '泡沫轴', slot: 'media/shared/foam_roller_thoracic_extension.mp4', mediaUrl: 'media/shared/foam_roller_thoracic_extension.mp4',
             cue: '泡沫轴横放在上背，双手托头，缓慢向后伸展上背，腰不要跟着塌下去。',
             antiError: '伸展发生在上背，腰不要跟着塌下去；动作缓慢，不要猛地向后甩。'
           },
@@ -3118,7 +3128,7 @@
             id: 'bb_wu_yt_raise', badge: '10', cat: 'upper',
             name: '俯身徒手 Y-T 伸展', equip: '徒手', sets: '1组×Y和T各8次', setCount: 1, restSec: 30, rest: '休30秒',
             muscles: '中下斜方肌 / 肩后束', tags: ['肩胛控制', '热身', '上背激活'],
-            defaultWeight: '徒手热身', slot: '', mediaUrl: '',
+            defaultWeight: '徒手热身', slot: 'media/shared/bent_over_yt_raise.mp4', mediaUrl: 'media/shared/bent_over_yt_raise.mp4',
             cue: '微微俯身，背部平直，手臂分别摆成 Y 和 T，拇指朝上，不要甩。Y 和 T 各 8 次。',
             antiError: '背部保持平直，不要甩动手臂，也不要耸肩。'
           },
@@ -3126,7 +3136,7 @@
             id: 'bb_wu_scap_pushup', badge: '11', cat: 'upper',
             name: '肩胛俯卧撑', equip: '徒手 / 瑜伽垫', sets: '2组×8次', setCount: 2, restSec: 45, rest: '休45秒',
             muscles: '前锯肌 / 肩胛稳定肌群', tags: ['肩胛开合', '热身', '沉肩'],
-            defaultWeight: '徒手', slot: '', mediaUrl: '',
+            defaultWeight: '徒手', slot: 'media/shared/scapular_push_up.mp4', mediaUrl: 'media/shared/scapular_push_up.mp4',
             cue: '俯卧撑起始姿势，手肘保持伸直，只让肩胛打开再合拢，胸口不要大幅下降。',
             antiError: '手肘保持伸直，这不是普通俯卧撑；胸口不要大幅下降，也不要塌腰。'
           },
@@ -3134,7 +3144,7 @@
             id: 'bb_wu_kneeling_open', badge: '12', cat: 'upper',
             name: '跪姿开胸转体', equip: '徒手 / 瑜伽垫', sets: '1组×每侧6次', setCount: 1, restSec: 30, rest: '休30秒',
             muscles: '胸椎 / 胸大肌 / 肩前侧', tags: ['开胸转体', '热身', '胸椎活动'],
-            defaultWeight: '徒手热身', slot: '', mediaUrl: '',
+            defaultWeight: '徒手热身', slot: 'media/shared/thread_the_needle.mp4', mediaUrl: 'media/shared/thread_the_needle.mp4',
             cue: '一手撑地，另一手从体下穿出再向上打开，眼睛看向上方的手，动作慢。每侧 6 次。',
             antiError: '动作要慢，不要猛拧腰；眼睛跟随向上打开的手，肩膀不要耸起。'
           },
@@ -3142,7 +3152,7 @@
             id: 'bb_wu_db_er', badge: '13', cat: 'upper',
             name: '哑铃轻重量肩外旋', equip: '轻哑铃', sets: '1组×每侧10次', setCount: 1, restSec: 30, rest: '休30秒',
             muscles: '肩袖 / 冈下肌', tags: ['肩外旋', '热身', '肩袖激活'],
-            defaultWeight: '很轻的哑铃', slot: '', mediaUrl: '',
+            defaultWeight: '很轻的哑铃', slot: 'media/shared/dumbbell_external_rotation.mp4', mediaUrl: 'media/shared/dumbbell_external_rotation.mp4',
             cue: '上臂贴住体侧，肘屈约 90 度，前臂向外打开再收回，重量要轻。每侧 10 次。',
             antiError: '上臂贴住体侧不要离开，重量要轻，不要借身体晃动完成。'
           },
@@ -3166,7 +3176,7 @@
             id: 'ladder_dead_hang', badge: '16', cat: 'upper',
             name: '天梯正握悬垂', equip: '墙面天梯的单杠', sets: '3–4组×20-40秒', setCount: 3, restSec: 90, rest: '休90秒',
             muscles: '背阔肌、肩胛稳定肌群、握力', tags: ['肩背线条', '沉肩习惯'],
-            defaultWeight: '自重', slot: '', mediaUrl: '',
+            defaultWeight: '自重', slot: 'media/shared/dead_hang.mp4', mediaUrl: 'media/shared/dead_hang.mp4',
             cue: '正握略宽于肩，双脚离地悬垂。肩膀不要完全松垮地挂着，保持轻微沉肩，身体不要前后摆。',
             antiError: '不要耸肩。如果握力先撑不住，就缩短每组时间，不要改成甩动。'
           },
@@ -3174,7 +3184,7 @@
             id: 'seated_cable_row', badge: '17', cat: 'upper',
             name: '坐姿绳索划船', equip: '拉索机低位，配直杆或 V 把', sets: '3–4组×10-12次', setCount: 3, restSec: 90, rest: '休90秒',
             muscles: '中斜方肌、菱形肌、背阔肌', tags: ['上背厚度', '圆肩矫正'],
-            defaultWeight: '拉索中档', slot: '', mediaUrl: '',
+            defaultWeight: '拉索中档', slot: 'media/shared/seated_cable_row.mp4', mediaUrl: 'media/shared/seated_cable_row.mp4',
             cue: '坐直，膝盖微屈。先沉肩，再把把手拉到腹部，肩胛向后夹紧，停顿 1 秒，缓慢放回。',
             antiError: '不要前后大幅摆动躯干。回放时肩膀可以自然前伸，但不要含胸塌腰。'
           },
@@ -3182,7 +3192,7 @@
             id: 'straight_arm_pulldown', badge: '18', cat: 'upper',
             name: '直臂绳索下压', equip: '拉索机高位，配直杆或绳索', sets: '3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
             muscles: '背阔肌', tags: ['背部宽度', '背阔肌发力感'],
-            defaultWeight: '拉索轻中档', slot: '', mediaUrl: '',
+            defaultWeight: '拉索轻中档', slot: 'media/shared/straight_arm_pulldown.mp4', mediaUrl: 'media/shared/straight_arm_pulldown.mp4',
             cue: '手臂基本伸直，肘部只留一点弯曲。从肩前上方把杆压到大腿前侧，感觉腋下发力，再缓慢回到起始位置。',
             antiError: '不要弯腰借力，也不要把动作做成三头下压。肩膀保持下沉，不要耸肩。'
           },
@@ -3190,7 +3200,7 @@
             id: 'db_lateral_raise', badge: '19', cat: 'upper',
             name: '哑铃侧平举', equip: '一对较轻的哑铃', sets: '3–4组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
             muscles: '三角肌中束', tags: ['肩部侧面宽度', '肩型更圆'],
-            defaultWeight: '较轻哑铃', slot: '', mediaUrl: '',
+            defaultWeight: '较轻哑铃', slot: 'media/shared/dumbbell_lateral_raise.mp4', mediaUrl: 'media/shared/dumbbell_lateral_raise.mp4',
             cue: '身体直立，肘部微屈。把哑铃向两侧抬到与肩同高，停顿 1 秒，缓慢放下。',
             antiError: '不要借甩腰把重量抛起来。不要耸肩。'
           },
@@ -3198,7 +3208,7 @@
             id: 'db_rear_fly', badge: '20', cat: 'upper',
             name: '俯身哑铃反向飞鸟', equip: '一对轻哑铃，可坐在训练凳上俯身', sets: '3–4组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
             muscles: '三角肌后束、上背', tags: ['肩后束厚度', '圆肩矫正'],
-            defaultWeight: '轻哑铃', slot: '', mediaUrl: '',
+            defaultWeight: '轻哑铃', slot: 'media/shared/bent_over_dumbbell_reverse_fly.mp4', mediaUrl: 'media/shared/bent_over_dumbbell_reverse_fly.mp4',
             cue: '俯身，背部平直，肘部微屈。把哑铃向两侧打开到与肩接近同高，顶端轻轻夹紧肩胛，再缓慢放下。',
             antiError: '重量宜轻。不要靠甩动或挺腰完成，也不要做成耸肩。'
           },
@@ -3206,7 +3216,7 @@
             id: 'ladder_pullup', badge: '21', cat: 'upper',
             name: '天梯正握引体向上', equip: '墙面天梯的单杠', sets: '3–4组×尽量完成5-8次', setCount: 3, restSec: 120, rest: '休120秒',
             muscles: '背阔肌、大圆肌、肱二头肌', tags: ['背部宽度', '肩背线条'],
-            defaultWeight: '自重', slot: '', mediaUrl: '',
+            defaultWeight: '自重', slot: 'media/shared/pull_up.mp4', mediaUrl: 'media/shared/pull_up.mp4',
             cue: '正握略宽于肩，先沉肩再把胸口拉向单杠，下巴过杠即可，下放时控制到手臂接近伸直。',
             antiError: '不要甩腿借力。'
           },
@@ -3222,7 +3232,7 @@
             id: 'wide_elbow_row', badge: '23', cat: 'upper',
             name: '俯身宽肘划船', equip: '杠铃或一对哑铃', sets: '3组×10-12次', setCount: 3, restSec: 90, rest: '休90秒',
             muscles: '中下斜方肌、菱形肌', tags: ['上背厚度', '肩胛后缩'],
-            defaultWeight: '轻中重量', slot: '', mediaUrl: '',
+            defaultWeight: '轻中重量', slot: 'media/shared/bent_over_wide_elbow_row.mp4', mediaUrl: 'media/shared/bent_over_wide_elbow_row.mp4',
             cue: '俯身姿势同划船，但肘部向外打开约 45–70 度，把重量拉向胸口下缘，重点感受肩胛向中间收紧。',
             antiError: '不要耸肩到耳朵。顶端是肩胛后收，不是把重量甩高。'
           },
@@ -3230,7 +3240,7 @@
             id: 'cable_one_arm_lateral', badge: '24', cat: 'upper',
             name: '绳索单臂侧平举', equip: '拉索机低位，单手握把', sets: '每侧3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
             muscles: '三角肌中束', tags: ['肩部侧面宽度', '左右对称'],
-            defaultWeight: '拉索轻档', slot: '', mediaUrl: '',
+            defaultWeight: '拉索轻档', slot: 'media/shared/cable_single_arm_lateral_raise.mp4', mediaUrl: 'media/shared/cable_single_arm_lateral_raise.mp4',
             cue: '侧身站，远离器械的手做动作。手臂微屈，把把手从体前外侧抬到肩高，缓慢回放。',
             antiError: '身体不要侧倾借力。两侧同重同次。'
           },
@@ -3238,7 +3248,7 @@
             id: 'cable_rear_fly', badge: '25', cat: 'upper',
             name: '俯身绳索反向飞鸟', equip: '拉索机', sets: '3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
             muscles: '三角肌后束', tags: ['肩后束', '圆肩矫正'],
-            defaultWeight: '拉索轻档', slot: '', mediaUrl: '',
+            defaultWeight: '拉索轻档', slot: 'media/shared/cable_reverse_fly.mp4', mediaUrl: 'media/shared/cable_reverse_fly.mp4',
             cue: '手臂微屈，把把手向后外侧打开，感受肩后侧发力，缓慢回到起始位置。',
             antiError: '不要用腰部后仰带动。回放时保持张力，不要让配重片猛地落下。'
           },
