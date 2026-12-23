@@ -778,7 +778,29 @@
     }
     .mode-picker-card.is-alt .mp-enter { background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal); }
     .mode-picker-card.is-cardio .mp-enter { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .mode-picker-card.is-custom { border-color: var(--primary-border); }
     .mp-foot { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--text-2); gap: 8px; }
+    .mp-custom-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .mp-custom-ops { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    .mp-custom-op {
+      padding: 5px 11px; border-radius: 999px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      color: var(--text-2); font-size: 11.5px; font-weight: 700;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .mp-custom-op.del { color: var(--danger); border-color: #fecaca; background: var(--danger-soft); }
+    .picker-create-plan {
+      width: 100%; padding: 12px 14px; border-radius: 16px;
+      background: var(--primary-soft); border: 1.5px dashed var(--primary-border);
+      color: var(--primary); font-size: 13.5px; font-weight: 800;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .picker-create-plan:disabled { opacity: 0.45; }
+    .session-plan-note {
+      margin: 0; padding: 10px 12px; border-radius: 12px;
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      color: var(--text-1); font-size: 12.5px; font-weight: 700; line-height: 1.45;
+    }
     .session-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
     /* Settings Toggle Switch */
@@ -945,6 +967,12 @@
     .menu-value { font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
     .menu-chevron { font-size: 18px; color: var(--text-3); font-weight: 600; line-height: 1; }
     .settings-note { font-size: 11.5px; color: var(--text-3); text-align: center; padding: 4px 10px; line-height: 1.5; }
+    .video-source-note {
+      margin: 8px 2px 0; padding: 10px 12px; border-radius: 12px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      color: var(--text-3); font-size: 11px; line-height: 1.55; text-align: left;
+    }
+    .video-source-note strong { display: block; margin-bottom: 4px; color: var(--text-2); font-size: 11.5px; }
 
     /* Subpage: Member Switcher */
     .member-list { display: flex; flex-direction: column; gap: 11px; }
@@ -1839,9 +1867,11 @@
         </button>
         <p class="picker-intro">选择今日训练计划，点击卡片进入动作进度与跟练</p>
         <div id="modePickerList" class="mode-picker-list"></div>
+        <button id="btnCreateCustomPlan" class="picker-create-plan" type="button">＋ 新建自定义计划</button>
       </div>
 
       <div id="workoutSessionView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <p id="sessionPlanNote" class="session-plan-note hidden"></p>
         <section class="card" style="gap:8px;padding:12px 14px;">
         <div class="progress-head">
           <span id="sessionProgressTitle" class="progress-title">本轮进度</span>
@@ -2144,8 +2174,12 @@
       </section>
 
       <p class="settings-note">全部数据离线保存在本机，换人可在「当前训练成员」中切换。</p>
+      <div class="video-source-note">
+        <strong>示范视频来源</strong>
+        Exercise demo videos: Physique Development; Get Strong with Emily (Heartmybody); DIYBODY; Get Fit Done; Kim Schaper; Empowered Chris - Ellerby-Hemmings; Physio REHAB (Tim Keeley); Hybrid Fitness; Vikings Program; Fitnessyard — via YouTube, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), trimmed and muted.
+      </div>
       <div class="version-bar">
-        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.5.0 · 检查更新</button>
+        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.6.0 · 检查更新</button>
       </div>
     </main>
 
@@ -2683,8 +2717,8 @@
       youhu: {
         id: 'youhu',
         name: '有狐',
-        workoutSub: '有狐 · A/B 力量 + 燃脂日',
-        librarySub: '有狐 · 10 力量热身 + 10 燃脂（点击查看详情）',
+        workoutSub: '有狐 · A/B 力量 + 健美日 + 燃脂日',
+        librarySub: '有狐 · 26 力量热身 + 10 燃脂（点击查看详情）',
         settingsSub: '有狐 · 成员 / 打卡日历 / 体态要点',
         defaultRest: 90,
         categories: {
@@ -2774,6 +2808,143 @@
             cue: '单侧或双侧小臂抵住门框呈 90°，身体缓缓前倾，感受胸大肌与胸小肌前侧被温和拉开，每组保持 30 秒。',
             antiError: '保持沉肩不耸肩、微收下腹不塌腰顶肚子，拉伸感以酸胀微拉为准，避免肩关节前侧刺痛。'
           },
+
+          {
+            id: 'bb_wu_shoulder_circles', badge: '11', cat: 'back',
+            name: '站姿肩部绕环', equip: '徒手', sets: '1组×前后各10次', setCount: 1, restSec: 30, rest: '休30秒',
+            muscles: '三角肌 / 肩关节', tags: ['肩部活动', '热身', '不耸肩'],
+            defaultWeight: '徒手热身', slot: 'media/shared/arm_circles.mp4', mediaUrl: 'media/shared/arm_circles.mp4',
+            cue: '向前 10 次、向后 10 次。手臂伸直，幅度由小到大，不耸肩。',
+            antiError: '幅度由小到大，肩膀保持下沉，不要耸肩或甩动手臂。'
+          },
+          {
+            id: 'bb_wu_foam_tspine', badge: '12', cat: 'back',
+            name: '泡沫轴胸椎伸展', equip: '泡沫轴', sets: '2组×6次', setCount: 2, restSec: 30, rest: '休30秒',
+            muscles: '胸椎 / 上背', tags: ['胸椎伸展', '热身', '上背打开'],
+            defaultWeight: '泡沫轴', slot: 'media/shared/foam_roller_thoracic_extension.mp4', mediaUrl: 'media/shared/foam_roller_thoracic_extension.mp4',
+            cue: '泡沫轴横放在上背，双手托头，缓慢向后伸展上背，腰不要跟着塌下去。',
+            antiError: '伸展发生在上背，腰不要跟着塌下去；动作缓慢，不要猛地向后甩。'
+          },
+          {
+            id: 'bb_wu_yt_raise', badge: '13', cat: 'back',
+            name: '俯身徒手 Y-T 伸展', equip: '徒手', sets: '1组×Y和T各8次', setCount: 1, restSec: 30, rest: '休30秒',
+            muscles: '中下斜方肌 / 肩后束', tags: ['肩胛控制', '热身', '上背激活'],
+            defaultWeight: '徒手热身', slot: 'media/shared/bent_over_yt_raise.mp4', mediaUrl: 'media/shared/bent_over_yt_raise.mp4',
+            cue: '微微俯身，背部平直，手臂分别摆成 Y 和 T，拇指朝上，不要甩。Y 和 T 各 8 次。',
+            antiError: '背部保持平直，不要甩动手臂，也不要耸肩。'
+          },
+          {
+            id: 'bb_wu_scap_pushup', badge: '14', cat: 'back',
+            name: '肩胛俯卧撑', equip: '徒手 / 瑜伽垫', sets: '2组×8次', setCount: 2, restSec: 45, rest: '休45秒',
+            muscles: '前锯肌 / 肩胛稳定肌群', tags: ['肩胛开合', '热身', '沉肩'],
+            defaultWeight: '徒手', slot: 'media/shared/scapular_push_up.mp4', mediaUrl: 'media/shared/scapular_push_up.mp4',
+            cue: '俯卧撑起始姿势，手肘保持伸直，只让肩胛打开再合拢，胸口不要大幅下降。',
+            antiError: '手肘保持伸直，这不是普通俯卧撑；胸口不要大幅下降，也不要塌腰。'
+          },
+          {
+            id: 'bb_wu_kneeling_open', badge: '15', cat: 'back',
+            name: '跪姿开胸转体', equip: '徒手 / 瑜伽垫', sets: '1组×每侧6次', setCount: 1, restSec: 30, rest: '休30秒',
+            muscles: '胸椎 / 胸大肌 / 肩前侧', tags: ['开胸转体', '热身', '胸椎活动'],
+            defaultWeight: '徒手热身', slot: 'media/shared/thread_the_needle.mp4', mediaUrl: 'media/shared/thread_the_needle.mp4',
+            cue: '一手撑地，另一手从体下穿出再向上打开，眼睛看向上方的手，动作慢。每侧 6 次。',
+            antiError: '动作要慢，不要猛拧腰；眼睛跟随向上打开的手，肩膀不要耸起。'
+          },
+          {
+            id: 'bb_wu_db_er', badge: '16', cat: 'back',
+            name: '哑铃轻重量肩外旋', equip: '轻哑铃', sets: '1组×每侧10次', setCount: 1, restSec: 30, rest: '休30秒',
+            muscles: '肩袖 / 冈下肌', tags: ['肩外旋', '热身', '肩袖激活'],
+            defaultWeight: '很轻的哑铃', slot: 'media/shared/dumbbell_external_rotation.mp4', mediaUrl: 'media/shared/dumbbell_external_rotation.mp4',
+            cue: '上臂贴住体侧，肘屈约 90 度，前臂向外打开再收回，重量要轻。每侧 10 次。',
+            antiError: '上臂贴住体侧不要离开，重量要轻，不要借身体晃动完成。'
+          },
+          {
+            id: 'ladder_pullup', badge: '17', cat: 'back',
+            name: '天梯正握引体向上', equip: '墙面天梯的单杠', sets: '3–4组×尽量完成5-8次', setCount: 3, restSec: 120, rest: '休120秒',
+            muscles: '背阔肌、大圆肌、肱二头肌', tags: ['背部宽度', '肩背线条'],
+            defaultWeight: '自重', slot: 'media/shared/pull_up.mp4', mediaUrl: 'media/shared/pull_up.mp4',
+            cue: '正握略宽于肩，先沉肩再把胸口拉向单杠，下巴过杠即可，下放时控制到手臂接近伸直。',
+            antiError: '不要甩腿借力。'
+          },
+          {
+            id: 'single_arm_row', badge: '18', cat: 'back',
+            name: '单臂哑铃划船', equip: '可调哑铃 + 训练凳', sets: '3组×12次/侧', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '背阔肌 / 中上背', tags: ['圆肩', '上背单薄', '轻度高低肩(右低左高)'],
+            defaultWeight: '4–6kg 哑铃', slot: 'media/liu/02_single_arm_row.mp4', mediaUrl: 'media/liu/02_single_arm_row.mp4',
+            cue: '一手一膝撑在训练凳上，背部挺直保持中立，把哑铃沿着弧线往「肚脐/胯骨侧」拉，顶峰夹紧肩胛微停后慢放。',
+            antiError: '不要往腋下硬提，否则全借力到斜方肌；针对轻度右低左高，单侧训练避免左手代偿，右侧保持沉肩状态可每组多做 2 次微调平衡。'
+          },
+          {
+            id: 'seated_cable_row', badge: '19', cat: 'back',
+            name: '坐姿绳索划船', equip: '拉索机低位，配直杆或 V 把', sets: '3–4组×10-12次', setCount: 3, restSec: 90, rest: '休90秒',
+            muscles: '中斜方肌、菱形肌、背阔肌', tags: ['上背厚度', '圆肩矫正'],
+            defaultWeight: '拉索中档', slot: 'media/shared/seated_cable_row.mp4', mediaUrl: 'media/shared/seated_cable_row.mp4',
+            cue: '坐直，膝盖微屈。先沉肩，再把把手拉到腹部，肩胛向后夹紧，停顿 1 秒，缓慢放回。',
+            antiError: '不要前后大幅摆动躯干。回放时肩膀可以自然前伸，但不要含胸塌腰。'
+          },
+          {
+            id: 'straight_arm_pulldown', badge: '20', cat: 'back',
+            name: '直臂绳索下压', equip: '拉索机高位，配直杆或绳索', sets: '3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '背阔肌', tags: ['背部宽度', '背阔肌发力感'],
+            defaultWeight: '拉索轻中档', slot: 'media/shared/straight_arm_pulldown.mp4', mediaUrl: 'media/shared/straight_arm_pulldown.mp4',
+            cue: '手臂基本伸直，肘部只留一点弯曲。从肩前上方把杆压到大腿前侧，感觉腋下发力，再缓慢回到起始位置。',
+            antiError: '不要弯腰借力，也不要把动作做成三头下压。肩膀保持下沉，不要耸肩。'
+          },
+          {
+            id: 'wide_elbow_row', badge: '21', cat: 'back',
+            name: '俯身宽肘划船', equip: '杠铃或一对哑铃', sets: '3组×10-12次', setCount: 3, restSec: 90, rest: '休90秒',
+            muscles: '中下斜方肌、菱形肌', tags: ['上背厚度', '肩胛后缩'],
+            defaultWeight: '轻中重量', slot: 'media/shared/bent_over_wide_elbow_row.mp4', mediaUrl: 'media/shared/bent_over_wide_elbow_row.mp4',
+            cue: '俯身姿势同划船，但肘部向外打开约 45–70 度，把重量拉向胸口下缘，重点感受肩胛向中间收紧。',
+            antiError: '不要耸肩到耳朵。顶端是肩胛后收，不是把重量甩高。'
+          },
+          {
+            id: 'db_lateral_raise', badge: '22', cat: 'back',
+            name: '哑铃侧平举', equip: '一对较轻的哑铃', sets: '3–4组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '三角肌中束', tags: ['肩部侧面宽度', '肩型更圆'],
+            defaultWeight: '较轻哑铃', slot: 'media/shared/dumbbell_lateral_raise.mp4', mediaUrl: 'media/shared/dumbbell_lateral_raise.mp4',
+            cue: '身体直立，肘部微屈。把哑铃向两侧抬到与肩同高，停顿 1 秒，缓慢放下。',
+            antiError: '不要借甩腰把重量抛起来。不要耸肩。'
+          },
+          {
+            id: 'cable_one_arm_lateral', badge: '23', cat: 'back',
+            name: '绳索单臂侧平举', equip: '拉索机低位，单手握把', sets: '每侧3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '三角肌中束', tags: ['肩部侧面宽度', '左右对称'],
+            defaultWeight: '拉索轻档', slot: 'media/shared/cable_single_arm_lateral_raise.mp4', mediaUrl: 'media/shared/cable_single_arm_lateral_raise.mp4',
+            cue: '侧身站，远离器械的手做动作。手臂微屈，把把手从体前外侧抬到肩高，缓慢回放。',
+            antiError: '身体不要侧倾借力。两侧同重同次。'
+          },
+          {
+            id: 'db_rear_fly', badge: '24', cat: 'back',
+            name: '俯身哑铃反向飞鸟', equip: '一对轻哑铃，可坐在训练凳上俯身', sets: '3–4组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '三角肌后束、上背', tags: ['肩后束厚度', '圆肩矫正'],
+            defaultWeight: '轻哑铃', slot: 'media/shared/bent_over_dumbbell_reverse_fly.mp4', mediaUrl: 'media/shared/bent_over_dumbbell_reverse_fly.mp4',
+            cue: '俯身，背部平直，肘部微屈。把哑铃向两侧打开到与肩接近同高，顶端轻轻夹紧肩胛，再缓慢放下。',
+            antiError: '重量宜轻。不要靠甩动或挺腰完成，也不要做成耸肩。'
+          },
+          {
+            id: 'cable_rear_fly', badge: '25', cat: 'back',
+            name: '俯身绳索反向飞鸟', equip: '拉索机', sets: '3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '三角肌后束', tags: ['肩后束', '圆肩矫正'],
+            defaultWeight: '拉索轻档', slot: 'media/shared/cable_reverse_fly.mp4', mediaUrl: 'media/shared/cable_reverse_fly.mp4',
+            cue: '手臂微屈，把把手向后外侧打开，感受肩后侧发力，缓慢回到起始位置。',
+            antiError: '不要用腰部后仰带动。回放时保持张力，不要让配重片猛地落下。'
+          },
+          {
+            id: 'ladder_dead_hang', badge: '26', cat: 'back',
+            name: '天梯正握悬垂', equip: '墙面天梯的单杠', sets: '3–4组×20-40秒', setCount: 3, restSec: 90, rest: '休90秒',
+            muscles: '背阔肌、肩胛稳定肌群、握力', tags: ['肩背线条', '沉肩习惯'],
+            defaultWeight: '自重', slot: 'media/shared/dead_hang.mp4', mediaUrl: 'media/shared/dead_hang.mp4',
+            cue: '正握略宽于肩，双脚离地悬垂。肩膀不要完全松垮地挂着，保持轻微沉肩，身体不要前后摆。',
+            antiError: '不要耸肩。如果握力先撑不住，就缩短每组时间，不要改成甩动。'
+          },
+          {
+            id: 'ladder_scap_depression', badge: '27', cat: 'back',
+            name: '天梯肩胛下沉', equip: '墙面天梯的单杠', sets: '3组×8-10次', setCount: 3, restSec: 75, rest: '休60–90秒',
+            muscles: '背阔肌下部、下斜方肌', tags: ['沉肩', '圆肩矫正', '引体基础'],
+            defaultWeight: '自重', slot: '', mediaUrl: '',
+            cue: '先做成悬垂，手臂保持伸直。只把肩胛向下沉，让身体被轻轻提起一点，停顿 1 秒，再缓慢回到起始悬垂。',
+            antiError: '肘部不要弯曲，这不是引体向上。左右肩同时下沉，注意右肩不要偏低。'
+          },
           ...CARDIO_EXERCISES
         ],
         modes: [
@@ -2804,7 +2975,27 @@
           {
             key: 'cardio', label: '燃脂日', shortLabel: '燃脂日', sub: '10动作暴汗', isAlt: false, isCardio: true,
             items: CARDIO_MODE_ITEMS
-          }
+          },
+
+          {
+            key: 'bodybuilding', label: '健美日', shortLabel: '健美日', sub: '肩背线条 · 不做到力竭', isAlt: false,
+            note: '每组结束还能再做 2 次，不做到力竭',
+            items: [
+              { exId: 'bb_wu_shoulder_circles', role: '热身' },
+              { exId: 'bb_wu_foam_tspine', role: '热身' },
+              { exId: 'bb_wu_yt_raise', role: '热身' },
+              { exId: 'bb_wu_scap_pushup', role: '热身' },
+              { exId: 'bb_wu_kneeling_open', role: '热身' },
+              { exId: 'bb_wu_db_er', role: '热身' },
+              { exId: 'lat_pulldown', role: '主项', setCount: 3, sets: '3组×8-12次', restSec: 90, rest: '休90秒' },
+              { exId: 'ladder_scap_depression', role: '主项', setCount: 3, sets: '3组×8-10次', restSec: 75, rest: '休60–90秒' },
+              { exId: 'ladder_dead_hang', role: '主项', setCount: 2, sets: '2组×20-40秒', restSec: 90, rest: '休90秒' },
+              { exId: 'seated_cable_row', role: '主项', setCount: 3, sets: '3组×10-12次', restSec: 90, rest: '休90秒' },
+              { exId: 'straight_arm_pulldown', role: '主项', setCount: 3, sets: '3组×12-15次', restSec: 60, rest: '休60秒' },
+              { exId: 'db_lateral_raise', role: '主项', setCount: 3, sets: '3组×12-15次', restSec: 60, rest: '休60秒' },
+              { exId: 'db_rear_fly', role: '主项', setCount: 3, sets: '3组×12-15次', restSec: 60, rest: '休60秒' }
+            ]
+          },
         ],
         postureTitle: '有狐 · 个人体态纠偏核心清单',
         postureBadge: '拉推比 3:1',
@@ -2821,8 +3012,8 @@
       liu: {
         id: 'liu',
         name: '柳',
-        workoutSub: '柳 · 力量 / 燃脂日 / 每日复位',
-        librarySub: '柳 · 7 核心 + 3 复位 + 10 燃脂（点击查看详情）',
+        workoutSub: '柳 · 力量 / 健美日 / 燃脂日 / 每日复位',
+        librarySub: '柳 · 7 核心 + 3 复位 + 18 肩背热身 + 10 燃脂（点击查看详情）',
         settingsSub: '柳 · 成员 / 打卡日历 / 体态要点',
         defaultRest: 60,
         categories: {
@@ -2916,6 +3107,151 @@
             cue: '刷牙、等电梯、久站时随时做三步口令自查：① 解膝：膝盖留 1% 微松不向后顶死；② 退盆：骨盆轻退回脚跟正上方；③ 沉肋：轻吐气让下肋骨自然下沉、微收下腹。',
             antiError: '不是用力憋气吸肚皮，而是借轻吐气自然沉肋，让骨盆回到脚跟正上方，小腹视觉会立刻缩回去一截。'
           },
+
+          {
+            id: 'bb_wu_shoulder_circles', badge: '8', cat: 'upper',
+            name: '站姿肩部绕环', equip: '徒手', sets: '1组×前后各10次', setCount: 1, restSec: 30, rest: '休30秒',
+            muscles: '三角肌 / 肩关节', tags: ['肩部活动', '热身', '不耸肩'],
+            defaultWeight: '徒手热身', slot: 'media/shared/arm_circles.mp4', mediaUrl: 'media/shared/arm_circles.mp4',
+            cue: '向前 10 次、向后 10 次。手臂伸直，幅度由小到大，不耸肩。',
+            antiError: '幅度由小到大，肩膀保持下沉，不要耸肩或甩动手臂。'
+          },
+          {
+            id: 'bb_wu_foam_tspine', badge: '9', cat: 'upper',
+            name: '泡沫轴胸椎伸展', equip: '泡沫轴', sets: '2组×6次', setCount: 2, restSec: 30, rest: '休30秒',
+            muscles: '胸椎 / 上背', tags: ['胸椎伸展', '热身', '上背打开'],
+            defaultWeight: '泡沫轴', slot: 'media/shared/foam_roller_thoracic_extension.mp4', mediaUrl: 'media/shared/foam_roller_thoracic_extension.mp4',
+            cue: '泡沫轴横放在上背，双手托头，缓慢向后伸展上背，腰不要跟着塌下去。',
+            antiError: '伸展发生在上背，腰不要跟着塌下去；动作缓慢，不要猛地向后甩。'
+          },
+          {
+            id: 'bb_wu_yt_raise', badge: '10', cat: 'upper',
+            name: '俯身徒手 Y-T 伸展', equip: '徒手', sets: '1组×Y和T各8次', setCount: 1, restSec: 30, rest: '休30秒',
+            muscles: '中下斜方肌 / 肩后束', tags: ['肩胛控制', '热身', '上背激活'],
+            defaultWeight: '徒手热身', slot: 'media/shared/bent_over_yt_raise.mp4', mediaUrl: 'media/shared/bent_over_yt_raise.mp4',
+            cue: '微微俯身，背部平直，手臂分别摆成 Y 和 T，拇指朝上，不要甩。Y 和 T 各 8 次。',
+            antiError: '背部保持平直，不要甩动手臂，也不要耸肩。'
+          },
+          {
+            id: 'bb_wu_scap_pushup', badge: '11', cat: 'upper',
+            name: '肩胛俯卧撑', equip: '徒手 / 瑜伽垫', sets: '2组×8次', setCount: 2, restSec: 45, rest: '休45秒',
+            muscles: '前锯肌 / 肩胛稳定肌群', tags: ['肩胛开合', '热身', '沉肩'],
+            defaultWeight: '徒手', slot: 'media/shared/scapular_push_up.mp4', mediaUrl: 'media/shared/scapular_push_up.mp4',
+            cue: '俯卧撑起始姿势，手肘保持伸直，只让肩胛打开再合拢，胸口不要大幅下降。',
+            antiError: '手肘保持伸直，这不是普通俯卧撑；胸口不要大幅下降，也不要塌腰。'
+          },
+          {
+            id: 'bb_wu_kneeling_open', badge: '12', cat: 'upper',
+            name: '跪姿开胸转体', equip: '徒手 / 瑜伽垫', sets: '1组×每侧6次', setCount: 1, restSec: 30, rest: '休30秒',
+            muscles: '胸椎 / 胸大肌 / 肩前侧', tags: ['开胸转体', '热身', '胸椎活动'],
+            defaultWeight: '徒手热身', slot: 'media/shared/thread_the_needle.mp4', mediaUrl: 'media/shared/thread_the_needle.mp4',
+            cue: '一手撑地，另一手从体下穿出再向上打开，眼睛看向上方的手，动作慢。每侧 6 次。',
+            antiError: '动作要慢，不要猛拧腰；眼睛跟随向上打开的手，肩膀不要耸起。'
+          },
+          {
+            id: 'bb_wu_db_er', badge: '13', cat: 'upper',
+            name: '哑铃轻重量肩外旋', equip: '轻哑铃', sets: '1组×每侧10次', setCount: 1, restSec: 30, rest: '休30秒',
+            muscles: '肩袖 / 冈下肌', tags: ['肩外旋', '热身', '肩袖激活'],
+            defaultWeight: '很轻的哑铃', slot: 'media/shared/dumbbell_external_rotation.mp4', mediaUrl: 'media/shared/dumbbell_external_rotation.mp4',
+            cue: '上臂贴住体侧，肘屈约 90 度，前臂向外打开再收回，重量要轻。每侧 10 次。',
+            antiError: '上臂贴住体侧不要离开，重量要轻，不要借身体晃动完成。'
+          },
+          {
+            id: 'lat_pulldown', badge: '14', cat: 'upper',
+            name: '沉肩高位下拉', equip: '高位下拉器+长拉杆', sets: '4组×8-12次', setCount: 4, restSec: 90, rest: '休90秒',
+            muscles: '背阔肌/中下斜方', tags: ['上背厚度', '高低肩齐平', '圆肩矫正'],
+            defaultWeight: '配重中档', slot: 'media/youhu/01_lat_pulldown.mp4', mediaUrl: 'media/youhu/01_lat_pulldown.mp4',
+            cue: '先主动沉肩，再将长拉杆匀速拉至锁骨上方停顿1秒，控制离心缓慢回放。',
+            antiError: '先沉肩再下拉，盯紧左右双肩齐平防右肩偏低；躯干仅微后倾，切忌靠腰大幅后仰借力。'
+          },
+          {
+            id: 'ladder_scap_depression', badge: '15', cat: 'upper',
+            name: '天梯肩胛下沉', equip: '墙面天梯的单杠', sets: '3组×8-10次', setCount: 3, restSec: 75, rest: '休60–90秒',
+            muscles: '背阔肌下部、下斜方肌', tags: ['沉肩', '圆肩矫正', '引体基础'],
+            defaultWeight: '自重', slot: '', mediaUrl: '',
+            cue: '先做成悬垂，手臂保持伸直。只把肩胛向下沉，让身体被轻轻提起一点，停顿 1 秒，再缓慢回到起始悬垂。',
+            antiError: '肘部不要弯曲，这不是引体向上。左右肩同时下沉，注意右肩不要偏低。'
+          },
+          {
+            id: 'ladder_dead_hang', badge: '16', cat: 'upper',
+            name: '天梯正握悬垂', equip: '墙面天梯的单杠', sets: '3–4组×20-40秒', setCount: 3, restSec: 90, rest: '休90秒',
+            muscles: '背阔肌、肩胛稳定肌群、握力', tags: ['肩背线条', '沉肩习惯'],
+            defaultWeight: '自重', slot: 'media/shared/dead_hang.mp4', mediaUrl: 'media/shared/dead_hang.mp4',
+            cue: '正握略宽于肩，双脚离地悬垂。肩膀不要完全松垮地挂着，保持轻微沉肩，身体不要前后摆。',
+            antiError: '不要耸肩。如果握力先撑不住，就缩短每组时间，不要改成甩动。'
+          },
+          {
+            id: 'seated_cable_row', badge: '17', cat: 'upper',
+            name: '坐姿绳索划船', equip: '拉索机低位，配直杆或 V 把', sets: '3–4组×10-12次', setCount: 3, restSec: 90, rest: '休90秒',
+            muscles: '中斜方肌、菱形肌、背阔肌', tags: ['上背厚度', '圆肩矫正'],
+            defaultWeight: '拉索中档', slot: 'media/shared/seated_cable_row.mp4', mediaUrl: 'media/shared/seated_cable_row.mp4',
+            cue: '坐直，膝盖微屈。先沉肩，再把把手拉到腹部，肩胛向后夹紧，停顿 1 秒，缓慢放回。',
+            antiError: '不要前后大幅摆动躯干。回放时肩膀可以自然前伸，但不要含胸塌腰。'
+          },
+          {
+            id: 'straight_arm_pulldown', badge: '18', cat: 'upper',
+            name: '直臂绳索下压', equip: '拉索机高位，配直杆或绳索', sets: '3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '背阔肌', tags: ['背部宽度', '背阔肌发力感'],
+            defaultWeight: '拉索轻中档', slot: 'media/shared/straight_arm_pulldown.mp4', mediaUrl: 'media/shared/straight_arm_pulldown.mp4',
+            cue: '手臂基本伸直，肘部只留一点弯曲。从肩前上方把杆压到大腿前侧，感觉腋下发力，再缓慢回到起始位置。',
+            antiError: '不要弯腰借力，也不要把动作做成三头下压。肩膀保持下沉，不要耸肩。'
+          },
+          {
+            id: 'db_lateral_raise', badge: '19', cat: 'upper',
+            name: '哑铃侧平举', equip: '一对较轻的哑铃', sets: '3–4组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '三角肌中束', tags: ['肩部侧面宽度', '肩型更圆'],
+            defaultWeight: '较轻哑铃', slot: 'media/shared/dumbbell_lateral_raise.mp4', mediaUrl: 'media/shared/dumbbell_lateral_raise.mp4',
+            cue: '身体直立，肘部微屈。把哑铃向两侧抬到与肩同高，停顿 1 秒，缓慢放下。',
+            antiError: '不要借甩腰把重量抛起来。不要耸肩。'
+          },
+          {
+            id: 'db_rear_fly', badge: '20', cat: 'upper',
+            name: '俯身哑铃反向飞鸟', equip: '一对轻哑铃，可坐在训练凳上俯身', sets: '3–4组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '三角肌后束、上背', tags: ['肩后束厚度', '圆肩矫正'],
+            defaultWeight: '轻哑铃', slot: 'media/shared/bent_over_dumbbell_reverse_fly.mp4', mediaUrl: 'media/shared/bent_over_dumbbell_reverse_fly.mp4',
+            cue: '俯身，背部平直，肘部微屈。把哑铃向两侧打开到与肩接近同高，顶端轻轻夹紧肩胛，再缓慢放下。',
+            antiError: '重量宜轻。不要靠甩动或挺腰完成，也不要做成耸肩。'
+          },
+          {
+            id: 'ladder_pullup', badge: '21', cat: 'upper',
+            name: '天梯正握引体向上', equip: '墙面天梯的单杠', sets: '3–4组×尽量完成5-8次', setCount: 3, restSec: 120, rest: '休120秒',
+            muscles: '背阔肌、大圆肌、肱二头肌', tags: ['背部宽度', '肩背线条'],
+            defaultWeight: '自重', slot: 'media/shared/pull_up.mp4', mediaUrl: 'media/shared/pull_up.mp4',
+            cue: '正握略宽于肩，先沉肩再把胸口拉向单杠，下巴过杠即可，下放时控制到手臂接近伸直。',
+            antiError: '不要甩腿借力。'
+          },
+          {
+            id: 'barbell_row', badge: '22', cat: 'upper',
+            name: '杠铃俯身划船', equip: '20kg杠铃+杠铃片', sets: '4组×8-10次', setCount: 4, restSec: 90, rest: '休90秒',
+            muscles: '中上背/背阔肌', tags: ['中上背强化', '肩胛后缩', '拉推比提升'],
+            defaultWeight: '20kg杆+片', slot: 'media/youhu/02_barbell_row.mp4', mediaUrl: 'media/youhu/02_barbell_row.mp4',
+            cue: '双脚与肩同宽微屈膝，屈髋约45°锁紧下背，将杠铃沿大腿前侧拉向下腹并夹紧肩胛。',
+            antiError: '屈髋锁紧下背，下巴微收目视斜下方绝不抬头；双手握距对称，杠铃起落保持水平。'
+          },
+          {
+            id: 'wide_elbow_row', badge: '23', cat: 'upper',
+            name: '俯身宽肘划船', equip: '杠铃或一对哑铃', sets: '3组×10-12次', setCount: 3, restSec: 90, rest: '休90秒',
+            muscles: '中下斜方肌、菱形肌', tags: ['上背厚度', '肩胛后缩'],
+            defaultWeight: '轻中重量', slot: 'media/shared/bent_over_wide_elbow_row.mp4', mediaUrl: 'media/shared/bent_over_wide_elbow_row.mp4',
+            cue: '俯身姿势同划船，但肘部向外打开约 45–70 度，把重量拉向胸口下缘，重点感受肩胛向中间收紧。',
+            antiError: '不要耸肩到耳朵。顶端是肩胛后收，不是把重量甩高。'
+          },
+          {
+            id: 'cable_one_arm_lateral', badge: '24', cat: 'upper',
+            name: '绳索单臂侧平举', equip: '拉索机低位，单手握把', sets: '每侧3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '三角肌中束', tags: ['肩部侧面宽度', '左右对称'],
+            defaultWeight: '拉索轻档', slot: 'media/shared/cable_single_arm_lateral_raise.mp4', mediaUrl: 'media/shared/cable_single_arm_lateral_raise.mp4',
+            cue: '侧身站，远离器械的手做动作。手臂微屈，把把手从体前外侧抬到肩高，缓慢回放。',
+            antiError: '身体不要侧倾借力。两侧同重同次。'
+          },
+          {
+            id: 'cable_rear_fly', badge: '25', cat: 'upper',
+            name: '俯身绳索反向飞鸟', equip: '拉索机', sets: '3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
+            muscles: '三角肌后束', tags: ['肩后束', '圆肩矫正'],
+            defaultWeight: '拉索轻档', slot: 'media/shared/cable_reverse_fly.mp4', mediaUrl: 'media/shared/cable_reverse_fly.mp4',
+            cue: '手臂微屈，把把手向后外侧打开，感受肩后侧发力，缓慢回到起始位置。',
+            antiError: '不要用腰部后仰带动。回放时保持张力，不要让配重片猛地落下。'
+          },
           ...CARDIO_EXERCISES
         ],
         modes: [
@@ -2934,6 +3270,26 @@
           {
             key: 'cardio', label: '燃脂日', shortLabel: '燃脂日', sub: '10动作暴汗', isAlt: false, isCardio: true,
             items: CARDIO_MODE_ITEMS
+          },
+
+          {
+            key: 'bodybuilding', label: '健美日', shortLabel: '健美日', sub: '肩背线条 · 不做到力竭', isAlt: false,
+            note: '每组结束还能再做 2 次，不做到力竭',
+            items: [
+              { exId: 'bb_wu_shoulder_circles', role: '热身' },
+              { exId: 'bb_wu_foam_tspine', role: '热身' },
+              { exId: 'bb_wu_yt_raise', role: '热身' },
+              { exId: 'bb_wu_scap_pushup', role: '热身' },
+              { exId: 'bb_wu_kneeling_open', role: '热身' },
+              { exId: 'bb_wu_db_er', role: '热身' },
+              { exId: 'lat_pulldown', role: '主项', setCount: 3, sets: '3组×8-12次', restSec: 90, rest: '休90秒' },
+              { exId: 'ladder_scap_depression', role: '主项', setCount: 3, sets: '3组×8-10次', restSec: 75, rest: '休60–90秒' },
+              { exId: 'ladder_dead_hang', role: '主项', setCount: 2, sets: '2组×20-40秒', restSec: 90, rest: '休90秒' },
+              { exId: 'seated_cable_row', role: '主项', setCount: 3, sets: '3组×10-12次', restSec: 90, rest: '休90秒' },
+              { exId: 'straight_arm_pulldown', role: '主项', setCount: 3, sets: '3组×12-15次', restSec: 60, rest: '休60秒' },
+              { exId: 'db_lateral_raise', role: '主项', setCount: 3, sets: '3组×12-15次', restSec: 60, rest: '休60秒' },
+              { exId: 'db_rear_fly', role: '主项', setCount: 3, sets: '3组×12-15次', restSec: 60, rest: '休60秒' }
+            ]
           },
           {
             key: 'reset', label: '每日复位', shortLabel: '每日复位', sub: '每天1-2分', isAlt: true,
@@ -2969,6 +3325,7 @@
       CHECKINS: 'couple_workout_v1_checkins',
       PLAYBACK_RATE: 'couple_workout_v1_playbackRate',
       CARDIO_PLANS: 'couple_workout_v1_cardioPlans',
+      CUSTOM_PLANS: 'couple_workout_v1_customPlans',
       HIIT_SETTINGS: 'couple_workout_v1_hiitSettings',
       PREFS: 'couple_workout_v1_prefs',
       SESSION_STARTS: 'couple_workout_v1_sessionStarts'
@@ -2982,6 +3339,8 @@
     const HIIT_REST_MAX = 300;
     const MAX_CUSTOM_HIIT_PRESETS = 3;
     const MAX_CARDIO_SLOTS = 20;
+    const MAX_CUSTOM_PLANS = 10;
+    const MAX_CUSTOM_SLOTS = 20;
     function genSlotUid() {
       return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
     }
@@ -3044,6 +3403,7 @@
       weights: readJSON(STORAGE_KEYS.WEIGHTS, { youhu: {}, liu: {} }),
       checkins: readJSON(STORAGE_KEYS.CHECKINS, { youhu: [], liu: [] }),
       cardioPlans: readJSON(STORAGE_KEYS.CARDIO_PLANS, {}),
+      customPlans: readJSON(STORAGE_KEYS.CUSTOM_PLANS, { youhu: [], liu: [] }),
       hiitSettings: readJSON(STORAGE_KEYS.HIIT_SETTINGS, {}),
       prefs: Object.assign({ soundEnabled: true, vibrationEnabled: true }, readJSON(STORAGE_KEYS.PREFS, {})),
       sessionStarts: readJSON(STORAGE_KEYS.SESSION_STARTS, {}),
@@ -3052,8 +3412,11 @@
       calBadgesExpanded: false,
       sessionTimerInterval: null,
       detailExId: null,
+      detailItemUid: null,
       detailSource: 'library',
       detailClipIdx: 0,
+      editorKind: 'cardio',
+      editingCustomPlanId: null,
       playbackRate: readPlaybackRate(),
       calYear: todayObj.getFullYear(),
       calMonth: todayObj.getMonth(),
@@ -3165,6 +3528,88 @@
       writeJSON(STORAGE_KEYS.CARDIO_PLANS, state.cardioPlans);
       if (state.hiitStep >= state.cardioPlans[userId].length) state.hiitStep = 0;
     }
+    function genCustomPlanId() {
+      return 'cp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+    function sanitizeCustomPlans(userId, raw) {
+      const user = USERS[userId] || getUser();
+      const validIds = new Set(user.exercises.map(e => e.id));
+      const list = Array.isArray(raw) ? raw : [];
+      const cleaned = [];
+      const seen = new Set();
+      for (const p of list) {
+        if (!p || typeof p !== 'object') continue;
+        let id = (typeof p.id === 'string' && p.id.indexOf('cp_') === 0) ? p.id : genCustomPlanId();
+        if (seen.has(id)) id = genCustomPlanId();
+        seen.add(id);
+        const name = String(p.name || '自定义计划').trim().slice(0, 16) || '自定义计划';
+        const items = Array.isArray(p.items) ? p.items.filter(it => it && validIds.has(it.exId)).map((it, idx) => ({
+          uid: (typeof it.uid === 'string' && it.uid) ? it.uid : `cp_mig_${idx}_${it.exId}`,
+          exId: it.exId,
+          role: it.role || ''
+        })).slice(0, MAX_CUSTOM_SLOTS) : [];
+        cleaned.push({ id, name, items });
+        if (cleaned.length >= MAX_CUSTOM_PLANS) break;
+      }
+      return cleaned;
+    }
+    function getUserCustomPlans(userId) {
+      if (!state.customPlans || typeof state.customPlans !== 'object') state.customPlans = { youhu: [], liu: [] };
+      const cleaned = sanitizeCustomPlans(userId, state.customPlans[userId]);
+      state.customPlans[userId] = cleaned;
+      return cleaned;
+    }
+    function saveUserCustomPlans(userId, plans) {
+      if (!state.customPlans || typeof state.customPlans !== 'object') state.customPlans = { youhu: [], liu: [] };
+      state.customPlans[userId] = sanitizeCustomPlans(userId, plans);
+      writeJSON(STORAGE_KEYS.CUSTOM_PLANS, state.customPlans);
+    }
+    function getCustomPlanById(userId, planId) {
+      return getUserCustomPlans(userId).find(p => p.id === planId) || null;
+    }
+    function customPlanToMode(plan) {
+      const items = Array.isArray(plan.items) ? plan.items : [];
+      return {
+        key: plan.id,
+        label: plan.name,
+        shortLabel: plan.name,
+        sub: `${items.length} 个自选动作 · 按组打卡`,
+        isAlt: false,
+        isCustom: true,
+        items
+      };
+    }
+    function getAllModes(user) {
+      return user.modes.concat(getUserCustomPlans(user.id).map(customPlanToMode));
+    }
+    function getItemSetCount(item, ex) {
+      const n = parseInt(item && item.setCount, 10);
+      if (Number.isFinite(n) && n > 0) return n;
+      return (ex && ex.setCount) ? ex.setCount : 1;
+    }
+    function getItemRestSec(item, ex) {
+      const n = parseInt(item && item.restSec, 10);
+      if (Number.isFinite(n) && n > 0) return n;
+      return (ex && ex.restSec) ? ex.restSec : 60;
+    }
+    function getItemSetsLabel(item, ex) {
+      return (item && typeof item.sets === 'string' && item.sets) ? item.sets : (ex ? ex.sets : '');
+    }
+    function getItemRestLabel(item, ex) {
+      return (item && typeof item.rest === 'string' && item.rest) ? item.rest : (ex ? ex.rest : '');
+    }
+    function findWorkoutItem(user, mode, exId, uid) {
+      const items = getModeItems(user, mode);
+      if (uid) {
+        const byUid = items.find(it => it.uid === uid);
+        if (byUid) return byUid;
+      }
+      if (state.detailItemUid) {
+        const byDetail = items.find(it => it.uid === state.detailItemUid && (!exId || it.exId === exId));
+        if (byDetail) return byDetail;
+      }
+      return items.find(it => it.exId === exId) || null;
+    }
     function getModeItems(user, mode) {
       if (mode.isCardio) {
         return getCardioPlan(user.id).map(slot => {
@@ -3174,11 +3619,19 @@
           return { uid: slot.uid, exId: slot.exId, role };
         });
       }
-      return mode.items.map(it => ({ ...it, uid: it.exId }));
+      if (mode.isCustom) {
+        const validIds = new Set(user.exercises.map(e => e.id));
+        return (mode.items || []).filter(it => it && validIds.has(it.exId)).map(it => {
+          const ex = getExById(user, it.exId);
+          const role = it.role || (user.categories[ex.cat] ? user.categories[ex.cat].label : '动作');
+          return { uid: it.uid, exId: it.exId, role };
+        });
+      }
+      return (mode.items || []).map(it => ({ ...it, uid: it.uid || it.exId }));
     }
     function getCurrentMode(user) {
       const key = state.modes[user.id];
-      return user.modes.find(m => m.key === key) || user.modes[0];
+      return getAllModes(user).find(m => m.key === key) || user.modes[0];
     }
     function ensureUserBuckets(userId) {
       if (!state.sets[userId]) state.sets[userId] = {};
@@ -3276,7 +3729,7 @@
       }
       const totalDone = Math.max(0, parseInt(c && c.completedCount, 10) || 0);
       if (totalDone <= 0) return { items: [], estimated: false };
-      const mode = user.modes.find(m => m.key === (c && c.mode));
+      const mode = getAllModes(user).find(m => m.key === (c && c.mode));
       if (!mode) return { items: [], estimated: false };
       const tplItems = mode.isCardio ? CARDIO_MODE_ITEMS : (mode.items || []);
       if (!tplItems.length) return { items: [], estimated: false };
@@ -3734,13 +4187,16 @@
         btn.classList.toggle('active', parseInt(btn.dataset.preset, 10) === sec);
       });
     }
-    function getNonCardioSetStatus(user, mode, ex) {
-      const setKey = `${mode.key}_${ex.id}`;
+    function getNonCardioSetStatus(user, mode, ex, item) {
+      const slot = item || findWorkoutItem(user, mode, ex.id);
+      const setCount = getItemSetCount(slot, ex);
+      const uid = (slot && slot.uid) ? slot.uid : ex.id;
+      const setKey = `${mode.key}_${uid}`;
       const rawArr = Array.isArray(state.sets[user.id] && state.sets[user.id][setKey]) ? state.sets[user.id][setKey] : [];
-      const doneArr = Array.from(new Set(rawArr.filter(i => Number.isInteger(i) && i >= 0 && i < ex.setCount))).sort((a, b) => a - b);
+      const doneArr = Array.from(new Set(rawArr.filter(i => Number.isInteger(i) && i >= 0 && i < setCount))).sort((a, b) => a - b);
       const doneSet = new Set(doneArr);
       let nextIdx = -1;
-      for (let i = 0; i < ex.setCount; i++) {
+      for (let i = 0; i < setCount; i++) {
         if (!doneSet.has(i)) {
           nextIdx = i;
           break;
@@ -3750,10 +4206,11 @@
         setKey,
         doneArr,
         doneCount: doneArr.length,
-        totalSets: ex.setCount,
+        totalSets: setCount,
         nextIdx,
-        nextSetNum: nextIdx >= 0 ? nextIdx + 1 : ex.setCount,
-        isAllDone: nextIdx === -1
+        nextSetNum: nextIdx >= 0 ? nextIdx + 1 : setCount,
+        isAllDone: nextIdx === -1,
+        restSec: getItemRestSec(slot, ex)
       };
     }
     function getCardioSlotStatus(user, slot) {
@@ -3806,16 +4263,18 @@
       const user = getUser();
       const mode = getCurrentMode(user);
       const ex = getExById(user, state.detailExId);
+      const slot = (state.detailSource === 'workout' && !mode.isCardio) ? findWorkoutItem(user, mode, ex.id, state.detailItemUid) : null;
+      const restSec = getItemRestSec(slot, ex);
       if (state.detailSource === 'workout' && !mode.isCardio) {
-        const info = getNonCardioSetStatus(user, mode, ex);
+        const info = getNonCardioSetStatus(user, mode, ex, slot);
         if (!info.isAllDone) {
-          btn.textContent = `✓ 完成第 ${info.nextSetNum} 组 · 休息 ${ex.restSec}s`;
+          btn.textContent = `✓ 完成第 ${info.nextSetNum} 组 · 休息 ${restSec}s`;
           btn.className = 'detail-rest-cta' + (mode.isAlt ? ' is-alt' : '');
           btn.dataset.restAction = 'guided';
           return;
         }
       }
-      btn.textContent = `⏱ 开始休息 ${ex.restSec}s`;
+      btn.textContent = `⏱ 开始休息 ${restSec}s`;
       btn.className = 'detail-rest-cta is-manual';
       btn.dataset.restAction = 'manual';
     }
@@ -3908,7 +4367,7 @@
         if (state.activeSubpage !== 'detail' || state.detailExId !== ctx.exId) {
           state.activeTab = 'workout';
           state.workoutView = 'session';
-          openDetailPage(ctx.exId, 'workout', { autoFromRest: true });
+          openDetailPage(ctx.exId, 'workout', { autoFromRest: true, itemUid: ctx.itemUid });
         } else {
           renderDetailPage();
         }
@@ -3937,7 +4396,7 @@
         startNativeBgTimer(nextSec, title, buildRestBgCues(ctx));
         if (ctx && !ctx.isExerciseDone && ctx.userId === state.activeUser) {
           if (nextSec === 5) {
-            openDetailPage(ctx.exId, 'workout', { autoFromRest: true });
+            openDetailPage(ctx.exId, 'workout', { autoFromRest: true, itemUid: ctx.itemUid });
             triggerHaptics('tick');
             speakHiitVoice(`${HIIT_VOICE_CUES.prepLead}，${HIIT_VOICE_CUES.digits[5]}`, { rate: 1.15, fallbackBeepSec: 5 });
           } else if (nextSec === 6) {
@@ -3965,7 +4424,7 @@
           speakHiitVoice(HIIT_VOICE_CUES.prepLead);
         } else if (rem === 5) {
           if (state.activeSubpage !== 'detail' || state.detailExId !== ctx.exId) {
-            openDetailPage(ctx.exId, 'workout', { autoFromRest: true });
+            openDetailPage(ctx.exId, 'workout', { autoFromRest: true, itemUid: ctx.itemUid });
           }
           if (state.timerInitial <= 5) {
             triggerHaptics('tick');
@@ -3986,7 +4445,7 @@
           playTimerFeedback('go');
           speakHiitVoice(HIIT_VOICE_CUES.startWork);
           if (state.activeSubpage !== 'detail' || state.detailExId !== exId) {
-            openDetailPage(exId, 'workout', { autoFromRest: true });
+            openDetailPage(exId, 'workout', { autoFromRest: true, itemUid: ctx.itemUid });
           } else {
             renderDetailPage();
           }
@@ -5388,8 +5847,12 @@
       catBadge.className = `cat-badge ${cat.badgeClass}`;
       document.getElementById('detailTitle').textContent = `${ex.badge}. ${ex.name}`;
       document.getElementById('detailEquip').textContent = ex.equip;
-      document.getElementById('detailSets').textContent = ex.sets;
-      document.getElementById('detailRest').textContent = ex.rest;
+      const detailMode = getCurrentMode(user);
+      const detailSlot = (state.detailSource === 'workout' && !detailMode.isCardio)
+        ? findWorkoutItem(user, detailMode, ex.id, state.detailItemUid)
+        : null;
+      document.getElementById('detailSets').textContent = getItemSetsLabel(detailSlot, ex);
+      document.getElementById('detailRest').textContent = getItemRestLabel(detailSlot, ex);
       document.getElementById('detailMuscles').textContent = ex.muscles;
       document.getElementById('detailTags').innerHTML = ex.tags.map(t => `<span class="target-tag">${escapeHtml(t)}</span>`).join('');
       document.getElementById('detailCue').textContent = ex.cue;
@@ -5401,6 +5864,8 @@
       if (!document.getElementById('mediaLightbox').classList.contains('hidden')) closeMediaLightbox();
       state.detailExId = exId;
       state.detailSource = source;
+      state.detailItemUid = (source === 'workout' && opts.itemUid) ? opts.itemUid : (source === 'workout' ? (state.detailItemUid || null) : null);
+      if (source !== 'workout') state.detailItemUid = null;
       state.detailClipIdx = 0;
       if (state.activeSubpage === 'detail') {
         renderDetailPage();
@@ -5431,9 +5896,10 @@
       let done = 0; let total = 0;
       getModeItems(user, mode).forEach(item => {
         const ex = getExById(user, item.exId);
-        total += ex.setCount;
+        const setCount = mode.isCardio ? (ex.setCount || 3) : getItemSetCount(item, ex);
+        total += setCount;
         const arr = bucket[`${mode.key}_${item.uid}`] || [];
-        done += arr.filter(i => i >= 0 && i < ex.setCount).length;
+        done += arr.filter(i => i >= 0 && i < setCount).length;
       });
       return { done, total };
     }
@@ -5460,15 +5926,16 @@
       }
       const listEl = document.getElementById('modePickerList');
       if (!listEl) return;
-      listEl.innerHTML = user.modes.map(m => {
-        const variantCls = m.isCardio ? 'is-cardio' : (m.isAlt ? 'is-alt' : '');
+      const modes = getAllModes(user);
+      listEl.innerHTML = modes.map(m => {
+        const variantCls = m.isCardio ? 'is-cardio' : (m.isAlt ? 'is-alt' : (m.isCustom ? 'is-custom' : ''));
         const fillVariant = m.isCardio ? 'cardio' : (m.isAlt ? 'alt' : '');
         const subText = m.isCardio ? `${getCardioPlan(user.id).length} 动作自由编排 · 语音跟练` : m.sub;
         const { done, total } = getModeProgress(user, m);
         const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         const unitLabel = m.isCardio ? '轮次' : '组';
         const statusText = done === 0 ? `未开始（共 ${total} ${unitLabel}）` : (done >= total ? `已全部完成 🎉 (${done}/${total})` : `进行中 ${done}/${total} ${unitLabel} · ${pct}%`);
-        return `
+        const cardHtml = `
           <button data-pick-mode="${escapeHtml(m.key)}" class="mode-picker-card ${variantCls}" type="button">
             <div class="mp-head">
               <div class="mp-titles">
@@ -5485,6 +5952,16 @@
               <span class="mono">${pct}%</span>
             </div>
           </button>
+        `;
+        if (!m.isCustom) return cardHtml;
+        return `
+          <div class="mp-custom-wrap">
+            ${cardHtml}
+            <div class="mp-custom-ops">
+              <button data-rename-plan="${escapeHtml(m.key)}" class="mp-custom-op" type="button">改名</button>
+              <button data-delete-plan="${escapeHtml(m.key)}" class="mp-custom-op del" type="button">删除</button>
+            </div>
+          </div>
         `;
       }).join('');
       listEl.querySelectorAll('[data-pick-mode]').forEach(btn => {
@@ -5503,6 +5980,26 @@
           window.scrollTo(0, 0);
         });
       });
+      listEl.querySelectorAll('[data-rename-plan]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          renameCustomPlan(user.id, btn.dataset.renamePlan);
+        });
+      });
+      listEl.querySelectorAll('[data-delete-plan]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteCustomPlan(user.id, btn.dataset.deletePlan);
+        });
+      });
+      const createBtn = document.getElementById('btnCreateCustomPlan');
+      if (createBtn) {
+        const customCount = getUserCustomPlans(user.id).length;
+        createBtn.disabled = customCount >= MAX_CUSTOM_PLANS;
+        createBtn.textContent = customCount >= MAX_CUSTOM_PLANS
+          ? `自定义计划已满 ${MAX_CUSTOM_PLANS} 个`
+          : `＋ 新建自定义计划（${customCount}/${MAX_CUSTOM_PLANS}）`;
+      }
     }
 
     function renderWorkoutTab() {
@@ -5527,7 +6024,16 @@
 
       document.getElementById('restTimerCard').classList.toggle('hidden', !!mode.isCardio);
       document.getElementById('hiitTimerCard').classList.toggle('hidden', !mode.isCardio);
-      document.getElementById('btnEditCardio').classList.toggle('hidden', !mode.isCardio);
+      const editBtn = document.getElementById('btnEditCardio');
+      const canEditPlan = !!(mode.isCardio || mode.isCustom);
+      editBtn.classList.toggle('hidden', !canEditPlan);
+      editBtn.textContent = '编排动作';
+      const noteEl = document.getElementById('sessionPlanNote');
+      if (noteEl) {
+        const noteText = mode.note || (mode.isCustom ? '从自己的动作库编排动作，按组打卡并使用组间休息计时。' : '');
+        noteEl.textContent = noteText;
+        noteEl.classList.toggle('hidden', !noteText);
+      }
       if (mode.isCardio) updateHiitUI();
 
       const { done, total } = getModeProgress(user, mode);
@@ -5549,24 +6055,27 @@
       const renderWorkoutCardHTML = (item, itemIdx, isCompletedCard = false) => {
         const ex = getExById(user, item.exId);
         const setKey = `${mode.key}_${item.uid}`;
-        const noteKey = mode.isCardio ? item.uid : ex.id;
+        const noteKey = (mode.isCardio || mode.isCustom) ? item.uid : ex.id;
+        const setCount = mode.isCardio ? (ex.setCount || 3) : getItemSetCount(item, ex);
+        const restSec = getItemRestSec(item, ex);
+        const setsLabel = mode.isCardio ? ex.sets : getItemSetsLabel(item, ex);
         const doneArr = state.sets[user.id][setKey] || [];
         const weightVal = state.weights[user.id][noteKey] || '';
         const actionBtn = mode.isCardio
           ? `<button data-hiit-step="${itemIdx}" class="rest-chip cardio" type="button">从此段开练</button>`
-          : `<button data-rest="${ex.restSec}" class="rest-chip ${variant}" type="button">休${ex.restSec}s</button>`;
+          : `<button data-rest="${restSec}" class="rest-chip ${variant}" type="button">休${restSec}s</button>`;
         const displayTitle = mode.isCardio
           ? `第${itemIdx + 1}段 · ${ex.name}`
-          : `${ex.badge}. ${ex.name}`;
+          : (mode.isCustom ? `${itemIdx + 1}. ${ex.name}` : `${ex.badge}. ${ex.name}`);
         return `
           <div class="workout-card${isCompletedCard ? ' is-completed' : ''}">
-            <button data-open-detail="${ex.id}" class="w-header-btn" type="button">
+            <button data-open-detail="${ex.id}" data-open-uid="${escapeHtml(item.uid)}" class="w-header-btn" type="button">
               <div class="w-header-main">
                 <div class="w-title-row">
                   <span class="role-chip ${variant}">${escapeHtml(item.role)}</span>
                   <h3 class="w-name">${escapeHtml(displayTitle)}</h3>
                 </div>
-                <div class="w-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)}</div>
+                <div class="w-meta">${escapeHtml(setsLabel)} · ${escapeHtml(ex.equip)}</div>
               </div>
               <span class="w-chevron">详情 ›</span>
             </button>
@@ -5578,7 +6087,7 @@
 
             <div class="sets-row">
               <div class="set-circles">
-                ${Array.from({ length: ex.setCount }).map((_, idx) => {
+                ${Array.from({ length: setCount }).map((_, idx) => {
                   const isDone = doneArr.includes(idx);
                   const doneCls = isDone ? (mode.isCardio ? 'done-cardio' : (mode.isAlt ? 'done-alt' : 'done')) : '';
                   const label = isDone ? '✓' : (mode.isCardio ? `第${idx + 1}轮` : `第${idx + 1}`);
@@ -5596,11 +6105,19 @@
       items.forEach((item, itemIdx) => {
         const isDone = mode.isCardio
           ? getCardioSlotStatus(user, item).isAllDone
-          : getNonCardioSetStatus(user, mode, getExById(user, item.exId)).isAllDone;
+          : getNonCardioSetStatus(user, mode, getExById(user, item.exId), item).isAllDone;
         if (isDone) completedEntries.push({ item, itemIdx });
         else pendingEntries.push({ item, itemIdx });
       });
       let html = pendingEntries.map(({ item, itemIdx }) => renderWorkoutCardHTML(item, itemIdx, false)).join('');
+      if (items.length === 0) {
+        html += `
+          <div class="all-done-card">
+            <div class="all-done-title">这个计划还没有动作</div>
+            <div class="all-done-sub">点击上方「编排动作」，从自己的动作库添加</div>
+          </div>
+        `;
+      }
       if (pendingEntries.length === 0 && completedEntries.length > 0) {
         html += `
           <div class="all-done-card">
@@ -5632,7 +6149,7 @@
       }
 
       list.querySelectorAll('[data-open-detail]').forEach(btn => {
-        btn.addEventListener('click', () => openDetailPage(btn.dataset.openDetail, 'workout'));
+        btn.addEventListener('click', () => openDetailPage(btn.dataset.openDetail, 'workout', { itemUid: btn.dataset.openUid }));
       });
       list.querySelectorAll('.weight-input').forEach(inp => {
         const save = () => {
@@ -5671,32 +6188,65 @@
       });
     }
 
+    function getEditorPlanState(user) {
+      const isCustom = state.editorKind === 'custom';
+      const maxSlots = isCustom ? MAX_CUSTOM_SLOTS : MAX_CARDIO_SLOTS;
+      const minSlots = isCustom ? 0 : 1;
+      let plan = [];
+      if (isCustom) {
+        const custom = getCustomPlanById(user.id, state.editingCustomPlanId);
+        plan = custom ? custom.items.slice() : [];
+      } else {
+        plan = getCardioPlan(user.id);
+      }
+      return { isCustom, maxSlots, minSlots, plan };
+    }
+    function saveEditorPlan(user, next) {
+      if (state.editorKind === 'custom') {
+        const plans = getUserCustomPlans(user.id).map(p => p.id === state.editingCustomPlanId ? { ...p, items: next.slice(0, MAX_CUSTOM_SLOTS) } : p);
+        saveUserCustomPlans(user.id, plans);
+        return;
+      }
+      saveCardioPlan(user.id, next);
+    }
     function renderCardioEditorPage() {
       const user = getUser();
-      const plan = getCardioPlan(user.id);
-      document.getElementById('cardioEditorTitle').textContent = `${user.name} · 编排燃脂动作`;
-      document.getElementById('cardioEditorCount').textContent = `${plan.length} / ${MAX_CARDIO_SLOTS} 项`;
+      const { isCustom, maxSlots, minSlots, plan } = getEditorPlanState(user);
+      const customPlan = isCustom ? getCustomPlanById(user.id, state.editingCustomPlanId) : null;
+      document.getElementById('btnCardioEditorBack').textContent = isCustom
+        ? `‹ ${customPlan ? customPlan.name : '自定义计划'}`
+        : '‹ 燃脂日';
+      document.getElementById('cardioEditorTitle').textContent = isCustom
+        ? `${user.name} · 编排「${customPlan ? customPlan.name : '自定义计划'}」`
+        : `${user.name} · 编排燃脂动作`;
+      document.getElementById('cardioEditorCount').textContent = `${plan.length} / ${maxSlots} 项`;
+      const resetBtn = document.getElementById('btnCardioResetDefault');
+      if (resetBtn) resetBtn.classList.toggle('hidden', isCustom);
 
       const listEl = document.getElementById('cardioEditorList');
-      listEl.innerHTML = plan.map((slot, idx) => {
-        const ex = getExById(user, slot.exId);
-        const cat = user.categories[ex.cat] || { label: '' };
-        return `
-          <div class="editor-row">
-            <span class="editor-idx">#${idx + 1}</span>
-            <div class="editor-info">
-              <div class="editor-name">${escapeHtml(ex.name)}</div>
-              <div class="editor-sub">${escapeHtml(cat.label)} · ${escapeHtml(ex.equip)}</div>
+      if (plan.length === 0) {
+        listEl.innerHTML = `<p class="settings-note" style="text-align:left;padding:0;">还没有动作，从下方动作库添加。同一动作可以重复添加。</p>`;
+      } else {
+        listEl.innerHTML = plan.map((slot, idx) => {
+          const ex = getExById(user, slot.exId);
+          const cat = user.categories[ex.cat] || { label: '' };
+          return `
+            <div class="editor-row">
+              <span class="editor-idx">#${idx + 1}</span>
+              <div class="editor-info">
+                <div class="editor-name">${escapeHtml(ex.name)}</div>
+                <div class="editor-sub">${escapeHtml(cat.label)} · ${escapeHtml(ex.equip)}</div>
+              </div>
+              <div class="editor-ops">
+                <button data-ed-up="${idx}" class="ed-op-btn" type="button" aria-label="上移" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                <button data-ed-down="${idx}" class="ed-op-btn" type="button" aria-label="下移" ${idx === plan.length - 1 ? 'disabled' : ''}>↓</button>
+                <button data-ed-dup="${idx}" class="ed-op-btn" type="button" ${plan.length >= maxSlots ? 'disabled' : ''}>复制</button>
+                <button data-ed-del="${idx}" class="ed-op-btn del" type="button" aria-label="删除" ${plan.length <= minSlots ? 'disabled' : ''}>×</button>
+              </div>
             </div>
-            <div class="editor-ops">
-              <button data-ed-up="${idx}" class="ed-op-btn" type="button" aria-label="上移" ${idx === 0 ? 'disabled' : ''}>↑</button>
-              <button data-ed-down="${idx}" class="ed-op-btn" type="button" aria-label="下移" ${idx === plan.length - 1 ? 'disabled' : ''}>↓</button>
-              <button data-ed-dup="${idx}" class="ed-op-btn" type="button" ${plan.length >= MAX_CARDIO_SLOTS ? 'disabled' : ''}>复制</button>
-              <button data-ed-del="${idx}" class="ed-op-btn del" type="button" aria-label="删除" ${plan.length <= 1 ? 'disabled' : ''}>×</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
 
       listEl.querySelectorAll('[data-ed-up]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -5704,7 +6254,7 @@
           if (i <= 0) return;
           const next = [...plan];
           [next[i - 1], next[i]] = [next[i], next[i - 1]];
-          saveCardioPlan(user.id, next);
+          saveEditorPlan(user, next);
           renderCardioEditorPage();
         });
       });
@@ -5714,29 +6264,29 @@
           if (i >= plan.length - 1) return;
           const next = [...plan];
           [next[i], next[i + 1]] = [next[i + 1], next[i]];
-          saveCardioPlan(user.id, next);
+          saveEditorPlan(user, next);
           renderCardioEditorPage();
         });
       });
       listEl.querySelectorAll('[data-ed-dup]').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (plan.length >= MAX_CARDIO_SLOTS) return;
+          if (plan.length >= maxSlots) return;
           const i = parseInt(btn.dataset.edDup, 10);
           const src = plan[i];
           const next = [...plan];
           next.splice(i + 1, 0, { uid: genSlotUid(), exId: src.exId, role: src.role || '' });
-          saveCardioPlan(user.id, next);
+          saveEditorPlan(user, next);
           renderCardioEditorPage();
           showToast('已复制该动作到下一格');
         });
       });
       listEl.querySelectorAll('[data-ed-del]').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (plan.length <= 1) return;
+          if (plan.length <= minSlots) return;
           const i = parseInt(btn.dataset.edDel, 10);
           const next = [...plan];
           next.splice(i, 1);
-          saveCardioPlan(user.id, next);
+          saveEditorPlan(user, next);
           renderCardioEditorPage();
         });
       });
@@ -5770,14 +6320,14 @@
 
       poolEl.querySelectorAll('[data-ed-add]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const curPlan = getCardioPlan(user.id);
-          if (curPlan.length >= MAX_CARDIO_SLOTS) {
-            showToast(`最多编排 ${MAX_CARDIO_SLOTS} 项动作`);
+          const cur = getEditorPlanState(user);
+          if (cur.plan.length >= cur.maxSlots) {
+            showToast(`最多编排 ${cur.maxSlots} 项动作`);
             return;
           }
           const ex = getExById(user, btn.dataset.edAdd);
-          const next = [...curPlan, { uid: genSlotUid(), exId: ex.id, role: '' }];
-          saveCardioPlan(user.id, next);
+          const next = [...cur.plan, { uid: genSlotUid(), exId: ex.id, role: '' }];
+          saveEditorPlan(user, next);
           renderCardioEditorPage();
           showToast(`已添加「${ex.name}」（共 ${next.length} 项）`, 'success');
         });
@@ -5786,8 +6336,69 @@
 
     function openCardioEditorPage() {
       pauseHiitIfRunning();
+      state.editorKind = 'cardio';
+      state.editingCustomPlanId = null;
       renderCardioEditorPage();
       openSubpage('cardio-editor');
+    }
+    function openCustomPlanEditor(planId) {
+      const user = getUser();
+      const plan = getCustomPlanById(user.id, planId || state.modes[user.id]);
+      if (!plan) {
+        showToast('未找到这个自定义计划');
+        return;
+      }
+      state.editorKind = 'custom';
+      state.editingCustomPlanId = plan.id;
+      state.modes[user.id] = plan.id;
+      state.workoutView = 'session';
+      writeJSON(STORAGE_KEYS.MODES, state.modes);
+      renderCardioEditorPage();
+      openSubpage('cardio-editor');
+    }
+    function promptPlanName(defaultName) {
+      const raw = window.prompt('计划名称', defaultName || '自定义计划');
+      if (raw === null) return null;
+      const name = String(raw).trim().slice(0, 16);
+      return name || null;
+    }
+    function createCustomPlan() {
+      const user = getUser();
+      const plans = getUserCustomPlans(user.id);
+      if (plans.length >= MAX_CUSTOM_PLANS) {
+        showToast(`每人最多 ${MAX_CUSTOM_PLANS} 个自定义计划`);
+        return;
+      }
+      const name = promptPlanName('自定义计划');
+      if (!name) return;
+      const plan = { id: genCustomPlanId(), name, items: [] };
+      saveUserCustomPlans(user.id, plans.concat([plan]));
+      showToast(`已新建「${name}」`, 'success');
+      openCustomPlanEditor(plan.id);
+    }
+    function renameCustomPlan(userId, planId) {
+      const plans = getUserCustomPlans(userId);
+      const plan = plans.find(p => p.id === planId);
+      if (!plan) return;
+      const name = promptPlanName(plan.name);
+      if (!name) return;
+      saveUserCustomPlans(userId, plans.map(p => p.id === planId ? { ...p, name } : p));
+      renderWorkoutTab();
+      showToast(`已改名为「${name}」`, 'success');
+    }
+    function deleteCustomPlan(userId, planId) {
+      const plans = getUserCustomPlans(userId);
+      const plan = plans.find(p => p.id === planId);
+      if (!plan) return;
+      if (!window.confirm(`删除自定义计划「${plan.name}」？`)) return;
+      saveUserCustomPlans(userId, plans.filter(p => p.id !== planId));
+      if (state.modes[userId] === planId) {
+        state.modes[userId] = USERS[userId].modes[0].key;
+        writeJSON(STORAGE_KEYS.MODES, state.modes);
+      }
+      if (state.editingCustomPlanId === planId) state.editingCustomPlanId = null;
+      renderWorkoutTab();
+      showToast(`已删除「${plan.name}」`);
     }
 
     /* =========================================================================
@@ -5920,6 +6531,7 @@
           weights: state.weights,
           checkins: state.checkins,
           cardioPlans: state.cardioPlans,
+          customPlans: state.customPlans,
           hiitSettings: state.hiitSettings,
           prefs: state.prefs
         }
@@ -6028,6 +6640,15 @@
         writeJSON(STORAGE_KEYS.CHECKINS, state.checkins);
       }
       if (d.cardioPlans && typeof d.cardioPlans === 'object') { state.cardioPlans = d.cardioPlans; writeJSON(STORAGE_KEYS.CARDIO_PLANS, state.cardioPlans); }
+      if (d.customPlans && typeof d.customPlans === 'object') {
+        state.customPlans = {
+          youhu: sanitizeCustomPlans('youhu', d.customPlans.youhu),
+          liu: sanitizeCustomPlans('liu', d.customPlans.liu)
+        };
+      } else {
+        state.customPlans = { youhu: [], liu: [] };
+      }
+      writeJSON(STORAGE_KEYS.CUSTOM_PLANS, state.customPlans);
       if (d.hiitSettings && typeof d.hiitSettings === 'object') { state.hiitSettings = d.hiitSettings; writeJSON(STORAGE_KEYS.HIIT_SETTINGS, state.hiitSettings); }
       if (d.prefs && typeof d.prefs === 'object') { state.prefs = Object.assign({ soundEnabled: true, vibrationEnabled: true }, d.prefs); writeJSON(STORAGE_KEYS.PREFS, state.prefs); }
       ensureUserBuckets('youhu');
@@ -6632,7 +7253,7 @@
         if (state.timerRunning && state.timerContext && !state.timerContext.isExerciseDone && state.timerContext.userId === state.activeUser) {
           state.activeTab = 'workout';
           state.workoutView = 'session';
-          openDetailPage(state.timerContext.exId, 'workout', { autoFromRest: true });
+          openDetailPage(state.timerContext.exId, 'workout', { autoFromRest: true, itemUid: state.timerContext.itemUid });
           return;
         }
         state.workoutView = 'session';
@@ -6753,16 +7374,19 @@
         if (action === 'guided' && state.detailSource === 'workout' && !mode.isCardio) {
           ensureUserBuckets(user.id);
           ensureSessionStarted(user.id, mode.key);
-          const info = getNonCardioSetStatus(user, mode, ex);
+          const slot = findWorkoutItem(user, mode, ex.id, state.detailItemUid);
+          const restSec = getItemRestSec(slot, ex);
+          const info = getNonCardioSetStatus(user, mode, ex, slot);
           if (!info.isAllDone) {
             const nextArr = [...info.doneArr, info.nextIdx];
             state.sets[user.id][info.setKey] = nextArr;
             writeJSON(STORAGE_KEYS.SETS, state.sets);
-            const after = getNonCardioSetStatus(user, mode, ex);
+            const after = getNonCardioSetStatus(user, mode, ex, slot);
             const ctx = {
               userId: user.id,
               modeKey: mode.key,
               exId: ex.id,
+              itemUid: slot ? slot.uid : ex.id,
               exName: ex.name,
               completedSets: after.doneCount,
               totalSets: after.totalSets,
@@ -6771,19 +7395,21 @@
             };
             if (after.isAllDone) {
               closeSubpage({ autoFromRest: true, scrollTop: true });
-              startTimer(ex.restSec, ctx);
-              showToast(`已完成「${ex.name}」全部 ${after.totalSets} 组，休息 ${ex.restSec} 秒`, 'success');
+              startTimer(restSec, ctx);
+              showToast(`已完成「${ex.name}」全部 ${after.totalSets} 组，休息 ${restSec} 秒`, 'success');
             } else {
               // 留在当前动作详情页原地倒计时，直到全部组数完成后才自动返回
-              startTimer(ex.restSec, ctx);
-              showToast(`已完成第 ${info.nextSetNum}/${after.totalSets} 组，休 ${ex.restSec}s 后进入第 ${after.nextSetNum} 组`);
+              startTimer(restSec, ctx);
+              showToast(`已完成第 ${info.nextSetNum}/${after.totalSets} 组，休 ${restSec}s 后进入第 ${after.nextSetNum} 组`);
             }
             return;
           }
         }
 
-        startTimer(ex.restSec, null);
-        showToast(`已开始 ${ex.restSec} 秒组间休息`);
+        const manualSlot = (state.detailSource === 'workout') ? findWorkoutItem(user, mode, ex.id, state.detailItemUid) : null;
+        const manualRest = getItemRestSec(manualSlot, ex);
+        startTimer(manualRest, null);
+        showToast(`已开始 ${manualRest} 秒组间休息`);
       });
       document.getElementById('btnDetailRestMinus').addEventListener('click', () => { unlockAudio(); adjustRestTimer(-15); });
       document.getElementById('btnDetailRestPlus').addEventListener('click', () => { unlockAudio(); adjustRestTimer(15); });
@@ -6800,9 +7426,15 @@
       document.getElementById('btnDetailNext').addEventListener('click', () => stepDetailExercise(1));
 
       // 燃脂动作自由编排子页
-      document.getElementById('btnEditCardio').addEventListener('click', openCardioEditorPage);
+      document.getElementById('btnEditCardio').addEventListener('click', () => {
+        const mode = getCurrentMode(getUser());
+        if (mode.isCustom) openCustomPlanEditor(mode.key);
+        else openCardioEditorPage();
+      });
+      document.getElementById('btnCreateCustomPlan').addEventListener('click', createCustomPlan);
       document.getElementById('btnCardioEditorBack').addEventListener('click', () => closeSubpage());
       document.getElementById('btnCardioResetDefault').addEventListener('click', () => {
+        if (state.editorKind === 'custom') return;
         const user = getUser();
         saveCardioPlan(user.id, createDefaultCardioPlan());
         renderCardioEditorPage();
@@ -6963,9 +7595,10 @@
         getModeItems(user, mode).forEach(item => {
           const ex = getExById(user, item.exId);
           const arr = Array.isArray(state.sets[user.id][`${mode.key}_${item.uid}`]) ? state.sets[user.id][`${mode.key}_${item.uid}`] : [];
-          const doneSets = new Set(arr.filter(i => Number.isInteger(i) && i >= 0 && i < ex.setCount)).size;
+          const setCount = mode.isCardio ? (ex.setCount || 3) : getItemSetCount(item, ex);
+          const doneSets = new Set(arr.filter(i => Number.isInteger(i) && i >= 0 && i < setCount)).size;
           if (doneSets <= 0) return;
-          const noteKey = mode.isCardio ? item.uid : ex.id;
+          const noteKey = (mode.isCardio || mode.isCustom) ? item.uid : ex.id;
           const weight = String((state.weights[user.id] && state.weights[user.id][noteKey]) || '').trim();
           if (exMap.has(ex.id)) {
             const cur = exMap.get(ex.id);
@@ -7039,8 +7672,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.5.0';
-    const APP_VERSION_CODE = 6;
+    const APP_VERSION = '1.6.0';
+    const APP_VERSION_CODE = 7;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
