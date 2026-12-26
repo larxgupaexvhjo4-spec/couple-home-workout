@@ -1859,6 +1859,66 @@
     .lib-empty { padding:26px 16px; text-align:center; color:var(--text-2); font-size:13px; line-height:1.6; background:var(--bg-card); border:1px dashed var(--border-strong); border-radius:16px; }
     .stage-diagram { width:100%; max-width:280px; }
     .stage-points { text-align:left; font-size:12.5px; color:var(--text-2); line-height:1.65; margin:2px 0 0; padding-left:18px; }
+
+    /* v1.8.0 Batch2: 身体数据/分享图/徽章/超负荷/热身拉伸/提醒/周计划 */
+    .b2-banner { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:16px; background:#fffbeb; border:1.5px solid #fcd34d; }
+    .b2-banner-main { flex:1; min-width:0; }
+    .b2-banner-title { font-size:13.5px; font-weight:800; color:var(--text-1); overflow-wrap:anywhere; }
+    .b2-banner-sub { font-size:12.5px; color:var(--text-2); line-height:1.5; margin-top:2px; overflow-wrap:anywhere; }
+    .b2-btn { padding:9px 12px; border-radius:999px; background:var(--primary); color:#fff; font-size:12.5px; font-weight:800; white-space:nowrap; flex-shrink:0; }
+    .b2-btn.ghost { background:var(--bg-card); color:var(--text-2); border:1px solid var(--border); }
+    .b2-btn.teal { background:var(--teal); }
+    .b2-btn.amber { background:#d97706; }
+    .b2-quick-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .b2-quick-row .b2-btn { flex:1; min-width:0; }
+    .week-plan-list { display:flex; flex-direction:column; gap:6px; }
+    .week-day { display:flex; align-items:center; gap:9px; width:100%; text-align:left; padding:9px 11px; border-radius:12px; background:var(--bg-soft); border:1px solid var(--border); min-width:0; }
+    .week-day.is-today { border-color:var(--primary-border); background:var(--primary-soft); }
+    .week-day.is-done { border-color:var(--teal-border); background:var(--teal-soft); }
+    .week-wd { font-size:12.5px; font-weight:800; color:var(--text-1); white-space:nowrap; flex-shrink:0; width:44px; }
+    .week-date { font-size:11.5px; color:var(--text-3); white-space:nowrap; flex-shrink:0; }
+    .week-mode { flex:1; min-width:0; font-size:13px; font-weight:700; color:var(--text-1); overflow-wrap:anywhere; }
+    .week-tag { font-size:11.5px; font-weight:700; padding:2px 7px; border-radius:999px; background:var(--bg-elev); color:var(--text-2); white-space:nowrap; flex-shrink:0; }
+    .week-tag.done { background:#d1fae5; color:#047857; }
+    .week-tag.today { background:var(--primary); color:#fff; }
+    .body-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .body-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
+    .body-field.wide { grid-column:1 / -1; }
+    .body-field label { font-size:12.5px; font-weight:700; color:var(--text-2); }
+    .body-input { width:100%; min-width:0; padding:10px 11px; border-radius:12px; background:var(--bg-soft); border:1.5px solid var(--border); color:var(--text-1); font-size:13px; }
+    .body-input:focus { border-color:var(--primary); background:#fff; outline:none; }
+    .body-seg { display:inline-flex; background:var(--bg-elev); border:1px solid var(--border); border-radius:10px; padding:2px; gap:2px; flex-shrink:0; }
+    .body-seg button { padding:5px 12px; border-radius:8px; font-size:12.5px; font-weight:700; color:var(--text-2); white-space:nowrap; flex-shrink:0; }
+    .body-seg button.active { background:var(--bg-card); color:var(--primary); }
+    .body-chart-svg { width:100%; height:auto; display:block; }
+    .body-rec-list { display:flex; flex-direction:column; gap:8px; }
+    .body-rec { display:flex; align-items:center; gap:9px; padding:10px 11px; border-radius:12px; background:var(--bg-soft); border:1px solid var(--border); min-width:0; }
+    .body-rec-main { flex:1; min-width:0; }
+    .body-rec-title { font-size:13px; font-weight:800; color:var(--text-1); overflow-wrap:anywhere; }
+    .body-rec-sub { font-size:12.5px; color:var(--text-2); line-height:1.5; overflow-wrap:anywhere; }
+    .body-rec-op { padding:7px 10px; border-radius:9px; background:var(--bg-card); border:1px solid var(--border); color:var(--text-2); font-size:12.5px; font-weight:700; white-space:nowrap; flex-shrink:0; }
+    .body-rec-op.del { color:var(--danger, #dc2626); }
+    .overload-box { padding:10px 12px; border-radius:12px; font-size:12.5px; line-height:1.6; overflow-wrap:anywhere; }
+    .overload-box.up { background:var(--teal-soft); border:1px solid var(--teal-border); color:var(--text-1); }
+    .overload-box.down { background:#fffbeb; border:1px solid #fcd34d; color:var(--text-1); }
+    .overload-box.none { background:var(--bg-soft); border:1px dashed var(--border-strong); color:var(--text-2); }
+    .overload-hint { font-size:11.5px; font-weight:700; color:var(--teal); margin-top:5px; overflow-wrap:anywhere; }
+    .overload-hint.down { color:#b45309; }
+    .ws-entry-row { display:flex; gap:8px; }
+    .ws-entry-row .b2-btn { flex:1; min-width:0; }
+    .ws-item { display:flex; align-items:center; gap:9px; width:100%; text-align:left; padding:9px 11px; border-radius:12px; background:var(--bg-soft); border:1px solid var(--border); min-width:0; }
+    .ws-item.is-current { border-color:var(--primary-border); background:var(--primary-soft); }
+    .ws-item.is-done { opacity:0.72; }
+    .ws-check { width:24px; height:24px; border-radius:50%; border:2px solid var(--border-strong); display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:800; color:#fff; flex-shrink:0; background:var(--bg-card); }
+    .ws-item.is-done .ws-check { background:var(--teal); border-color:var(--teal); }
+    .ws-item-main { flex:1; min-width:0; }
+    .ws-item-name { font-size:13px; font-weight:700; color:var(--text-1); overflow-wrap:anywhere; }
+    .ws-item-cue { font-size:12.5px; color:var(--text-2); line-height:1.5; overflow-wrap:anywhere; }
+    .ws-sec { font-size:12.5px; font-weight:800; color:var(--primary); white-space:nowrap; flex-shrink:0; }
+    .ws-timer-num { font-size:34px; font-weight:800; color:var(--text-1); text-align:center; line-height:1.15; }
+    .ws-controls { display:flex; gap:8px; flex-wrap:wrap; }
+    .ws-controls .b2-btn { flex:1; min-width:0; }
+    .milestone-item .ms-lock { font-size:11.5px; color:var(--text-3); }
   </style>
 </head>
 <body>
@@ -1902,6 +1962,16 @@
           <span class="picker-streak-cta">看日历 ›</span>
         </button>
         <div id="todayRecommend" class="today-rec hidden"></div>
+        <div id="reminderBanner" class="b2-banner hidden"></div>
+        <section id="weekPlanCard" class="card hidden" aria-label="本周计划">
+          <div class="card-head"><h2 class="card-title">本周计划</h2><span id="weekPlanBadge" class="mini-badge">周一至周日</span></div>
+          <div id="weekPlanList" class="week-plan-list"></div>
+          <p class="settings-note" style="text-align:left;padding:0;">点任意一天即可进入对应训练；已打卡的日子会自动打勾。</p>
+        </section>
+        <div class="b2-quick-row">
+          <button id="btnOpenBodyPicker" class="b2-btn ghost" type="button">身体数据（体重/腰围）</button>
+          <button id="btnShareTodayPicker" class="b2-btn teal hidden" type="button">分享今日训练图</button>
+        </div>
         <p class="picker-intro">选择今日训练计划，点击卡片进入动作进度与跟练</p>
         <div id="modePickerList" class="mode-picker-list"></div>
         <button id="btnCreateCustomPlan" class="picker-create-plan" type="button">＋ 新建自定义计划</button>
@@ -1909,6 +1979,11 @@
 
       <div id="workoutSessionView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <p id="sessionPlanNote" class="session-plan-note hidden"></p>
+        <div class="ws-entry-row">
+          <button id="btnWarmup" class="b2-btn ghost" type="button">练前热身 · 约3分钟</button>
+          <button id="btnStretch" class="b2-btn ghost" type="button">练后拉伸 · 约3分钟</button>
+        </div>
+        <section id="warmStretchPanel" class="card hidden" aria-label="热身拉伸清单"></section>
         <section class="card" style="gap:8px;padding:12px 14px;">
         <div class="progress-head">
           <span id="sessionProgressTitle" class="progress-title">本轮进度</span>
@@ -2039,6 +2114,7 @@
       </section>
 
       <div id="calStatsGrid" class="stats-grid-2"></div>
+      <section id="calBodyCard" class="card" aria-label="身体数据与分享"></section>
 
       <section class="card" style="gap:10px;">
         <div class="cal-header">
@@ -2187,6 +2263,21 @@
           </div>
           <span id="toggleVibrationBtn" class="switch-pill on" aria-hidden="true"></span>
         </button>
+
+        <button id="toggleReminderRow" class="menu-row static-toggle" type="button" role="switch" aria-checked="false">
+          <div class="menu-left">
+            <span class="menu-icon sky" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </span>
+            <div>
+              <div class="menu-label">每日提醒横幅</div>
+              <div class="menu-desc">今日未练时在首页顶部提醒（默认关闭，可当天关闭）</div>
+            </div>
+          </div>
+          <span id="toggleReminderBtn" class="switch-pill" aria-hidden="true"></span>
+        </button>
       </section>
 
       <div class="settings-section-title">数据管理</div>
@@ -2216,7 +2307,7 @@
         Exercise demo videos: Physique Development; Get Strong with Emily (Heartmybody); DIYBODY; Get Fit Done; Kim Schaper; Empowered Chris - Ellerby-Hemmings; Physio REHAB (Tim Keeley); Hybrid Fitness; Vikings Program; Fitnessyard — via YouTube, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), trimmed and muted.
       </div>
       <div class="version-bar">
-        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.7.0 · 检查更新</button>
+        <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.8.0 · 检查更新</button>
       </div>
     </main>
 
@@ -2320,6 +2411,7 @@
             </div>
           </div>
           <div id="detailWeightChartWrap"></div>
+          <div id="detailOverload"></div>
         </article>
       </div>
 
@@ -2460,7 +2552,7 @@
             <h2 class="card-title">导出备份</h2>
             <span class="mini-badge teal">JSON 文件</span>
           </div>
-          <p class="settings-note" style="text-align:left;padding:0;">包含有狐与柳的打卡日历、重量备注、燃脂编排、间歇预设及偏好设置，换手机或重装也不丢数据。</p>
+          <p class="settings-note" style="text-align:left;padding:0;">包含有狐与柳的打卡日历、身体数据、徽章、重量备注、燃脂编排、间歇预设及偏好设置，换手机或重装也不丢数据。</p>
           <div class="backup-btn-row">
             <button id="btnExportBackupFile" class="update-btn-primary" type="button" style="padding:10px 8px;font-size:13px;white-space:nowrap;">导出备份文件</button>
             <button id="btnCopyBackupJson" class="update-btn-secondary" type="button" style="padding:10px 8px;font-size:13px;white-space:nowrap;">复制 JSON</button>
@@ -2484,6 +2576,47 @@
               <button id="btnConfirmBackupImport" class="update-btn-primary" type="button" style="padding:9px 8px;font-size:12.5px;background:var(--danger);box-shadow:none;">确认覆盖恢复</button>
             </div>
           </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 整页子界面 7: 身体数据（体重/腰围，双人隔离） -->
+    <section id="page-body" class="subpage hidden" aria-label="身体数据">
+      <div class="subpage-header">
+        <div class="subpage-left">
+          <button id="btnBodyBack" class="subpage-back-btn" type="button">‹ 返回</button>
+          <span id="bodyPageTitle" class="subpage-title">身体数据</span>
+        </div>
+      </div>
+      <div class="subpage-body">
+        <section class="card">
+          <div class="card-head"><h2 id="bodyFormTitle" class="card-title">记录今天</h2><span class="mini-badge teal">双人隔离保存</span></div>
+          <div class="body-form-grid">
+            <div class="body-field"><label for="bodyDateInput">日期</label><input id="bodyDateInput" class="body-input" type="date" /></div>
+            <div class="body-field"><label for="bodyNoteInput">备注（可选）</label><input id="bodyNoteInput" class="body-input" type="text" maxlength="60" placeholder="如：晨起空腹" /></div>
+            <div class="body-field"><label for="bodyWeightInput">体重 kg</label><input id="bodyWeightInput" class="body-input" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="如 68.5" /></div>
+            <div class="body-field"><label for="bodyWaistInput">腰围 cm</label><input id="bodyWaistInput" class="body-input" type="number" inputmode="decimal" step="0.1" min="30" max="200" placeholder="如 78" /></div>
+          </div>
+          <p class="settings-note" style="text-align:left;padding:0;">体重与腰围至少填一项；同一天重复保存会更新当天记录。</p>
+          <div class="b2-quick-row">
+            <button id="btnBodySave" class="b2-btn" type="button">保存记录</button>
+            <button id="btnBodyCancelEdit" class="b2-btn ghost hidden" type="button">取消编辑</button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">变化趋势</h2>
+            <div class="body-seg" role="tablist" aria-label="趋势指标">
+              <button id="btnBodyMetricWeight" type="button" class="active">体重</button>
+              <button id="btnBodyMetricWaist" type="button">腰围</button>
+            </div>
+          </div>
+          <div id="bodyChartWrap"></div>
+          <p class="settings-note" style="text-align:left;padding:0;">橙色圆点 = 当天有训练打卡；蓝点 = 仅记录身体数据。</p>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">全部记录</h2><span id="bodyCountBadge" class="mini-badge">0 条</span></div>
+          <div id="bodyRecList" class="body-rec-list"></div>
         </section>
       </div>
     </section>
@@ -3392,7 +3525,9 @@
       CUSTOM_PLANS: 'couple_workout_v1_customPlans',
       HIIT_SETTINGS: 'couple_workout_v1_hiitSettings',
       PREFS: 'couple_workout_v1_prefs',
-      SESSION_STARTS: 'couple_workout_v1_sessionStarts'
+      SESSION_STARTS: 'couple_workout_v1_sessionStarts',
+      BODY_RECORDS: 'couple_workout_v1_bodyRecords',
+      UNLOCKED_BADGES: 'couple_workout_v1_unlockedBadges'
     };
     const INITIAL_CUSTOM_HIIT_PRESETS = [
       { work: 40, rest: 20 }
@@ -3469,7 +3604,19 @@
       cardioPlans: readJSON(STORAGE_KEYS.CARDIO_PLANS, {}),
       customPlans: readJSON(STORAGE_KEYS.CUSTOM_PLANS, { youhu: [], liu: [] }),
       hiitSettings: readJSON(STORAGE_KEYS.HIIT_SETTINGS, {}),
-      prefs: Object.assign({ soundEnabled: true, vibrationEnabled: true }, readJSON(STORAGE_KEYS.PREFS, {})),
+      prefs: Object.assign({ soundEnabled: true, vibrationEnabled: true, reminderEnabled: false, reminderDismissed: {} }, readJSON(STORAGE_KEYS.PREFS, {})),
+      bodyRecords: sanitizeBodyRecords(readJSON(STORAGE_KEYS.BODY_RECORDS, {})),
+      unlockedBadges: sanitizeUnlockedBadges(readJSON(STORAGE_KEYS.UNLOCKED_BADGES, {})),
+      bodyMetric: 'weightKg',
+      bodyEditingId: null,
+      wsKind: null,
+      wsItems: [],
+      wsIdx: 0,
+      wsSeconds: 0,
+      wsRunning: false,
+      wsInterval: null,
+      wsDone: [],
+      wsModeKey: null,
       sessionStarts: readJSON(STORAGE_KEYS.SESSION_STARTS, {}),
       calCumScope: 'month',
       libraryQuery: '',
@@ -3702,6 +3849,10 @@
       if (!state.sets[userId]) state.sets[userId] = {};
       if (!state.weights[userId]) state.weights[userId] = {};
       if (!Array.isArray(state.checkins[userId])) state.checkins[userId] = [];
+      if (!state.bodyRecords || typeof state.bodyRecords !== 'object') state.bodyRecords = { youhu: [], liu: [] };
+      if (!Array.isArray(state.bodyRecords[userId])) state.bodyRecords[userId] = [];
+      if (!state.unlockedBadges || typeof state.unlockedBadges !== 'object') state.unlockedBadges = { youhu: {}, liu: {} };
+      if (!state.unlockedBadges[userId] || typeof state.unlockedBadges[userId] !== 'object') state.unlockedBadges[userId] = {};
     }
     function escapeHtml(s) {
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -3940,7 +4091,57 @@
         { id: 'ex_100', icon: '🥇', title: '百组宗师', desc: '单动作累计满 100 组', unlocked: maxExSets >= 100, progress: `${Math.min(maxExSets, 100)}/100 组` },
         { id: 'sets_500', icon: '🚀', title: '五百组铁人', desc: '总累计完成 500 组', unlocked: agg.totalSets >= 500, progress: `${Math.min(agg.totalSets, 500)}/500 组` }
       ];
+      // v1.8.0 徽章扩充（+13）：全部可由既有历史回溯计算，解锁状态另行持久化
+      const cardioSessions = all.filter(c => c && (c.isCardio || c.mode === 'cardio')).length;
+      const otherId = user.id === 'youhu' ? 'liu' : 'youhu';
+      const myDates = new Set(all.map(c => getCheckinDateKey(c)));
+      const otherDates = new Set((state.checkins[otherId] || []).map(c => getCheckinDateKey(c)));
+      const togetherDays = Array.from(myDates).filter(d => otherDates.has(d)).length;
+      const prCount = countPrBreakthroughs(user, all);
+      const catTotals = {};
+      Object.keys(user.categories).forEach(k => { catTotals[k] = 0; });
+      agg.list.forEach(it => { if (catTotals[it.cat] !== undefined) catTotals[it.cat] += it.sets; });
+      const catVals = Object.values(catTotals);
+      const catMin = catVals.length ? Math.min(...catVals) : 0;
+      const catMax = catVals.length ? Math.max(...catVals) : 0;
+      const hours = all.map(c => {
+        if (c && typeof c.dateStr === 'string' && c.dateStr.length >= 13) return parseInt(c.dateStr.slice(11, 13), 10);
+        return c && c.ts ? new Date(c.ts).getHours() : NaN;
+      }).filter(h => Number.isFinite(h));
+      const earlyCnt = hours.filter(h => h < 8).length;
+      const nightCnt = hours.filter(h => h >= 21).length;
+      const bodyCnt = (state.bodyRecords && Array.isArray(state.bodyRecords[user.id])) ? state.bodyRecords[user.id].length : 0;
+      defs.push(
+        { id: 'sets_100', icon: '🧱', title: '百组奠基', desc: '总累计完成 100 组', unlocked: agg.totalSets >= 100, progress: `${Math.min(agg.totalSets, 100)}/100 组` },
+        { id: 'sets_1000', icon: '🌋', title: '千组熔炉', desc: '总累计完成 1000 组', unlocked: agg.totalSets >= 1000, progress: `${Math.min(agg.totalSets, 1000)}/1000 组` },
+        { id: 'pr_first', icon: '📈', title: '首次突破', desc: '任意动作重量刷新个人纪录（PR）1 次', unlocked: prCount >= 1, progress: `${Math.min(prCount, 1)}/1 次` },
+        { id: 'pr_5', icon: '🎯', title: '五度登顶', desc: '累计刷新 PR 5 次', unlocked: prCount >= 5, progress: `${Math.min(prCount, 5)}/5 次` },
+        { id: 'cardio_10', icon: '🫀', title: '燃脂入门', desc: '完成燃脂日 10 次', unlocked: cardioSessions >= 10, progress: `${Math.min(cardioSessions, 10)}/10 次` },
+        { id: 'cardio_30', icon: '🔥', title: '燃脂引擎', desc: '完成燃脂日 30 次', unlocked: cardioSessions >= 30, progress: `${Math.min(cardioSessions, 30)}/30 次` },
+        { id: 'together_5', icon: '💞', title: '双人同练', desc: '与对方同一天都打卡累计 5 天', unlocked: togetherDays >= 5, progress: `${Math.min(togetherDays, 5)}/5 天` },
+        { id: 'together_20', icon: '🏠', title: '居家搭档', desc: '与对方同一天都打卡累计 20 天', unlocked: togetherDays >= 20, progress: `${Math.min(togetherDays, 20)}/20 天` },
+        { id: 'balance_1', icon: '⚖️', title: '部位均衡', desc: '每个部位累计都达到 10 组', unlocked: catMin >= 10, progress: `最弱部位 ${Math.min(catMin, 10)}/10 组` },
+        { id: 'balance_2', icon: '🧭', title: '均衡大师', desc: '每个部位累计 30 组且最弱不低于最强 40%', unlocked: catMin >= 30 && catMax > 0 && catMin >= catMax * 0.4, progress: `最弱部位 ${Math.min(catMin, 30)}/30 组` },
+        { id: 'early_bird', icon: '🌅', title: '清晨开练', desc: '在早上 8 点前完成 1 次打卡', unlocked: earlyCnt >= 1, progress: `${Math.min(earlyCnt, 1)}/1 次` },
+        { id: 'night_owl', icon: '🌙', title: '夜练达人', desc: '在晚上 21 点后完成 1 次打卡', unlocked: nightCnt >= 1, progress: `${Math.min(nightCnt, 1)}/1 次` },
+        { id: 'body_5', icon: '📏', title: '身体档案', desc: '记录身体数据（体重/腰围）5 次', unlocked: bodyCnt >= 5, progress: `${Math.min(bodyCnt, 5)}/5 次` }
+      );
       return defs;
+    }
+    // 持久化解锁状态；返回本次新解锁列表（回溯解锁在初始化时静默落盘）
+    function syncUnlockedBadges(user) {
+      ensureUserBuckets(user.id);
+      const before = state.unlockedBadges[user.id] || {};
+      const newly = [];
+      computeMilestones(user).forEach(m => {
+        if (m.unlocked && !before[m.id]) {
+          before[m.id] = Date.now();
+          newly.push(m);
+        }
+      });
+      state.unlockedBadges[user.id] = before;
+      if (newly.length) writeJSON(STORAGE_KEYS.UNLOCKED_BADGES, state.unlockedBadges);
+      return newly;
     }
 
     function parseWeightValue(rawStr) {
@@ -4006,6 +4207,273 @@
         }
       });
       return { recent, bestNum, bestUnit, bestText };
+    }
+
+    /* =========================================================================
+       2.6. v1.8.0 Batch2 纯逻辑：身体数据 / 徽章扩充 / 渐进超负荷 / 周计划 / 提醒
+       规则说明（确定性）：
+       - 身体数据同日重复保存更新当天记录；趋势图同日取最后一条。
+       - 超负荷：最近两次同动作均达到次数区间上限（备注含次数，如 10kg×12次）
+         或两次都做满规定组数且重量相同 -> 建议 +2.5kg；最近 4 次重量无新高
+         （最新 <= 4 次前且期间未超过）-> 建议减载至约 90%。
+       - 周计划：柳周一/三/五全身、周二/六可选燃脂、周四/日复位休息；
+         有狐周一/三 A/B 按周轮换、周五燃脂、周六健美、其余休息。
+       ========================================================================= */
+    function sanitizeBodyRecordList(raw) {
+      const list = Array.isArray(raw) ? raw : [];
+      const out = [];
+      list.forEach((r, idx) => {
+        if (!r || typeof r !== 'object') return;
+        const date = (typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) ? r.date : null;
+        if (!date) return;
+        const w = parseFloat(r.weightKg);
+        const waist = parseFloat(r.waistCm);
+        const weightKg = (Number.isFinite(w) && w >= 20 && w <= 300) ? Math.round(w * 10) / 10 : null;
+        const waistCm = (Number.isFinite(waist) && waist >= 30 && waist <= 200) ? Math.round(waist * 10) / 10 : null;
+        if (weightKg === null && waistCm === null) return;
+        out.push({
+          id: (typeof r.id === 'string' && r.id) ? r.id : `body_${date}_${idx}`,
+          date, weightKg, waistCm,
+          note: String(r.note || '').trim().slice(0, 60),
+          ts: Number.isFinite(parseInt(r.ts, 10)) ? parseInt(r.ts, 10) : 0
+        });
+      });
+      return out.sort((a, b) => a.date.localeCompare(b.date) || (a.ts - b.ts));
+    }
+    function sanitizeBodyRecords(raw) {
+      const src = (raw && typeof raw === 'object') ? raw : {};
+      return { youhu: sanitizeBodyRecordList(src.youhu), liu: sanitizeBodyRecordList(src.liu) };
+    }
+    function sanitizeUnlockedBadges(raw) {
+      const src = (raw && typeof raw === 'object') ? raw : {};
+      const clean = (obj) => {
+        const out = {};
+        if (obj && typeof obj === 'object') {
+          Object.keys(obj).forEach(k => {
+            const ts = parseInt(obj[k], 10);
+            out[String(k).slice(0, 48)] = Number.isFinite(ts) && ts > 0 ? ts : 1;
+          });
+        }
+        return out;
+      };
+      return { youhu: clean(src.youhu), liu: clean(src.liu) };
+    }
+    function upsertBodyRecord(list, rec) {
+      const clean = sanitizeBodyRecordList([rec]);
+      if (!clean.length) return sanitizeBodyRecordList(list);
+      const next = sanitizeBodyRecordList(list);
+      const item = clean[0];
+      let idx = item.id ? next.findIndex(r => r.id === item.id) : -1;
+      if (idx < 0 && !rec.id) idx = next.findIndex(r => r.date === item.date);
+      if (idx >= 0) { item.id = next[idx].id; next[idx] = item; }
+      else next.push(item);
+      return next.sort((a, b) => a.date.localeCompare(b.date) || (a.ts - b.ts));
+    }
+    function deleteBodyRecord(list, id) {
+      return sanitizeBodyRecordList(list).filter(r => r.id !== id);
+    }
+    function bodyTrendPoints(records, metric, trainingDateKeys) {
+      const trainSet = new Set(trainingDateKeys || []);
+      const byDate = new Map();
+      sanitizeBodyRecordList(records).forEach(r => {
+        const v = metric === 'waistCm' ? r.waistCm : r.weightKg;
+        if (v !== null && v !== undefined) byDate.set(r.date, v);
+      });
+      return Array.from(byDate.entries()).sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([date, value]) => ({ date, value, isTrainingDay: trainSet.has(date) }));
+    }
+    function parseRepRange(setsLabel) {
+      const s = String(setsLabel || '');
+      if (s.includes('秒') || s.includes('轮')) return null;
+      const range = s.match(/(\d+)\s*[-–~]\s*(\d+)\s*次/);
+      if (range) return { min: parseInt(range[1], 10), max: parseInt(range[2], 10) };
+      const single = s.match(/(\d+)\s*次/);
+      if (single) { const n = parseInt(single[1], 10); return { min: n, max: n }; }
+      return null;
+    }
+    function parseRepsFromNote(note) {
+      const s = String(note || '');
+      const cross = s.match(/[x×*]\s*(\d{1,3})\s*次?/i);
+      if (cross) return parseInt(cross[1], 10);
+      const plain = s.match(/(\d{1,3})\s*次/);
+      return plain ? parseInt(plain[1], 10) : null;
+    }
+    function getExerciseSessions(user, exId, checkins) {
+      const all = Array.isArray(checkins) ? checkins : (state.checkins[user.id] || []);
+      const sessions = [];
+      all.forEach(c => {
+        if (!c || !Array.isArray(c.exercises)) return;
+        const found = c.exercises.find(it => it && it.exId === exId);
+        if (!found) return;
+        const sets = Math.max(0, parseInt(found.sets, 10) || 0);
+        if (sets <= 0) return;
+        const weightText = typeof found.weight === 'string' ? found.weight.trim() : '';
+        const parsed = parseWeightValue(weightText);
+        sessions.push({
+          dateKey: getCheckinDateKey(c), ts: c.ts || 0, sets, weightText,
+          weightKg: (parsed && parsed.unit === 'kg') ? parsed.value : null,
+          reps: parseRepsFromNote(weightText)
+        });
+      });
+      return sessions.sort((a, b) => a.dateKey.localeCompare(b.dateKey) || (a.ts - b.ts));
+    }
+    function getOverloadAdvice(user, ex, checkins) {
+      const none = { type: 'none', title: '暂无加减重建议', detail: '在重量备注里写上次数（如 10kg×12次）并完成打卡，连续两次达标后这里会给出加重试建议。' };
+      if (!ex || ex.cat === 'cardio' || ex.cat === 'reset') return none;
+      const sessions = getExerciseSessions(user, ex.id, checkins);
+      if (sessions.length < 2) return none;
+      const repRange = parseRepRange(ex.sets);
+      const prescribedSets = ex.setCount || 0;
+      const last2 = sessions.slice(-2);
+      const repsTop = repRange && last2.every(s => s.reps !== null && s.reps >= repRange.max);
+      const setsFullSameWeight = prescribedSets > 0
+        && last2.every(s => s.sets >= prescribedSets && s.weightKg !== null)
+        && last2[0].weightKg === last2[1].weightKg;
+      if (repsTop || setsFullSameWeight) {
+        const cur = last2[1].weightKg;
+        const suggested = cur !== null ? Math.round((cur + 2.5) * 10) / 10 : null;
+        return {
+          type: 'increase', suggestedWeightKg: suggested,
+          title: suggested !== null ? `建议加重到 ${suggested}kg（+2.5kg）` : '建议加重 +2.5kg',
+          detail: repsTop
+            ? `最近两次都做到了次数上限 ${repRange.max} 次（${last2.map(s => s.dateKey.slice(5)).join('、')}），动作不变形的前提下下次加重 2.5kg。`
+            : `最近两次都以 ${cur}kg 做满 ${prescribedSets} 组，下次可加重 2.5kg 再冲次数区间。`
+        };
+      }
+      if (sessions.length >= 4) {
+        const last4 = sessions.slice(-4);
+        const weights = last4.map(s => s.weightKg);
+        if (weights.every(w => w !== null)) {
+          const first = weights[0];
+          const noNewHigh = weights.every(w => w <= first) && weights[3] <= first;
+          if (noNewHigh) {
+            const deload = Math.round((weights[3] * 0.9) * 2) / 2;
+            return {
+              type: 'deload', suggestedWeightKg: deload,
+              title: `建议减载一周：约 ${deload}kg（-10%）`,
+              detail: `最近 4 次重量没有突破 ${first}kg，先减载到约 90% 把次数做满、动作做稳，下一周再回到原重量冲刺。`
+            };
+          }
+        }
+      }
+      return { type: 'none', title: '保持当前重量继续冲次数', detail: repRange ? `目标先把每组做到 ${repRange.max} 次上限，连续两次达标再加重。` : '保持动作标准，组数做满后再考虑加重。' };
+    }
+    function countPrBreakthroughs(user, checkins) {
+      const all = (Array.isArray(checkins) ? checkins : (state.checkins[user.id] || []))
+        .slice().sort((a, b) => getCheckinDateKey(a).localeCompare(getCheckinDateKey(b)) || ((a.ts || 0) - (b.ts || 0)));
+      const best = {};
+      let count = 0;
+      all.forEach(c => {
+        if (!c || !Array.isArray(c.exercises)) return;
+        c.exercises.forEach(it => {
+          if (!it || !it.exId) return;
+          const parsed = parseWeightValue(typeof it.weight === 'string' ? it.weight.trim() : '');
+          if (!parsed) return;
+          const key = `${it.exId}_${parsed.unit}`;
+          if (best[key] !== undefined && parsed.value > best[key]) count += 1;
+          if (best[key] === undefined || parsed.value > best[key]) best[key] = parsed.value;
+        });
+      });
+      return count;
+    }
+    function getWeekPlan(user, checkins, todayKey) {
+      const all = Array.isArray(checkins) ? checkins : (state.checkins[user.id] || []);
+      const parts = todayKey.split('-').map(n => parseInt(n, 10));
+      const today = new Date(parts[0], parts[1] - 1, parts[2]);
+      const dow = (today.getDay() + 6) % 7;
+      const monday = new Date(parts[0], parts[1] - 1, parts[2] - dow);
+      const mondayKey = toDateKey(monday.getFullYear(), monday.getMonth(), monday.getDate());
+      const weekIndex = Math.floor(Date.UTC(monday.getFullYear(), monday.getMonth(), monday.getDate()) / (7 * 86400000));
+      const swapAB = Math.abs(weekIndex % 2) === 1;
+      const labelOf = key => { const m = user.modes.find(x => x.key === key); return m ? m.label : key; };
+      let pattern;
+      if (user.id === 'liu') {
+        pattern = [
+          { modeKey: 'strength', tag: '主练' }, { modeKey: 'cardio', tag: '可选' },
+          { modeKey: 'strength', tag: '主练' }, { modeKey: 'reset', tag: '休息复位' },
+          { modeKey: 'strength', tag: '主练' }, { modeKey: 'cardio', tag: '可选' },
+          { modeKey: 'reset', tag: '休息复位' }
+        ];
+      } else {
+        const first = swapAB ? 'B' : 'A';
+        const second = swapAB ? 'A' : 'B';
+        pattern = [
+          { modeKey: first, tag: '主练' }, { modeKey: null, tag: '休息' },
+          { modeKey: second, tag: '主练' }, { modeKey: null, tag: '休息' },
+          { modeKey: 'cardio', tag: '燃脂' }, { modeKey: 'bodybuilding', tag: '可选' },
+          { modeKey: null, tag: '休息' }
+        ];
+      }
+      const byDate = {};
+      all.forEach(c => { const k = getCheckinDateKey(c); (byDate[k] = byDate[k] || []).push(c); });
+      const wdLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+      return pattern.map((p, i) => {
+        const dateKey = addDaysToDateKey(mondayKey, i);
+        const recs = byDate[dateKey] || [];
+        return {
+          dateKey, weekdayLabel: wdLabels[i], modeKey: p.modeKey,
+          label: p.modeKey ? labelOf(p.modeKey) : '休息日', tag: p.tag,
+          isRest: !p.modeKey || p.modeKey === 'reset',
+          isToday: dateKey === todayKey, done: recs.length > 0,
+          doneLabel: recs.map(c => c.label || c.mode || '').filter(Boolean).join('、')
+        };
+      });
+    }
+    function shouldShowReminder(userId, checkins, prefs, todayKey) {
+      if (!prefs || prefs.reminderEnabled !== true) return false;
+      const dismissed = prefs.reminderDismissed && typeof prefs.reminderDismissed === 'object' ? prefs.reminderDismissed : {};
+      if (dismissed[userId] === todayKey) return false;
+      const trainedToday = (checkins || []).some(c => c && c.mode !== 'reset' && !c.isAlt && getCheckinDateKey(c) === todayKey);
+      return !trainedToday;
+    }
+    function normalizeBackupImport(d) {
+      const src = (d && typeof d === 'object') ? d : {};
+      return {
+        bodyRecords: sanitizeBodyRecords(src.bodyRecords),
+        unlockedBadges: sanitizeUnlockedBadges(src.unlockedBadges),
+        prefs: Object.assign(
+          { soundEnabled: true, vibrationEnabled: true, reminderEnabled: false, reminderDismissed: {} },
+          (src.prefs && typeof src.prefs === 'object') ? src.prefs : {}
+        ),
+        hasBodyRecords: !!(src.bodyRecords && typeof src.bodyRecords === 'object'),
+        hasUnlockedBadges: !!(src.unlockedBadges && typeof src.unlockedBadges === 'object')
+      };
+    }
+    function getWarmStretchItems(kind, user, mode) {
+      const cats = new Set();
+      try { getModeItems(user, mode).forEach(it => { const ex = getExById(user, it.exId); if (ex) cats.add(ex.cat); }); } catch (e) {}
+      const upper = cats.has('back') || cats.has('upper');
+      const lower = cats.has('core');
+      const cardio = !!(mode && mode.isCardio) || cats.has('cardio');
+      if (kind === 'warmup') {
+        const items = [
+          { name: '原地踏步 + 深呼吸', sec: 30, cue: '鼻吸口呼，肩膀远离耳朵，先把体温提起来' },
+          { name: '靠墙水平收下巴', sec: 30, cue: '下巴水平后移停 5 秒 × 6，绝不低头' },
+          { name: '门框展胸', sec: 30, cue: '小臂贴门框，身体前移感受胸前打开' }
+        ];
+        if (upper) items.push(
+          { name: '肩胛下沉 + 绕肩', sec: 30, cue: '双肩先耸后沉，沿大圈缓慢绕动' },
+          { name: 'YT 举（徒手）', sec: 30, cue: '俯身或靠墙，拇指朝上轻抬，宁轻勿耸肩' });
+        if (lower || cardio) items.push(
+          { name: '徒手浅蹲 + 髋绕环', sec: 30, cue: '膝盖顺脚尖微外撑，起身留 1% 微松不锁膝' },
+          { name: '臀桥激活', sec: 30, cue: '先卷尾骨再推髋，顶峰夹臀停 1 秒' });
+        if (cardio) items.push({ name: '开合步 + 高抬腿慢版', sec: 30, cue: '先慢后快，前脚掌轻落不砸脚跟' });
+        items.push({ name: '目标动作空手预演', sec: 30, cue: '按今天第一个动作的轨迹空手做 6-8 次找感觉' });
+        return items.slice(0, 7);
+      }
+      const items = [
+        { name: '门框展胸拉伸', sec: 30, cue: '每侧 15 秒，呼吸放慢不耸肩' },
+        { name: '靠墙收下巴 + 颈侧拉伸', sec: 30, cue: '动作轻柔，头不后仰' }
+      ];
+      if (upper) items.push(
+        { name: '背阔肌侧拉伸', sec: 30, cue: '扶墙侧弯，感受腋下到腰侧被拉长' },
+        { name: '三头肌过头拉伸', sec: 30, cue: '每侧 15 秒，肘尖朝天花板' });
+      if (lower || cardio) items.push(
+        { name: '臀肌 4 字拉伸', sec: 30, cue: '每侧 15 秒，骨盆不翻转' },
+        { name: '腘绳肌前屈拉伸', sec: 30, cue: '髋部折叠、背部平直，不弓腰够脚' },
+        { name: '小腿靠墙拉伸', sec: 30, cue: '每侧 15 秒，脚跟压实地面' });
+      items.push({ name: '死虫式呼吸收尾', sec: 30, cue: '呼气压实下腰，慢慢把心率降下来' });
+      return items.slice(0, 7);
     }
 
     /* =========================================================================
@@ -5475,6 +5943,7 @@
         if (state.activeSubpage === 'member') renderMemberPage();
         else if (state.activeSubpage === 'library') renderLibraryTab();
         else if (state.activeSubpage === 'posture') renderPosturePage();
+        else if (state.activeSubpage === 'body') { resetBodyForm(); renderBodyPage(); }
         else if (state.activeTab === 'workout') renderWorkoutTab();
         else if (state.activeTab === 'calendar') renderCalendarPage();
         else if (state.activeTab === 'settings') renderSettingsMenu();
@@ -5947,6 +6416,14 @@
       }
     }
 
+    function renderDetailOverload(user, ex) {
+      const el = document.getElementById('detailOverload');
+      if (!el) return;
+      if (ex.cat === 'cardio' || ex.cat === 'reset') { el.innerHTML = ''; return; }
+      const adv = getOverloadAdvice(user, ex);
+      const cls = adv.type === 'increase' ? 'up' : (adv.type === 'deload' ? 'down' : 'none');
+      el.innerHTML = `<div class="overload-box ${cls}"><strong>渐进超负荷建议：${escapeHtml(adv.title)}</strong><br/>${escapeHtml(adv.detail)}</div>`;
+    }
     function renderDetailPage() {
       const user = getUser();
       const ex = getExById(user, state.detailExId);
@@ -5978,6 +6455,7 @@
       document.getElementById('detailCue').textContent = ex.cue;
       document.getElementById('detailAntiError').textContent = ex.antiError;
       renderDetailProgressCard(user, ex);
+      renderDetailOverload(user, ex);
     }
 
     function openDetailPage(exId, source, opts = {}) {
@@ -6138,6 +6616,13 @@
           deleteCustomPlan(user.id, btn.dataset.deletePlan);
         });
       });
+      renderReminderBanner(user);
+      renderWeekPlan(user);
+      const sharePickerBtn = document.getElementById('btnShareTodayPicker');
+      if (sharePickerBtn) {
+        const hasToday = (state.checkins[user.id] || []).some(c => getCheckinDateKey(c) === todayKeyNow());
+        sharePickerBtn.classList.toggle('hidden', !hasToday);
+      }
       const createBtn = document.getElementById('btnCreateCustomPlan');
       if (createBtn) {
         const customCount = getUserCustomPlans(user.id).length;
@@ -6158,9 +6643,16 @@
       if (sessionView) sessionView.classList.toggle('hidden', isPicker);
       updateHeader();
       if (isPicker) {
+        stopWarmStretchTimer();
+        state.wsKind = null;
         syncSessionDurationInterval();
         renderModePicker(user);
         return;
+      }
+      if (state.wsKind && state.wsModeKey !== getCurrentMode(user).key) {
+        stopWarmStretchTimer();
+        state.wsKind = null;
+        renderWarmStretchPanel();
       }
       syncSessionDurationInterval();
 
@@ -6222,6 +6714,7 @@
                   <h3 class="w-name">${escapeHtml(displayTitle)}</h3>
                 </div>
                 <div class="w-meta">${escapeHtml(setsLabel)} · ${escapeHtml(ex.equip)}</div>
+                ${(() => { if (mode.isCardio || mode.isAlt) return ''; const adv = getOverloadAdvice(user, ex); return adv.type === 'none' ? '' : `<div class="overload-hint${adv.type === 'deload' ? ' down' : ''}">${adv.type === 'increase' ? '↗' : '↘'} ${escapeHtml(adv.title)}</div>`; })()}
               </div>
               <span class="w-chevron">详情 ›</span>
             </button>
@@ -6623,6 +7116,11 @@
       if (soundBtn) soundBtn.classList.toggle('on', soundOn);
       if (vibRow) vibRow.setAttribute('aria-checked', String(vibOn));
       if (vibBtn) vibBtn.classList.toggle('on', vibOn);
+      const reminderOn = !!(state.prefs && state.prefs.reminderEnabled === true);
+      const remRow = document.getElementById('toggleReminderRow');
+      const remBtn = document.getElementById('toggleReminderBtn');
+      if (remRow) remRow.setAttribute('aria-checked', String(reminderOn));
+      if (remBtn) remBtn.classList.toggle('on', reminderOn);
     }
 
     function renderMemberPage() {
@@ -6670,8 +7168,8 @@
       const grid = document.getElementById('backupOverviewGrid');
       if (grid) {
         grid.innerHTML = `
-          <div class="stat-card"><div class="stat-lbl">有狐</div><div class="stat-row"><span class="stat-num primary mono">${yhAll.length}</span><span class="stat-unit">条打卡</span></div><div class="stat-sub">累计 ${yhAgg.totalSets} 组 · 备注 ${yhW} 项</div></div>
-          <div class="stat-card"><div class="stat-lbl">柳</div><div class="stat-row"><span class="stat-num teal mono">${liuAll.length}</span><span class="stat-unit">条打卡</span></div><div class="stat-sub">累计 ${liuAgg.totalSets} 组 · 备注 ${liuW} 项</div></div>
+          <div class="stat-card"><div class="stat-lbl">有狐</div><div class="stat-row"><span class="stat-num primary mono">${yhAll.length}</span><span class="stat-unit">条打卡</span></div><div class="stat-sub">累计 ${yhAgg.totalSets} 组 · 备注 ${yhW} 项 · 身体数据 ${(state.bodyRecords.youhu || []).length} 条</div></div>
+          <div class="stat-card"><div class="stat-lbl">柳</div><div class="stat-row"><span class="stat-num teal mono">${liuAll.length}</span><span class="stat-unit">条打卡</span></div><div class="stat-sub">累计 ${liuAgg.totalSets} 组 · 备注 ${liuW} 项 · 身体数据 ${(state.bodyRecords.liu || []).length} 条</div></div>
         `;
       }
       pendingBackupPayload = null;
@@ -6693,7 +7191,9 @@
           cardioPlans: state.cardioPlans,
           customPlans: state.customPlans,
           hiitSettings: state.hiitSettings,
-          prefs: state.prefs
+          prefs: state.prefs,
+          bodyRecords: state.bodyRecords,
+          unlockedBadges: state.unlockedBadges
         }
       };
       return JSON.stringify(payload, null, 2);
@@ -6777,7 +7277,9 @@
       const box = document.getElementById('backupConfirmBox');
       const txt = document.getElementById('backupConfirmText');
       if (txt) {
-        txt.innerHTML = `<strong>解析成功（导出于 ${escapeHtml(exportedLabel)}）</strong><br/>有狐 ${yhCnt} 条打卡 · 柳 ${liuCnt} 条打卡。<br/>确认覆盖恢复当前本机数据？`;
+        const norm = normalizeBackupImport(d);
+        const bodyCnt = norm.bodyRecords.youhu.length + norm.bodyRecords.liu.length;
+        txt.innerHTML = `<strong>解析成功（导出于 ${escapeHtml(exportedLabel)}）</strong><br/>有狐 ${yhCnt} 条打卡 · 柳 ${liuCnt} 条打卡${norm.hasBodyRecords ? ` · 身体数据 ${bodyCnt} 条` : ' · 旧版备份无身体数据（恢复后为空）'}。<br/>确认覆盖恢复当前本机数据？`;
       }
       if (box) box.classList.remove('hidden');
     }
@@ -6810,9 +7312,18 @@
       }
       writeJSON(STORAGE_KEYS.CUSTOM_PLANS, state.customPlans);
       if (d.hiitSettings && typeof d.hiitSettings === 'object') { state.hiitSettings = d.hiitSettings; writeJSON(STORAGE_KEYS.HIIT_SETTINGS, state.hiitSettings); }
-      if (d.prefs && typeof d.prefs === 'object') { state.prefs = Object.assign({ soundEnabled: true, vibrationEnabled: true }, d.prefs); writeJSON(STORAGE_KEYS.PREFS, state.prefs); }
+      const normalized = normalizeBackupImport(d);
+      if (d.prefs && typeof d.prefs === 'object') state.prefs = normalized.prefs;
+      writeJSON(STORAGE_KEYS.PREFS, state.prefs);
+      // 新字段可选：旧备份无 bodyRecords/unlockedBadges 时恢复为空，随后按打卡历史回溯解锁徽章
+      state.bodyRecords = normalized.bodyRecords;
+      writeJSON(STORAGE_KEYS.BODY_RECORDS, state.bodyRecords);
+      state.unlockedBadges = normalized.unlockedBadges;
+      writeJSON(STORAGE_KEYS.UNLOCKED_BADGES, state.unlockedBadges);
       ensureUserBuckets('youhu');
       ensureUserBuckets('liu');
+      syncUnlockedBadges(USERS.youhu);
+      syncUnlockedBadges(USERS.liu);
       syncActiveUserHiitFromStorage();
       syncNativeAudioPrefs();
       const pasteEl = document.getElementById('backupPasteInput');
@@ -6820,6 +7331,424 @@
       renderBackupPage();
       renderSettingsMenu();
       showToast('数据已成功恢复！', 'success');
+    }
+
+    /* =========================================================================
+       8.5. v1.8.0 Batch2 界面：身体数据页 / 分享图 / 周计划 / 提醒 / 热身拉伸
+       ========================================================================= */
+    function todayKeyNow() {
+      const n = new Date();
+      return toDateKey(n.getFullYear(), n.getMonth(), n.getDate());
+    }
+    function renderReminderBanner(user) {
+      const el = document.getElementById('reminderBanner');
+      if (!el) return;
+      const todayKey = todayKeyNow();
+      const show = shouldShowReminder(user.id, state.checkins[user.id] || [], state.prefs, todayKey);
+      el.classList.toggle('hidden', !show);
+      if (!show) { el.innerHTML = ''; return; }
+      el.innerHTML = `
+        <div class="b2-banner-main">
+          <div class="b2-banner-title">⏰ ${escapeHtml(user.name)}，今天还没训练</div>
+          <div class="b2-banner-sub">不用练满全套，先完成今日推荐的第一个动作也算开局。</div>
+        </div>
+        <button id="btnReminderDismiss" class="b2-btn ghost" type="button">今天先不了</button>`;
+      const btn = document.getElementById('btnReminderDismiss');
+      if (btn) btn.addEventListener('click', () => {
+        if (!state.prefs.reminderDismissed || typeof state.prefs.reminderDismissed !== 'object') state.prefs.reminderDismissed = {};
+        state.prefs.reminderDismissed[user.id] = todayKey;
+        writeJSON(STORAGE_KEYS.PREFS, state.prefs);
+        renderReminderBanner(user);
+        showToast('已关闭今天的提醒，明天未练会再提示');
+      });
+    }
+    function enterModeSession(user, modeKey) {
+      if (state.timerContext && state.timerContext.modeKey !== modeKey) { clearRestTimerContext(); pauseRestIfRunning(); }
+      state.completedSectionExpanded = false;
+      state.modes[user.id] = modeKey;
+      state.workoutView = 'session';
+      ensureSessionStarted(user.id, modeKey);
+      writeJSON(STORAGE_KEYS.MODES, state.modes);
+      renderWorkoutTab();
+      window.scrollTo(0, 0);
+    }
+    function renderWeekPlan(user) {
+      const card = document.getElementById('weekPlanCard');
+      const listEl = document.getElementById('weekPlanList');
+      if (!card || !listEl) return;
+      const plan = getWeekPlan(user, state.checkins[user.id] || [], todayKeyNow());
+      card.classList.remove('hidden');
+      const doneCnt = plan.filter(d => d.done).length;
+      const badge = document.getElementById('weekPlanBadge');
+      if (badge) badge.textContent = `本周已打卡 ${doneCnt} 天`;
+      listEl.innerHTML = plan.map(d => `
+        <button class="week-day${d.isToday ? ' is-today' : ''}${d.done ? ' is-done' : ''}" type="button" data-week-mode="${escapeHtml(d.modeKey || '')}" data-week-label="${escapeHtml(d.label)}">
+          <span class="week-wd">${d.weekdayLabel}</span>
+          <span class="week-date mono">${escapeHtml(d.dateKey.slice(5))}</span>
+          <span class="week-mode">${escapeHtml(d.done && d.doneLabel ? d.doneLabel : d.label)}</span>
+          ${d.done ? '<span class="week-tag done">✓ 已打卡</span>' : (d.isToday ? '<span class="week-tag today">今天</span>' : `<span class="week-tag">${escapeHtml(d.tag)}</span>`)}
+        </button>`).join('');
+      listEl.querySelectorAll('[data-week-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.weekMode;
+          if (!key) { showToast('这一天安排休息，恢复也是训练的一部分'); return; }
+          enterModeSession(user, key);
+        });
+      });
+    }
+    function getTodayShareData(user) {
+      const todayKey = todayKeyNow();
+      const recs = (state.checkins[user.id] || []).filter(c => getCheckinDateKey(c) === todayKey);
+      const merged = new Map();
+      let totalSets = 0;
+      recs.forEach(c => {
+        const br = getCheckinExerciseBreakdown(user, c);
+        br.items.forEach(it => {
+          totalSets += it.sets;
+          if (merged.has(it.exId)) merged.get(it.exId).sets += it.sets;
+          else merged.set(it.exId, { name: it.name, sets: it.sets });
+        });
+      });
+      const streak = computeStreakStats(state.checkins[user.id] || []);
+      const badges = computeMilestones(user).filter(m => m.unlocked);
+      return {
+        userName: user.name, dateKey: todayKey, records: recs,
+        modeLabels: Array.from(new Set(recs.map(c => c.label || c.mode || '').filter(Boolean))),
+        exercises: Array.from(merged.values()), totalSets,
+        streak: streak.currentStreak, badgeCount: badges.length,
+        badgeTitles: badges.slice(-3).map(m => `${m.icon} ${m.title}`)
+      };
+    }
+    function drawShareCard(user) {
+      const data = getTodayShareData(user);
+      const canvas = document.createElement('canvas');
+      canvas.width = 750; canvas.height = 1000;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 750, 1000);
+      grad.addColorStop(0, '#2563eb'); grad.addColorStop(1, '#0d9488');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 750, 1000);
+      ctx.fillStyle = 'rgba(255,255,255,0.96)';
+      const r = 36, x = 40, y = 40, w = 670, h = 920;
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fill();
+      const fit = (text, maxW) => {
+        let t = String(text);
+        while (t.length > 1 && ctx.measureText(t).width > maxW) t = t.slice(0, -1);
+        return t === String(text) ? t : t + '…';
+      };
+      ctx.textAlign = 'left'; ctx.fillStyle = '#2563eb';
+      ctx.font = '800 30px sans-serif'; ctx.fillText('健身 · 今日训练', 84, 128);
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 54px sans-serif';
+      ctx.fillText(fit(`${data.userName} 打卡完成 🎉`, 580), 84, 200);
+      ctx.fillStyle = '#475569'; ctx.font = '400 30px sans-serif';
+      ctx.fillText(`${data.dateKey} · ${fit(data.modeLabels.join(' + ') || '今日训练', 420)}`, 84, 252);
+      ctx.fillStyle = '#eff6ff'; ctx.fillRect(84, 284, 582, 104);
+      ctx.fillStyle = '#1d4ed8'; ctx.font = '800 40px sans-serif';
+      ctx.fillText(`共 ${data.totalSets} 组`, 112, 332);
+      ctx.font = '700 28px sans-serif'; ctx.fillStyle = '#0f766e';
+      ctx.fillText(`🔥 连续 ${data.streak} 天 · 🏅 徽章 ${data.badgeCount} 枚`, 112, 372);
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 32px sans-serif';
+      ctx.fillText('今日动作', 84, 448);
+      ctx.font = '400 29px sans-serif'; ctx.fillStyle = '#334155';
+      const lines = data.exercises.slice(0, 7);
+      if (!lines.length) ctx.fillText('完成一次训练打卡后生成明细', 84, 500);
+      lines.forEach((it, i) => {
+        ctx.fillText(fit(`· ${it.name}`, 470), 84, 500 + i * 46);
+        ctx.textAlign = 'right'; ctx.fillText(`${it.sets} 组`, 666, 500 + i * 46); ctx.textAlign = 'left';
+      });
+      if (data.exercises.length > 7) {
+        ctx.fillStyle = '#64748b'; ctx.font = '400 26px sans-serif';
+        ctx.fillText(`…还有 ${data.exercises.length - 7} 个动作`, 84, 500 + 7 * 46);
+      }
+      ctx.fillStyle = '#fffbeb'; ctx.fillRect(84, 838, 582, 64);
+      ctx.fillStyle = '#b45309'; ctx.font = '700 26px sans-serif';
+      ctx.fillText(fit(data.badgeTitles.length ? `已解锁：${data.badgeTitles.join('  ')}` : '坚持打卡，解锁你的第一枚徽章', 540), 104, 880);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '400 24px sans-serif';
+      ctx.fillText('有狐 & 柳 · 居家体态健身', 84, 938);
+      return { canvas, data };
+    }
+    async function shareTodayCard() {
+      const user = getUser();
+      const data = getTodayShareData(user);
+      if (!data.records.length) { showToast('今天还没有打卡记录，完成训练后再分享'); return; }
+      try {
+        const { canvas } = drawShareCard(user);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        if (!blob) throw new Error('canvas');
+        const fname = `workout-${data.dateKey}.png`;
+        if (navigator.share && typeof File === 'function') {
+          const file = new File([blob], fname, { type: 'image/png' });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: '今日训练打卡' });
+            showToast('已调起系统分享', 'success');
+            return;
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('分享图已下载，可从相册/文件发送', 'success');
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        showToast('生成分享图失败，请稍后重试');
+      }
+    }
+    function renderBodyPage() {
+      const user = getUser();
+      ensureUserBuckets(user.id);
+      const records = state.bodyRecords[user.id] || [];
+      const title = document.getElementById('bodyPageTitle');
+      if (title) title.textContent = `身体数据 · ${user.name}`;
+      const dateInput = document.getElementById('bodyDateInput');
+      if (dateInput && !state.bodyEditingId && !dateInput.value) dateInput.value = todayKeyNow();
+      const metric = state.bodyMetric === 'waistCm' ? 'waistCm' : 'weightKg';
+      const btnW = document.getElementById('btnBodyMetricWeight');
+      const btnWaist = document.getElementById('btnBodyMetricWaist');
+      if (btnW) btnW.classList.toggle('active', metric === 'weightKg');
+      if (btnWaist) btnWaist.classList.toggle('active', metric === 'waistCm');
+      const trainingDates = (state.checkins[user.id] || []).map(c => getCheckinDateKey(c));
+      const pts = bodyTrendPoints(records, metric, trainingDates);
+      const unit = metric === 'waistCm' ? 'cm' : 'kg';
+      const wrap = document.getElementById('bodyChartWrap');
+      if (wrap) {
+        if (pts.length >= 2) {
+          const w = 320, h = 150, padL = 34, padR = 16, padT = 20, padB = 26;
+          const plotW = w - padL - padR, plotH = h - padT - padB;
+          const vals = pts.map(p => p.value);
+          const minV = Math.min(...vals), maxV = Math.max(...vals), span = maxV - minV;
+          const coords = pts.map((p, i) => ({
+            x: Math.round((padL + (plotW * i) / (pts.length - 1)) * 10) / 10,
+            y: Math.round((padT + plotH * (1 - (span > 0 ? (p.value - minV) / span : 0.5))) * 10) / 10, p
+          }));
+          const line = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x},${c.y}`).join(' ');
+          const dots = coords.map((c, ci) => `
+            <circle cx="${c.x}" cy="${c.y}" r="${c.p.isTrainingDay ? 4.5 : 3.4}" fill="${c.p.isTrainingDay ? '#d97706' : '#2563eb'}" stroke="#fff" stroke-width="1.5"/>
+            <text x="${c.x}" y="${Math.max(11, c.y - 8)}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">${c.p.value}</text>
+            ${(pts.length <= 8 || ci % 2 === 0 || ci === pts.length - 1) ? `<text x="${c.x}" y="${h - 6}" text-anchor="middle" font-size="9.5" fill="#64748b">${escapeHtml(c.p.date.slice(5))}</text>` : ''}`).join('');
+          const delta = Math.round((pts[pts.length - 1].value - pts[0].value) * 10) / 10;
+          wrap.innerHTML = `
+            <svg viewBox="0 0 ${w} ${h}" class="body-chart-svg" role="img" aria-label="身体数据趋势图">
+              <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+              <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#cbd5e1"/>
+              <path d="${line}" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              ${dots}
+            </svg>
+            <div class="weight-chart-hint">最新 ${pts[pts.length - 1].value}${unit} · 较首次 ${delta > 0 ? '+' : ''}${delta}${unit} · 共 ${pts.length} 个记录日</div>`;
+        } else if (pts.length === 1) {
+          wrap.innerHTML = `<div class="weight-chart-hint">已记录 1 次（${pts[0].value}${unit}，${escapeHtml(pts[0].date)}），再记录一次即可生成趋势线。</div>`;
+        } else {
+          wrap.innerHTML = `<div class="weight-chart-hint">还没有${metric === 'waistCm' ? '腰围' : '体重'}记录，在上方填一次即可开始追踪变化。</div>`;
+        }
+      }
+      const badge = document.getElementById('bodyCountBadge');
+      if (badge) badge.textContent = `${records.length} 条`;
+      const listEl = document.getElementById('bodyRecList');
+      if (listEl) {
+        if (!records.length) {
+          listEl.innerHTML = '<div class="history-empty">暂无记录，建议每周固定时间晨起记录一次</div>';
+        } else {
+          listEl.innerHTML = records.slice().reverse().map(r => `
+            <div class="body-rec">
+              <div class="body-rec-main">
+                <div class="body-rec-title">${escapeHtml(r.date)}${r.weightKg !== null ? ` · ${r.weightKg}kg` : ''}${r.waistCm !== null ? ` · 腰围 ${r.waistCm}cm` : ''}</div>
+                ${r.note ? `<div class="body-rec-sub">${escapeHtml(r.note)}</div>` : ''}
+              </div>
+              <button class="body-rec-op" type="button" data-body-edit="${escapeHtml(r.id)}">编辑</button>
+              <button class="body-rec-op del" type="button" data-body-del="${escapeHtml(r.id)}">删除</button>
+            </div>`).join('');
+          listEl.querySelectorAll('[data-body-edit]').forEach(btn => btn.addEventListener('click', () => {
+            const rec = records.find(r => r.id === btn.dataset.bodyEdit);
+            if (!rec) return;
+            state.bodyEditingId = rec.id;
+            document.getElementById('bodyDateInput').value = rec.date;
+            document.getElementById('bodyWeightInput').value = rec.weightKg === null ? '' : rec.weightKg;
+            document.getElementById('bodyWaistInput').value = rec.waistCm === null ? '' : rec.waistCm;
+            document.getElementById('bodyNoteInput').value = rec.note || '';
+            document.getElementById('bodyFormTitle').textContent = `编辑 ${rec.date} 的记录`;
+            document.getElementById('btnBodySave').textContent = '保存修改';
+            document.getElementById('btnBodyCancelEdit').classList.remove('hidden');
+            window.scrollTo(0, 0);
+          }));
+          listEl.querySelectorAll('[data-body-del]').forEach(btn => btn.addEventListener('click', () => {
+            state.bodyRecords[user.id] = deleteBodyRecord(records, btn.dataset.bodyDel);
+            writeJSON(STORAGE_KEYS.BODY_RECORDS, state.bodyRecords);
+            if (state.bodyEditingId === btn.dataset.bodyDel) resetBodyForm();
+            renderBodyPage();
+            showToast('已删除该条身体数据');
+          }));
+        }
+      }
+    }
+    function resetBodyForm() {
+      state.bodyEditingId = null;
+      const d = document.getElementById('bodyDateInput');
+      if (d) d.value = todayKeyNow();
+      ['bodyWeightInput', 'bodyWaistInput', 'bodyNoteInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const t = document.getElementById('bodyFormTitle');
+      if (t) t.textContent = '记录今天';
+      const save = document.getElementById('btnBodySave');
+      if (save) save.textContent = '保存记录';
+      const cancel = document.getElementById('btnBodyCancelEdit');
+      if (cancel) cancel.classList.add('hidden');
+    }
+    function openBodyPage() {
+      resetBodyForm();
+      renderBodyPage();
+      openSubpage('body');
+    }
+    function saveBodyRecordFromForm() {
+      const user = getUser();
+      ensureUserBuckets(user.id);
+      const date = document.getElementById('bodyDateInput').value;
+      const weightRaw = document.getElementById('bodyWeightInput').value.trim();
+      const waistRaw = document.getElementById('bodyWaistInput').value.trim();
+      const note = document.getElementById('bodyNoteInput').value.trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('请选择记录日期'); return; }
+      if (!weightRaw && !waistRaw) { showToast('体重与腰围至少填一项'); return; }
+      const weightKg = weightRaw ? parseFloat(weightRaw) : null;
+      const waistCm = waistRaw ? parseFloat(waistRaw) : null;
+      if (weightRaw && !(weightKg >= 20 && weightKg <= 300)) { showToast('体重请填 20-300 kg 之间'); return; }
+      if (waistRaw && !(waistCm >= 30 && waistCm <= 200)) { showToast('腰围请填 30-200 cm 之间'); return; }
+      const wasEditing = !!state.bodyEditingId;
+      state.bodyRecords[user.id] = upsertBodyRecord(state.bodyRecords[user.id], {
+        id: state.bodyEditingId || undefined, date, weightKg, waistCm, note, ts: Date.now()
+      });
+      writeJSON(STORAGE_KEYS.BODY_RECORDS, state.bodyRecords);
+      resetBodyForm();
+      renderBodyPage();
+      const newly = syncUnlockedBadges(user);
+      showToast(`${user.name} 身体数据已${wasEditing ? '更新' : '保存'}`, 'success');
+      if (newly.length) setTimeout(() => openMilestoneModal(newly), 350);
+    }
+    function renderCalBodyCard(user) {
+      const el = document.getElementById('calBodyCard');
+      if (!el) return;
+      ensureUserBuckets(user.id);
+      const records = state.bodyRecords[user.id] || [];
+      const latest = records.length ? records[records.length - 1] : null;
+      const todayRecs = (state.checkins[user.id] || []).filter(c => getCheckinDateKey(c) === todayKeyNow());
+      el.innerHTML = `
+        <div class="card-head"><h2 class="card-title">身体数据</h2><span class="mini-badge teal">${records.length} 条记录</span></div>
+        <p class="settings-note" style="text-align:left;padding:0;">${latest
+          ? `最新 ${escapeHtml(latest.date)}${latest.weightKg !== null ? ` · ${latest.weightKg}kg` : ''}${latest.waistCm !== null ? ` · 腰围 ${latest.waistCm}cm` : ''}，点开看趋势图与训练日标记。`
+          : '记录体重与腰围，趋势图会标出训练日，看见坚持的回报。'}</p>
+        <div class="b2-quick-row">
+          <button id="btnOpenBodyCal" class="b2-btn ghost" type="button">记录 / 看趋势</button>
+          <button id="btnShareTodayCal" class="b2-btn teal" type="button" ${todayRecs.length ? '' : 'disabled style="opacity:0.55;"'}>分享今日训练图</button>
+        </div>`;
+      const openBtn = document.getElementById('btnOpenBodyCal');
+      if (openBtn) openBtn.addEventListener('click', openBodyPage);
+      const shareBtn = document.getElementById('btnShareTodayCal');
+      if (shareBtn) shareBtn.addEventListener('click', shareTodayCard);
+    }
+    function stopWarmStretchTimer() {
+      if (state.wsInterval) clearInterval(state.wsInterval);
+      state.wsInterval = null;
+      state.wsRunning = false;
+    }
+    function renderWarmStretchPanel() {
+      const panel = document.getElementById('warmStretchPanel');
+      if (!panel) return;
+      if (!state.wsKind) { panel.classList.add('hidden'); panel.innerHTML = ''; return; }
+      const isWarm = state.wsKind === 'warmup';
+      const totalSec = state.wsItems.reduce((s, it) => s + it.sec, 0);
+      const doneCnt = state.wsDone.filter(Boolean).length;
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="card-head">
+          <h2 class="card-title">${isWarm ? '练前热身' : '练后拉伸'} · 约 ${Math.round(totalSec / 60)} 分钟</h2>
+          <span class="mini-badge ${isWarm ? '' : 'teal'}">${doneCnt}/${state.wsItems.length} 已完成</span>
+        </div>
+        <div class="ws-timer-num mono">${formatSec(state.wsSeconds)}</div>
+        <p class="settings-note" style="text-align:left;padding:0;">当前：${escapeHtml(state.wsItems[state.wsIdx] ? state.wsItems[state.wsIdx].name : '全部完成')}。可点任意一项跳转或勾选，随时可跳过，不影响训练计时。</p>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          ${state.wsItems.map((it, i) => `
+            <button class="ws-item${i === state.wsIdx ? ' is-current' : ''}${state.wsDone[i] ? ' is-done' : ''}" type="button" data-ws-item="${i}">
+              <span class="ws-check">${state.wsDone[i] ? '✓' : ''}</span>
+              <span class="ws-item-main"><span class="ws-item-name">${escapeHtml(it.name)}</span><br/><span class="ws-item-cue">${escapeHtml(it.cue)}</span></span>
+              <span class="ws-sec mono">${it.sec}s</span>
+            </button>`).join('')}
+        </div>
+        <div class="ws-controls">
+          <button id="btnWsToggle" class="b2-btn" type="button">${state.wsRunning ? '暂停' : '开始计时'}</button>
+          <button id="btnWsNext" class="b2-btn ghost" type="button">下一项</button>
+          <button id="btnWsClose" class="b2-btn ghost" type="button">跳过关闭</button>
+        </div>`;
+      panel.querySelectorAll('[data-ws-item]').forEach(btn => btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.wsItem, 10);
+        if (i === state.wsIdx && !state.wsRunning) {
+          state.wsDone[i] = !state.wsDone[i];
+        } else {
+          state.wsIdx = i;
+          state.wsSeconds = state.wsItems[i].sec;
+        }
+        renderWarmStretchPanel();
+      }));
+      const toggle = document.getElementById('btnWsToggle');
+      if (toggle) toggle.addEventListener('click', () => {
+        unlockAudio();
+        if (state.wsRunning) { stopWarmStretchTimer(); renderWarmStretchPanel(); return; }
+        if (state.wsSeconds <= 0) state.wsSeconds = state.wsItems[state.wsIdx] ? state.wsItems[state.wsIdx].sec : 30;
+        state.wsRunning = true;
+        clearInterval(state.wsInterval);
+        state.wsInterval = setInterval(() => {
+          state.wsSeconds -= 1;
+          if (state.wsSeconds <= 0) {
+            state.wsDone[state.wsIdx] = true;
+            triggerHaptics('tick');
+            if (state.wsIdx >= state.wsItems.length - 1) {
+              stopWarmStretchTimer();
+              state.wsSeconds = 0;
+              playTimerFeedback('finish');
+              showToast(state.wsKind === 'warmup' ? '热身完成，开始正式训练！' : '拉伸完成，今天辛苦了！', 'success');
+            } else {
+              state.wsIdx += 1;
+              state.wsSeconds = state.wsItems[state.wsIdx].sec;
+              playTimerFeedback('go');
+            }
+          }
+          renderWarmStretchPanel();
+        }, 1000);
+        renderWarmStretchPanel();
+      });
+      const next = document.getElementById('btnWsNext');
+      if (next) next.addEventListener('click', () => {
+        state.wsDone[state.wsIdx] = true;
+        if (state.wsIdx < state.wsItems.length - 1) {
+          state.wsIdx += 1;
+          state.wsSeconds = state.wsItems[state.wsIdx].sec;
+        } else {
+          stopWarmStretchTimer();
+          state.wsSeconds = 0;
+        }
+        renderWarmStretchPanel();
+      });
+      const close = document.getElementById('btnWsClose');
+      if (close) close.addEventListener('click', () => {
+        stopWarmStretchTimer();
+        state.wsKind = null;
+        renderWarmStretchPanel();
+      });
+    }
+    function openWarmStretch(kind) {
+      const user = getUser();
+      const mode = getCurrentMode(user);
+      stopWarmStretchTimer();
+      state.wsKind = kind;
+      state.wsModeKey = mode.key;
+      state.wsItems = getWarmStretchItems(kind, user, mode);
+      state.wsIdx = 0;
+      state.wsDone = state.wsItems.map(() => false);
+      state.wsSeconds = state.wsItems.length ? state.wsItems[0].sec : 30;
+      renderWarmStretchPanel();
+      const panel = document.getElementById('warmStretchPanel');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function renderCalendarRadar(user, all) {
@@ -6940,7 +7869,9 @@
         if (key.startsWith(monthPrefix)) monthEntries.push(rec);
       });
 
-      // 连续打卡火苗 & 里程碑徽章
+      // 连续打卡火苗 & 里程碑徽章（回溯解锁静默持久化）
+      syncUnlockedBadges(user);
+      renderCalBodyCard(user);
       const streak = computeStreakStats(all);
       const milestones = computeMilestones(user);
       const unlockedCnt = milestones.filter(m => m.unlocked).length;
@@ -6961,7 +7892,7 @@
           <div class="milestone-item${m.unlocked ? ' unlocked' : ''}">
             <div class="ms-head">
               <span class="ms-icon" aria-hidden="true">${m.icon}</span>
-              <span class="ms-status">${m.unlocked ? '已解锁' : escapeHtml(m.progress)}</span>
+              <span class="ms-status">${m.unlocked ? '已解锁' : '🔒 ' + escapeHtml(m.progress)}</span>
             </div>
             <div class="ms-title">${escapeHtml(m.title)}</div>
             <div class="ms-desc">${escapeHtml(m.desc)}</div>
@@ -7377,6 +8308,7 @@
 
     function switchTab(tabId) {
       stopStageVideo();
+      stopWarmStretchTimer();
       if (state.activeSubpage) closeSubpage({ forceToTab: true });
       if (tabId === 'workout' && state.activeTab === 'workout' && state.workoutView === 'session') {
         state.workoutView = 'picker';
@@ -7435,6 +8367,32 @@
       document.getElementById('openPageLibrary').addEventListener('click', () => { renderLibraryTab(); openSubpage('library'); });
       document.getElementById('openPagePosture').addEventListener('click', () => { renderPosturePage(); openSubpage('posture'); });
       document.getElementById('openPageBackup').addEventListener('click', () => { renderBackupPage(); openSubpage('backup'); });
+      const btnOpenBodyPicker = document.getElementById('btnOpenBodyPicker');
+      if (btnOpenBodyPicker) btnOpenBodyPicker.addEventListener('click', openBodyPage);
+      const btnShareTodayPicker = document.getElementById('btnShareTodayPicker');
+      if (btnShareTodayPicker) btnShareTodayPicker.addEventListener('click', shareTodayCard);
+      const btnWarmup = document.getElementById('btnWarmup');
+      if (btnWarmup) btnWarmup.addEventListener('click', () => openWarmStretch('warmup'));
+      const btnStretch = document.getElementById('btnStretch');
+      if (btnStretch) btnStretch.addEventListener('click', () => openWarmStretch('stretch'));
+      const btnBodyBack = document.getElementById('btnBodyBack');
+      if (btnBodyBack) btnBodyBack.addEventListener('click', closeSubpage);
+      const btnBodySave = document.getElementById('btnBodySave');
+      if (btnBodySave) btnBodySave.addEventListener('click', saveBodyRecordFromForm);
+      const btnBodyCancelEdit = document.getElementById('btnBodyCancelEdit');
+      if (btnBodyCancelEdit) btnBodyCancelEdit.addEventListener('click', () => { resetBodyForm(); renderBodyPage(); });
+      const btnBodyMetricWeight = document.getElementById('btnBodyMetricWeight');
+      if (btnBodyMetricWeight) btnBodyMetricWeight.addEventListener('click', () => { state.bodyMetric = 'weightKg'; renderBodyPage(); });
+      const btnBodyMetricWaist = document.getElementById('btnBodyMetricWaist');
+      if (btnBodyMetricWaist) btnBodyMetricWaist.addEventListener('click', () => { state.bodyMetric = 'waistCm'; renderBodyPage(); });
+      const toggleReminderRow = document.getElementById('toggleReminderRow');
+      if (toggleReminderRow) toggleReminderRow.addEventListener('click', () => {
+        if (!state.prefs) state.prefs = { soundEnabled: true, vibrationEnabled: true, reminderEnabled: false, reminderDismissed: {} };
+        state.prefs.reminderEnabled = !(state.prefs.reminderEnabled === true);
+        writeJSON(STORAGE_KEYS.PREFS, state.prefs);
+        renderSettingsMenu();
+        showToast(state.prefs.reminderEnabled ? '已开启每日提醒横幅（今日未练时首页提示）' : '已关闭每日提醒横幅');
+      });
 
       // 首页连击火苗 -> 跳转打卡日历
       const pickerStreakBar = document.getElementById('pickerStreakBar');
@@ -7754,7 +8712,8 @@
         const user = getUser();
         const mode = getCurrentMode(user);
         ensureUserBuckets(user.id);
-        const beforeMs = new Set(computeMilestones(user).filter(m => m.unlocked).map(m => m.id));
+        syncUnlockedBadges(user);
+        const beforeMs = new Set(Object.keys(state.unlockedBadges[user.id] || {}));
         const { done, total } = getModeProgress(user, mode);
         const now = new Date();
         const dateStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
@@ -7804,7 +8763,8 @@
           clearRestTimerContext();
           pauseRestIfRunning();
         }
-        const newlyUnlocked = computeMilestones(user).filter(m => m.unlocked && !beforeMs.has(m.id));
+        const newlyUnlocked = syncUnlockedBadges(user).filter(m => !beforeMs.has(m.id));
+        stopWarmStretchTimer(); state.wsKind = null;
         state.workoutView = 'picker';
         renderWorkoutTab();
         window.scrollTo(0, 0);
@@ -7824,6 +8784,9 @@
       syncActiveUserHiitFromStorage();
       updateHiitUI();
       bindEvents();
+      // 回溯解锁：升级前已达成的徽章静默落盘，不弹庆祝窗
+      syncUnlockedBadges(USERS.youhu);
+      syncUnlockedBadges(USERS.liu);
       switchTab('workout');
 
       if (!state.hasSavedUser) {
@@ -7840,8 +8803,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.7.0';
-    const APP_VERSION_CODE = 9;
+    const APP_VERSION = '1.8.0';
+    const APP_VERSION_CODE = 10;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 

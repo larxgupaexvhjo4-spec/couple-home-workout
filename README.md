@@ -12,10 +12,10 @@
 - **安卓 APK 下载页（GitHub Release）**：
   - https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/latest
 - **国内免梯子直连下载 APK**：
-  - https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.7.0/CoupleHomeWorkout-v1.7.0.apk
-  - https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.7.0/CoupleHomeWorkout-v1.7.0.apk
-  - https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.7.0/CoupleHomeWorkout-v1.7.0.apk
-  - https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.7.0/CoupleHomeWorkout-v1.7.0.apk
+  - https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.8.0/CoupleHomeWorkout-v1.8.0.apk
+  - https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.8.0/CoupleHomeWorkout-v1.8.0.apk
+  - https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.8.0/CoupleHomeWorkout-v1.8.0.apk
+  - https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.8.0/CoupleHomeWorkout-v1.8.0.apk
 
 > 提示：网页版链接需要仓库已开启 GitHub Pages（Settings → Pages → Source 选 `main` 分支根目录）。若暂时打不开，请先用上面的 APK 下载链接，或本地直接打开 `www/index.html`。
 
