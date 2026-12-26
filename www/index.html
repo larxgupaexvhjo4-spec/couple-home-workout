@@ -15,6 +15,25 @@
   <link id="appleIconLink" rel="apple-touch-icon" href="" />
 
   <style>
+    /* 铁律：全应用禁长按选字，仅打字输入框可复制（见 AGENTS.md/RULES.md） */
+    html, body, *, *::before, *::after {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    svg text, svg tspan {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    img, a { -webkit-user-drag: none; }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="color"]),
+    textarea,
+    [contenteditable]:not([contenteditable="false"]) {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
     :root {
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -2579,6 +2598,29 @@
   </div>
 
   <script>
+    /* 铁律：全应用禁长按选字，仅打字输入框可复制。捕获阶段拦截渲染内容的
+       selectstart/contextmenu（只 preventDefault，不 stopPropagation，
+       不影响长按菜单/手势/计时器）。见 AGENTS.md/RULES.md。 */
+    (function installNoSelectGuard() {
+      function isEditableTarget(t) {
+        if (!t || t.nodeType !== 1) return false;
+        if (t.isContentEditable) return true;
+        const ce = t.closest && t.closest('[contenteditable]');
+        if (ce && ce.getAttribute('contenteditable') !== 'false') return true;
+        const tag = t.tagName;
+        if (tag === 'TEXTAREA') return true;
+        if (tag === 'INPUT') {
+          const type = (t.getAttribute('type') || 'text').toLowerCase();
+          return ['checkbox','radio','range','file','button','submit','reset','color'].indexOf(type) === -1;
+        }
+        return false;
+      }
+      ['selectstart', 'contextmenu'].forEach(function (type) {
+        document.addEventListener(type, function (e) {
+          if (!isEditableTarget(e.target)) e.preventDefault();
+        }, true);
+      });
+    })();
     /* =========================================================================
        0. PWA 配置 & Capacitor 原生能力桥接（100% 离线自包含）
        ========================================================================= */
@@ -7672,8 +7714,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.6.0';
-    const APP_VERSION_CODE = 7;
+    const APP_VERSION = '1.6.1';
+    const APP_VERSION_CODE = 8;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 

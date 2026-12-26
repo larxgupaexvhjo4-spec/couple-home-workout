@@ -7,9 +7,10 @@
 2. **严禁整文件通读 `www/index.html`（7,326 行 / 344.5 KB）**，必须按下方行号/锚点关键词切片读取 150–300 行。
 3. 本机无 JDK / Android SDK：不跑本地 Gradle 编译；改完运行 `npx cap sync android` + 静态校验，推送触发 GitHub Actions。
 4. 只改点名模块；完工必更新 `STATE.md`（≤ 20 行）；严禁写入任何签名密码、Token 或私钥。
+5. **全应用禁长按选字（铁律）**：渲染内容（卡片、菜单、按钮、标签、弹窗、日历、动作库、设置等）长按一律不许选字、不许弹出系统复制/分享/全选菜单；**只有正在打字的输入框**（`input`/`textarea`/`contenteditable`）可以长按选字复制。靠 `www/index.html` 顶部全局 CSS（`user-select:none` + 输入框例外）与脚本开头 `selectstart`/`contextmenu` 守卫实现，**严禁删除或弱化**；新增界面/功能必须遵守，验收时逐页长按检查。
 
 ## 2. 项目快照
-- **应用名 / 版本**：`健身` · `v1.5.0`（`versionCode: 6`）｜**包名**：`com.youhu.coupleworkout`
+- **应用名 / 版本**：`健身` · `v1.6.1`（`versionCode: 8`）｜**包名**：`com.youhu.coupleworkout`
 - **技术栈**：原生 HTML/CSS/JS 单页离线应用 + Capacitor 6 Android + 离线 MP4 视频
 - **在线试玩**：`https://larxgupaexvhjo4-spec.github.io/couple-home-workout/www/`
 - **GitHub 仓**：`https://github.com/larxgupaexvhjo4-spec/couple-home-workout`
