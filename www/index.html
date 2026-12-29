@@ -1946,6 +1946,17 @@
     .fatigue-chip.red { color:#b91c1c; border-color:#fecaca; background:#fef2f2; }
     .fatigue-chip.yellow { color:#b45309; border-color:#fde68a; background:#fffbeb; }
     .fatigue-chip.green { color:#047857; border-color:#a7f3d0; background:#ecfdf5; }
+    .rec-views { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .rec-view { background:var(--bg-soft); border:1px solid var(--border); border-radius:16px; padding:8px 4px 4px; }
+    .rec-view-title { text-align:center; font-size:13px; font-weight:800; color:var(--text-1); }
+    .rec-svg { width:100%; height:auto; display:block; }
+    .rec-region { cursor:pointer; stroke:rgba(15,23,42,0.18); stroke-width:0.7; }
+    .rec-region.sel { stroke:#1d4ed8; stroke-width:2.2; }
+    .rec-legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--text-2); font-weight:700; }
+    .rec-dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+    .rec-detail { background:var(--bg-soft); border:1px solid var(--border); border-radius:16px; padding:12px 14px; font-size:13px; line-height:1.7; color:var(--text-1); overflow-wrap:anywhere; }
+    .rec-row { display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:8px 10px; border-radius:12px; background:var(--bg-soft); border:1px solid var(--border); min-width:0; }
+    .rec-row.sel { border-color:var(--primary-border); background:var(--primary-soft); }
   
 .lib-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 0}
 .lib-cat-card{background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:16px;padding:18px 14px;text-align:left}
@@ -2208,6 +2219,24 @@
     </main>
 
     <!-- TAB 3: 设置 -->
+    <main id="tab-recovery" class="tab-panel hidden">
+      <section class="card" aria-label="肌群恢复">
+        <div class="card-head"><h2 class="card-title" id="recTitle">恢复</h2><span id="recBadge" class="mini-badge">肌群疲劳度</span></div>
+        <div class="rec-legend">
+          <span><span class="rec-dot" style="background:#dc2626"></span>红 · 疲劳避开</span>
+          <span><span class="rec-dot" style="background:#f59e0b"></span>黄 · 恢复中轻练</span>
+          <span><span class="rec-dot" style="background:#34d399"></span>绿 · 已恢复</span>
+        </div>
+        <div class="rec-views">
+          <div class="rec-view"><div class="rec-view-title">正面</div><div id="recFront"></div></div>
+          <div class="rec-view"><div class="rec-view-title">背面</div><div id="recBack"></div></div>
+        </div>
+        <p class="settings-note" style="text-align:left;padding:0;">点人体图上的肌群或下方列表查看详情。颜色越深疲劳越高；有氧燃脂不计疲劳。</p>
+        <div id="recDetail" class="rec-detail"></div>
+        <div id="recList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </section>
+    </main>
+
     <main id="tab-settings" class="tab-panel hidden">
       <section class="menu-group" aria-label="设置菜单">
         <button id="openPageMember" class="menu-row" type="button">
@@ -2632,6 +2661,12 @@
           <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
         </svg>
         <span>打卡日历</span>
+      </button>
+      <button data-tab="recovery" class="nav-tab" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+        <span>恢复</span>
       </button>
       <button data-tab="settings" class="nav-tab" type="button">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -5778,6 +5813,7 @@
       if (state.activeTab === 'settings') renderSettingsMenu();
       else if (state.activeTab === 'workout') renderWorkoutTab();
       else if (state.activeTab === 'calendar') renderCalendarPage();
+      else if (state.activeTab === 'recovery') renderRecoveryPage();
 
       requestAnimationFrame(() => window.scrollTo(0, opts.scrollTop ? 0 : (state.savedScrollY || 0)));
     }
@@ -5822,6 +5858,7 @@
       if (sessionLeft) sessionLeft.classList.add('hidden');
       const map = {
         calendar: ['打卡日历', `${user.name} · 月度训练统计`],
+        recovery: ['恢复', `${user.name} · 肌群疲劳与恢复期`],
         settings: ['设置', user.settingsSub]
       };
       const entry = map[state.activeTab] || ['今日开练', user.workoutSub];
@@ -7310,6 +7347,127 @@
       renderWorkoutTab();
       window.scrollTo(0, 0);
     }
+
+    /* ===== v1.9.4: 恢复页人体图（正反面，男女跟随档案） ===== */
+    let recSelectedGroup = null;
+    function recColor(pct) {
+      if (pct >= 70) return '#dc2626';
+      if (pct >= 35) return '#f59e0b';
+      if (pct >= 15) return '#6ee7b7';
+      return '#a7f3d0';
+    }
+    function recBodySvg(user, view, fat) {
+      const female = user.sex === 'female';
+      const sh = female ? 34 : 44;      // 肩半宽
+      const hip = female ? 34 : 27;     // 髋半宽
+      const waist = female ? 20 : 27;
+      const skin = '#e8e2d9';
+      const cx = 100;
+      const sil = `
+        <circle cx="${cx}" cy="30" r="17" fill="${skin}"/>
+        <path d="M ${cx-sh} 62 Q ${cx} 50 ${cx+sh} 62 L ${cx+waist} 150 Q ${cx+hip} 178 ${cx+hip-4} 205 L ${cx+16} 205 L ${cx+13} 330 Q ${cx+13} 342 ${cx+4} 342 L ${cx+2} 225 L ${cx-2} 225 L ${cx-4} 342 Q ${cx-13} 342 ${cx-13} 330 L ${cx-16} 205 L ${cx-hip+4} 205 Q ${cx-hip} 178 ${cx-waist} 150 Z" fill="${skin}"/>
+        <path d="M ${cx-sh-2} 64 Q ${cx-sh-14} 120 ${cx-sh-10} 178" stroke="${skin}" stroke-width="17" stroke-linecap="round" fill="none"/>
+        <path d="M ${cx+sh+2} 64 Q ${cx+sh+14} 120 ${cx+sh+10} 178" stroke="${skin}" stroke-width="17" stroke-linecap="round" fill="none"/>`;
+      const R = (g, x, y, rx, ry, rot) => {
+        const f = fat.get(g); const pct = f ? f.pct : 0;
+        const sel = recSelectedGroup === g ? ' sel' : '';
+        const label = (Object.fromEntries(PRO_GROUPS))[g] || g;
+        return `<ellipse class="rec-region${sel}" data-rec-group="${g}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${recColor(pct)}" fill-opacity="${pct >= 15 ? 0.92 : 0.55}" ${rot ? `transform="rotate(${rot} ${x} ${y})"` : ''}><title>${label} 疲劳${pct}%</title></ellipse>`;
+      };
+      const pair = (g, dx, y, rx, ry, rot) => R(g, cx-dx, y, rx, ry, rot ? -rot : 0) + R(g, cx+dx, y, rx, ry, rot || 0);
+      let regions = '';
+      if (view === 'front') {
+        regions += R('neck', cx, 52, 10, 7);
+        regions += pair('trap-upper', sh-16, 64, 15, 6, 18);
+        regions += pair('delt-mid', sh+4, 82, 11, 15);
+        regions += pair('delt-front', sh-12, 86, 10, 14);
+        if (female) {
+          regions += pair('chest-upper', 17, 94, 16, 10);
+          regions += pair('chest-mid', 17, 108, 16, 11);
+          regions += pair('chest-lower', 16, 122, 14, 8);
+        } else {
+          regions += pair('chest-upper', 18, 90, 17, 9);
+          regions += pair('chest-mid', 18, 104, 17, 10);
+          regions += pair('chest-lower', 17, 118, 15, 8);
+        }
+        regions += pair('biceps-long', sh+8, 116, 7, 17);
+        regions += pair('biceps-short', sh-2, 118, 6, 14);
+        regions += pair('brachialis', sh+4, 140, 6, 8);
+        regions += pair('forearm-flex', sh+12, 164, 7, 19);
+        regions += R('abs-upper', cx, 140, 14, 11) + R('abs-lower', cx, 162, 13, 11);
+        regions += pair('obliques', waist+2, 150, 7, 19);
+        regions += R('transverse', cx, 180, 12, 6);
+        regions += pair('hipflexor', 17, 194, 10, 8);
+        regions += pair('quad-lateral', hip-6, 230, 9, 27);
+        regions += pair('quad-rectus', 16, 228, 10, 29);
+        regions += pair('adductors', 6, 222, 6, 20);
+        regions += pair('quad-medial', 9, 254, 7, 14);
+        regions += pair('tibialis', 17, 302, 6, 23);
+        regions += pair('gastroc', 9, 298, 8, 19);
+      } else {
+        regions += R('neck', cx, 52, 10, 7);
+        regions += pair('trap-upper', sh-16, 64, 15, 6, 18);
+        regions += R('trap-mid', cx, 84, 20, 13) + R('trap-lower', cx, 108, 13, 16);
+        regions += pair('rotator', 24, 92, 10, 9);
+        regions += pair('delt-mid', sh+4, 82, 11, 15);
+        regions += pair('delt-rear', sh-10, 88, 10, 13);
+        regions += pair('midback', 17, 106, 13, 11);
+        regions += pair('lats', 24, 132, 15, 25, 10);
+        regions += pair('erectors', 6, 162, 5, 24);
+        regions += pair('triceps-long', sh-2, 114, 6, 16);
+        regions += pair('triceps-lateral', sh+9, 120, 6, 15);
+        regions += pair('triceps-medial', sh+3, 140, 6, 9);
+        regions += pair('forearm-ext', sh+12, 164, 7, 19);
+        regions += pair('glute-med', hip-4, 188, 10, 10);
+        regions += pair('glute-max', 17, 200, female ? 18 : 16, 15);
+        regions += pair('glute-min', 27, 204, 7, 8);
+        regions += pair('ham-biceps', 22, 240, 9, 26);
+        regions += pair('ham-semi', 10, 240, 8, 26);
+        regions += pair('adductors', 4, 228, 5, 17);
+        regions += pair('gastroc', 14, 296, 10, 20);
+        regions += pair('soleus', 14, 324, 8, 13);
+      }
+      return `<svg class="rec-svg" viewBox="0 0 200 355" role="img" aria-label="${female ? '女性' : '男性'}人体${view === 'front' ? '正面' : '背面'}肌群疲劳图">${sil}${regions}</svg>`;
+    }
+    function renderRecoveryPage() {
+      const user = getUser();
+      const fat = computeFatigue(user);
+      const labels = Object.fromEntries(PRO_GROUPS);
+      const all = PRO_GROUPS.map(([g, label]) => {
+        const f = fat.get(g);
+        return { group: g, label, pct: f ? f.pct : 0, status: f ? f.status : 'green' };
+      }).sort((a, b) => b.pct - a.pct);
+      if (!recSelectedGroup || !labels[recSelectedGroup]) recSelectedGroup = all[0].group;
+      const titleEl = document.getElementById('recTitle');
+      if (titleEl) titleEl.textContent = `恢复 · ${user.name}（${user.sex === 'female' ? '女图' : '男图'}）`;
+      const reds = all.filter(v => v.status === 'red').length;
+      const yellows = all.filter(v => v.status === 'yellow').length;
+      const badge = document.getElementById('recBadge');
+      if (badge) badge.textContent = reds ? `${reds} 处疲劳避开` : (yellows ? `${yellows} 处恢复中` : '全部已恢复');
+      document.getElementById('recFront').innerHTML = recBodySvg(user, 'front', fat);
+      document.getElementById('recBack').innerHTML = recBodySvg(user, 'back', fat);
+      const sel = all.find(v => v.group === recSelectedGroup) || all[0];
+      const recoveredPct = Math.max(0, Math.min(100, 100 - sel.pct));
+      const baseH = FATIGUE_BASE_H[sel.group] || 48;
+      const advice = sel.status === 'red' ? '疲劳未恢复，今天避开针对该肌群的训练' : (sel.status === 'yellow' ? '恢复中，可轻练（减组数/减重量），别练到力竭' : '已恢复，可正常训练');
+      const recAt = sel.status === 'green' ? '已恢复' : formatRecoverAt(fatigueRecoverAt(user, sel.group));
+      document.getElementById('recDetail').innerHTML =
+        `<strong>${escapeHtml(sel.label)}</strong> · 疲劳 ${sel.pct}% · 已恢复约 ${recoveredPct}%<br/>` +
+        `基准恢复期约 ${baseH} 小时（练满口径，按疲劳缩放）· 预计恢复时刻：${recAt}<br/>${advice}`;
+      const listEl = document.getElementById('recList');
+      listEl.innerHTML = all.map(v => `
+        <button class="rec-row${v.group === recSelectedGroup ? ' sel' : ''}" type="button" data-rec-row="${v.group}">
+          <span class="fatigue-name">${escapeHtml(v.label)}</span>
+          <span class="fatigue-track"><span class="fatigue-fill ${v.status}" style="display:block;width:${Math.min(100, v.pct)}%"></span></span>
+          <span class="fatigue-meta">疲劳${v.pct}% · 恢复${Math.max(0, 100 - v.pct)}%</span>
+        </button>`).join('');
+      document.querySelectorAll('[data-rec-group],[data-rec-row]').forEach(el => {
+        el.addEventListener('click', () => {
+          recSelectedGroup = el.dataset.recGroup || el.dataset.recRow;
+          renderRecoveryPage();
+        });
+      });
+    }
     function renderWeekPlan(user) {
       const card = document.getElementById('weekPlanCard');
       const listEl = document.getElementById('weekPlanList');
@@ -8018,6 +8176,7 @@
         syncSessionDurationInterval();
         if (tabId === 'calendar') renderCalendarPage();
         else if (tabId === 'settings') renderSettingsMenu();
+        else if (tabId === 'recovery') renderRecoveryPage();
       }
     }
 
