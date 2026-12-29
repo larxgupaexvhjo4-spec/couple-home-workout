@@ -1,19 +1,20 @@
 {
-  "version": "1.9.2",
-  "versionCode": 14,
-  "publishedAt": "2026-12-29T20:30:00.000Z",
+  "version": "1.9.3",
+  "versionCode": 15,
+  "publishedAt": "2026-12-29T22:37:25.000Z",
   "forceUpdate": false,
   "notes": [
-    "682动作逐一审查、姿势不对的挨个修正动画本体（绳索面拉等）",
-    "动作帧数30fps提高到60fps，播放更流畅",
-    "男女双模型同步修正，错误姿势对比同步"
+    "弹窗全中文美观化，编排搜索与分类折叠置顶",
+    "动作去编号换3D发力图，男女模型跟随",
+    "分类方法可切换：专业细分/现有/单一复合/器械/高收益全面",
+    "所有训练日可编辑增删动作设组数，燃脂默认3组"
   ],
-  "apkUrl": "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.2/CoupleHomeWorkout-v1.9.2.apk",
+  "apkUrl": "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.3/CoupleHomeWorkout-v1.9.3.apk",
   "apkUrls": [
-    "https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.2/CoupleHomeWorkout-v1.9.2.apk",
-    "https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.2/CoupleHomeWorkout-v1.9.2.apk",
-    "https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.2/CoupleHomeWorkout-v1.9.2.apk",
-    "https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.2/CoupleHomeWorkout-v1.9.2.apk",
-    "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.2/CoupleHomeWorkout-v1.9.2.apk"
+    "https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.3/CoupleHomeWorkout-v1.9.3.apk",
+    "https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.3/CoupleHomeWorkout-v1.9.3.apk",
+    "https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.3/CoupleHomeWorkout-v1.9.3.apk",
+    "https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.3/CoupleHomeWorkout-v1.9.3.apk",
+    "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.3/CoupleHomeWorkout-v1.9.3.apk"
   ]
 }

@@ -950,6 +950,36 @@
     .lib-tag { padding: 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 500; background: var(--bg-elev); color: var(--text-2); }
     .lib-arrow { color: var(--text-3); font-size: 18px; font-weight: 600; flex-shrink: 0; }
 
+
+    /* v1.9.3: dialog / thumbs / library methods / editor groups */
+    .app-dialog-mask{position:fixed;inset:0;z-index:120;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:24px;}
+    .app-dialog{width:100%;max-width:340px;background:var(--bg-card);border-radius:18px;padding:20px;box-shadow:0 18px 50px rgba(15,23,42,.28);display:flex;flex-direction:column;gap:12px;}
+    .app-dialog-title{font-size:16px;font-weight:800;color:var(--text-1);}
+    .app-dialog-msg{font-size:13.5px;line-height:1.55;color:var(--text-2);overflow-wrap:anywhere;}
+    .app-dialog-input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:11px;border:1.5px solid var(--primary-border);background:var(--bg-soft);font-size:15px;font-weight:600;color:var(--text-1);outline:none;}
+    .app-dialog-actions{display:flex;gap:10px;margin-top:2px;}
+    .app-dialog-btn{flex:1;padding:11px 8px;border-radius:11px;font-size:14px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+    .app-dialog-btn.cancel{background:var(--bg-elev);color:var(--text-2);}
+    .app-dialog-btn.ok{background:var(--primary);color:#fff;}
+    .app-dialog-btn.ok.danger{background:var(--danger);}
+    .ex-thumb{width:56px;height:56px;border-radius:12px;overflow:hidden;flex-shrink:0;background:linear-gradient(145deg,#1e293b,#0f172a);display:inline-flex;align-items:center;justify-content:center;}
+    .ex-thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s;}
+    .ex-thumb img.loaded{opacity:1;}
+    .ex-thumb.small{width:46px;height:46px;border-radius:10px;}
+    .w-thumb{margin-right:2px;}
+    .lib-method-row{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 6px;scrollbar-width:none;}
+    .lib-method-row::-webkit-scrollbar{display:none;}
+    .lib-method-btn{padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-2);font-size:12.5px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+    .lib-method-btn.on{background:var(--primary);border-color:var(--primary);color:#fff;}
+    .ed-group-head{position:sticky;top:57px;z-index:20;display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;border-radius:11px;background:rgba(255,255,255,.97);border:1px solid var(--border);box-shadow:0 2px 8px rgba(15,23,42,.05);}
+    .ed-group-title{flex:1;min-width:0;font-size:13px;font-weight:800;color:var(--text-1);display:inline-flex;align-items:center;gap:6px;}
+    .ed-group-count{font-size:11.5px;color:var(--text-3);font-weight:600;white-space:nowrap;flex-shrink:0;}
+    .ed-group-toggle{margin-left:auto;padding:5px 11px;border-radius:999px;background:var(--primary-soft);color:var(--primary);border:1px solid var(--primary-border);font-size:11.5px;font-weight:800;white-space:nowrap;flex-shrink:0;}
+    .ed-set-stepper{display:inline-flex;align-items:center;gap:2px;margin-top:4px;}
+    .ed-set-btn{width:24px;height:24px;border-radius:7px;background:#fff;border:1px solid var(--border);font-size:14px;font-weight:800;color:var(--text-2);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .ed-set-val{min-width:44px;text-align:center;font-size:11.5px;font-weight:800;color:var(--primary);white-space:nowrap;}
+    .ed-add-main{display:flex;align-items:center;gap:10px;min-width:0;flex:1;}
+
     /* Tab 3: 设置（清爽折叠菜单） */
     .menu-group {
       background: var(--bg-card);
@@ -2449,6 +2479,7 @@
       </div>
 
       <div class="subpage-body">
+        <div id="libMethodRow" class="lib-method-row" role="tablist" aria-label="分类方法"></div>
         <div class="lib-search-row">
           <input id="librarySearchInput" class="lib-search-input" type="search" placeholder="搜索动作名 / 部位 / 器械，如：划船、背、哑铃" aria-label="搜索动作" />
           <button id="librarySearchClear" class="lib-search-clear hidden" type="button">清除</button>
@@ -2511,6 +2542,10 @@
           <div class="card-head">
             <h2 class="card-title">添加动作（全动作库任选）</h2>
             <span class="mini-badge">可重复添加</span>
+          </div>
+          <div class="lib-search-row">
+            <input id="editorSearchInput" class="lib-search-input" type="search" placeholder="搜索动作名 / 部位 / 器械，如：面拉、背、绳索" aria-label="搜索可添加动作" />
+            <button id="editorSearchClear" class="lib-search-clear hidden" type="button">清除</button>
           </div>
           <div id="cardioEditorPool" style="display:flex;flex-direction:column;gap:12px;"></div>
         </section>
@@ -2819,6 +2854,7 @@
       PLAYBACK_RATE: 'couple_workout_v1_playbackRate',
       CARDIO_PLANS: 'couple_workout_v1_cardioPlans',
       CUSTOM_PLANS: 'couple_workout_v1_customPlans',
+      PLAN_OVERRIDES: 'couple_workout_v1_planOverrides',
       HIIT_SETTINGS: 'couple_workout_v1_hiitSettings',
       PREFS: 'couple_workout_v1_prefs',
       SESSION_STARTS: 'couple_workout_v1_sessionStarts',
@@ -2898,6 +2934,13 @@
       checkins: readJSON(STORAGE_KEYS.CHECKINS, { youhu: [], liu: [] }),
       cardioPlans: readJSON(STORAGE_KEYS.CARDIO_PLANS, {}),
       customPlans: readJSON(STORAGE_KEYS.CUSTOM_PLANS, { youhu: [], liu: [] }),
+      planOverrides: readJSON(STORAGE_KEYS.PLAN_OVERRIDES, { youhu: {}, liu: {} }),
+      libraryMethod: 'pro',
+      libraryCat: null,
+      libraryScrollY: 0,
+      editorQuery: '',
+      editorOpenCats: {},
+      editingModeKey: null,
       hiitSettings: readJSON(STORAGE_KEYS.HIIT_SETTINGS, {}),
       prefs: Object.assign({ soundEnabled: true, vibrationEnabled: true, reminderEnabled: false, reminderDismissed: {} }, readJSON(STORAGE_KEYS.PREFS, {})),
       unlockedBadges: sanitizeUnlockedBadges(readJSON(STORAGE_KEYS.UNLOCKED_BADGES, {})),
@@ -3029,7 +3072,8 @@
       let cleaned = raw ? raw.filter(it => it && validIds.has(it.exId)).map((it, idx) => ({
         uid: (typeof it.uid === 'string' && it.uid) ? it.uid : `c_mig_${idx}_${it.exId}`,
         exId: it.exId,
-        role: it.role || ''
+        role: it.role || '',
+        setCount: (parseInt(it.setCount,10)>0?parseInt(it.setCount,10):undefined)
       })) : [];
       if (cleaned.length === 0) {
         cleaned = createDefaultCardioPlan();
@@ -3062,7 +3106,8 @@
         const items = Array.isArray(p.items) ? p.items.filter(it => it && validIds.has(it.exId)).map((it, idx) => ({
           uid: (typeof it.uid === 'string' && it.uid) ? it.uid : `cp_mig_${idx}_${it.exId}`,
           exId: it.exId,
-          role: it.role || ''
+          role: it.role || '',
+          setCount: (parseInt(it.setCount,10)>0?parseInt(it.setCount,10):undefined)
         })).slice(0, MAX_CUSTOM_SLOTS) : [];
         cleaned.push({ id, name, items });
         if (cleaned.length >= MAX_CUSTOM_PLANS) break;
@@ -3109,7 +3154,18 @@
       return (ex && ex.restSec) ? ex.restSec : 60;
     }
     function getItemSetsLabel(item, ex) {
-      return (item && typeof item.sets === 'string' && item.sets) ? item.sets : (ex ? ex.sets : '');
+      const base = (item && typeof item.sets === 'string' && item.sets) ? item.sets : (ex ? ex.sets : '');
+      const n = parseInt(item && item.setCount, 10);
+      if (Number.isFinite(n) && n > 0 && ex && n !== ex.setCount) {
+        return base.replace(/^\d+(?:-\d+)?组/, n + '组');
+      }
+      return base;
+    }
+    function getModeSetCount(mode, item, ex) {
+      const n = parseInt(item && item.setCount, 10);
+      if (Number.isFinite(n) && n > 0) return n;
+      if (mode && mode.isCardio) return 3;
+      return getItemSetCount(item, ex);
     }
     function getItemRestLabel(item, ex) {
       return (item && typeof item.rest === 'string' && item.rest) ? item.rest : (ex ? ex.rest : '');
@@ -3126,13 +3182,36 @@
       }
       return items.find(it => it.exId === exId) || null;
     }
+    function sanitizePlanItems(user, raw) {
+      const validIds = new Set(user.exercises.map(e => e.id));
+      return (Array.isArray(raw) ? raw : []).filter(it => it && validIds.has(it.exId)).map((it, idx) => ({
+        uid: (typeof it.uid === 'string' && it.uid) ? it.uid : `po_mig_${idx}_${it.exId}`,
+        exId: it.exId,
+        role: it.role || '',
+        setCount: (parseInt(it.setCount,10)>0?parseInt(it.setCount,10):undefined)
+      })).slice(0, MAX_CUSTOM_SLOTS);
+    }
+    function getPlanOverride(userId, modeKey) {
+      const byUser = state.planOverrides && state.planOverrides[userId];
+      const raw = byUser && byUser[modeKey];
+      if (!Array.isArray(raw) || raw.length === 0) return null;
+      const items = sanitizePlanItems(USERS[userId], raw);
+      return items.length ? items : null;
+    }
+    function savePlanOverride(userId, modeKey, items) {
+      if (!state.planOverrides || typeof state.planOverrides !== 'object') state.planOverrides = { youhu: {}, liu: {} };
+      if (!state.planOverrides[userId]) state.planOverrides[userId] = {};
+      if (items === null) delete state.planOverrides[userId][modeKey];
+      else state.planOverrides[userId][modeKey] = sanitizePlanItems(USERS[userId], items);
+      writeJSON(STORAGE_KEYS.PLAN_OVERRIDES, state.planOverrides);
+    }
     function getModeItems(user, mode) {
       if (mode.isCardio) {
         return getCardioPlan(user.id).map(slot => {
           const ex = getExById(user, slot.exId);
           const defItem = CARDIO_MODE_ITEMS.find(d => d.exId === slot.exId);
           const role = slot.role || (defItem ? defItem.role : (user.categories[ex.cat] ? user.categories[ex.cat].label : '动作'));
-          return { uid: slot.uid, exId: slot.exId, role };
+          return { uid: slot.uid, exId: slot.exId, role, setCount: slot.setCount };
         });
       }
       if (mode.isCustom) {
@@ -3140,11 +3219,317 @@
         return (mode.items || []).filter(it => it && validIds.has(it.exId)).map(it => {
           const ex = getExById(user, it.exId);
           const role = it.role || (user.categories[ex.cat] ? user.categories[ex.cat].label : '动作');
-          return { uid: it.uid, exId: it.exId, role };
+          return { uid: it.uid, exId: it.exId, role, setCount: it.setCount };
         });
       }
+      const override = getPlanOverride(user.id, mode.key);
+      if (override) return override.map(it => ({ ...it }));
       return (mode.items || []).map(it => ({ ...it, uid: it.uid || it.exId }));
     }
+    /* ===== v1.9.3: App内中文弹窗（替代系统 prompt/confirm） ===== */
+    function showAppDialog(opts) {
+      return new Promise(resolve => {
+        const mask = document.createElement('div');
+        mask.className = 'app-dialog-mask';
+        const hasInput = typeof opts.inputValue === 'string';
+        mask.innerHTML = `<div class="app-dialog" role="dialog" aria-modal="true">
+          <div class="app-dialog-title">${escapeHtml(opts.title || '')}</div>
+          ${opts.message ? `<div class="app-dialog-msg">${escapeHtml(opts.message)}</div>` : ''}
+          ${hasInput ? `<input class="app-dialog-input" type="text" maxlength="16" value="${escapeHtml(opts.inputValue)}" aria-label="${escapeHtml(opts.title || '输入')}" />` : ''}
+          <div class="app-dialog-actions">
+            <button class="app-dialog-btn cancel" type="button">${escapeHtml(opts.cancelText || '取消')}</button>
+            <button class="app-dialog-btn ok${opts.danger ? ' danger' : ''}" type="button">${escapeHtml(opts.confirmText || '确定')}</button>
+          </div>
+        </div>`;
+        document.body.appendChild(mask);
+        const input = mask.querySelector('.app-dialog-input');
+        const done = val => { mask.remove(); resolve(val); };
+        mask.querySelector('.cancel').addEventListener('click', () => done(null));
+        mask.querySelector('.ok').addEventListener('click', () => done(hasInput ? input.value : true));
+        mask.addEventListener('click', e => { if (e.target === mask) done(null); });
+        if (input) {
+          input.addEventListener('keydown', e => { if (e.key === 'Enter') done(input.value); });
+          setTimeout(() => { input.focus(); input.select(); }, 60);
+        }
+      });
+    }
+
+    /* ===== v1.9.3: 动作3D缩略图（发力峰值帧，男女模型跟随，懒加载单例渲染） ===== */
+    const thumbCache = new Map();
+    const thumbQueue = [];
+    let thumbPlayer = null, thumbBusy = false, thumbObserver = null;
+    function thumbHtml(ex, small) {
+      const user = getUser();
+      const cached = thumbCache.get(user.sex + ':' + ex.id);
+      return `<span class="ex-thumb${small ? ' small' : ''}"><img data-thumb="${ex.id}" data-thumb-sex="${user.sex}" alt="" ${cached ? `src="${cached}" class="loaded"` : ''} /></span>`;
+    }
+    function observeThumbs(root) {
+      if (!root) return;
+      if (!thumbObserver && 'IntersectionObserver' in window) {
+        thumbObserver = new IntersectionObserver(entries => {
+          entries.forEach(en => {
+            if (!en.isIntersecting) return;
+            thumbObserver.unobserve(en.target);
+            queueThumb(en.target);
+          });
+        }, { rootMargin: '500px 0px' });
+      }
+      root.querySelectorAll('img[data-thumb]:not(.loaded)').forEach(img => {
+        if (thumbObserver) thumbObserver.observe(img);
+        else queueThumb(img);
+      });
+    }
+    function queueThumb(img) {
+      const key = img.dataset.thumbSex + ':' + img.dataset.thumb;
+      const cached = thumbCache.get(key);
+      if (cached) { img.src = cached; img.classList.add('loaded'); return; }
+      if (!thumbQueue.some(q => q.key === key)) thumbQueue.push({ key, exId: img.dataset.thumb, sex: img.dataset.thumbSex });
+      pumpThumbQueue();
+    }
+    async function pumpThumbQueue() {
+      if (thumbBusy) return;
+      const job = thumbQueue.shift();
+      if (!job) return;
+      thumbBusy = true;
+      try {
+        const url = await renderThumb(job.exId, job.sex);
+        if (url) {
+          thumbCache.set(job.key, url);
+          document.querySelectorAll(`img[data-thumb="${job.exId}"][data-thumb-sex="${job.sex}"]`).forEach(img => {
+            img.src = url; img.classList.add('loaded');
+          });
+        }
+      } catch (e) {}
+      thumbBusy = false;
+      if (thumbQueue.length) setTimeout(pumpThumbQueue, 30);
+    }
+    async function renderThumb(exId, sex) {
+      if (!window.ExercisePlayer) return null;
+      if (!thumbPlayer) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256; canvas.height = 256;
+        canvas.style.cssText = 'position:fixed;left:-9999px;top:0;width:256px;height:256px;pointer-events:none;';
+        document.body.appendChild(canvas);
+        thumbPlayer = new window.ExercisePlayer(canvas, { data: 'data/ttf', background: 1052692 });
+      }
+      const ex = ALL_EXERCISES.find(e => e.id === exId);
+      const ok = await thumbPlayer.load(exId, sex, ex ? ex.muscleShares : []);
+      if (!ok || !thumbPlayer.frames) return null;
+      thumbPlayer.pause();
+      if (thumbPlayer.controls) thumbPlayer.controls.autoRotate = false;
+      // 发力峰值帧：与起始姿势位移最大的帧（蹲底/触胸/收缩顶端）
+      const skin = thumbPlayer.loaded && thumbPlayer.loaded.skin;
+      let peak = Math.floor(thumbPlayer.frames / 2);
+      if (skin && skin.points) {
+        thumbPlayer.seek(0);
+        const base = Float32Array.from(skin.points);
+        let best = -1;
+        const steps = 24;
+        for (let i = 1; i < steps; i++) {
+          const f = Math.floor(thumbPlayer.frames * i / steps);
+          thumbPlayer.seek(f);
+          const pts = skin.points;
+          let d = 0;
+          for (let j = 0; j < pts.length; j += 30) {
+            const dx = pts[j] - base[j], dy = pts[j + 1] - base[j + 1], dz = pts[j + 2] - base[j + 2];
+            d += dx * dx + dy * dy + dz * dz;
+          }
+          if (d > best) { best = d; peak = f; }
+        }
+      }
+      thumbPlayer.seek(peak);
+      // 合理视角：原机位绕竖轴转约28°看清发力面
+      try {
+        const home = thumbPlayer.home;
+        if (home && home.from) {
+          const a = 0.49, c = Math.cos(a), s2 = Math.sin(a);
+          const fx = home.from.x, fz = home.from.z;
+          thumbPlayer.look({ target: home.target, from: { x: fx * c - fz * s2, y: home.from.y, z: fx * s2 + fz * c }, distance: home.distance });
+        }
+      } catch (e) {}
+      thumbPlayer.renderer.render(thumbPlayer.scene, thumbPlayer.camera);
+      return thumbPlayer.canvas.toDataURL('image/jpeg', 0.72);
+    }
+
+    /* ===== v1.9.3: 分类方法（专业细分/现有/单一复合/器械/高收益全面） ===== */
+    const LIB_METHODS = [
+      { key: 'pro', label: '专业细分' },
+      { key: 'base', label: '现有分类' },
+      { key: 'type', label: '单一 / 复合' },
+      { key: 'equip', label: '器械分类' },
+      { key: 'top', label: '高收益全面' }
+    ];
+    const PRO_GROUPS = [
+      ['chest-upper','胸肌上束'],['chest-mid','胸肌中束'],['chest-lower','胸肌下束'],
+      ['lats','背阔肌'],['midback','中背·菱形肌'],['trap-upper','斜方肌上束'],['trap-mid','斜方肌中束'],['trap-lower','斜方肌下束'],
+      ['delt-front','三角肌前束'],['delt-mid','三角肌中束'],['delt-rear','三角肌后束'],['rotator','肩袖肌群'],
+      ['biceps-long','肱二头肌长头'],['biceps-short','肱二头肌短头'],['brachialis','肱肌'],
+      ['triceps-long','肱三头肌长头'],['triceps-lateral','肱三头肌外侧头'],['triceps-medial','肱三头肌内侧头'],
+      ['forearm-flex','前臂屈肌'],['forearm-ext','前臂伸肌'],
+      ['abs-upper','腹直肌上部'],['abs-lower','腹直肌下部'],['obliques','腹斜肌'],['transverse','腹横肌·深层核心'],
+      ['erectors','竖脊肌'],['hipflexor','髋屈肌'],
+      ['glute-max','臀大肌'],['glute-med','臀中肌'],['glute-min','臀小肌'],
+      ['quad-rectus','股直肌'],['quad-lateral','股外侧肌'],['quad-medial','股内侧肌'],
+      ['ham-biceps','股二头肌'],['ham-semi','半腱肌·半膜肌'],['adductors','内收肌群'],
+      ['gastroc','腓肠肌'],['soleus','比目鱼肌'],['tibialis','胫骨前肌'],['neck','颈部肌群']
+    ];
+    function exMuscleMap(ex) {
+      const map = {};
+      String(ex.muscles || '').split(' / ').forEach(part => {
+        const m = part.match(/^(.+?)\s*(\d+)%$/);
+        if (m) map[m[1]] = parseInt(m[2], 10) / 100;
+      });
+      return map;
+    }
+    function proGroupsOf(ex) {
+      const mm = exMuscleMap(ex);
+      const t = (ex.name + ' ' + ex.nameEn + ' ' + (ex.tags || []).join(' ')).toLowerCase();
+      const has = (...ks) => ks.some(k => t.includes(k));
+      const g = new Set();
+      const share = k => mm[k] || 0;
+      if (share('胸肌') >= 0.35 || ex.cat === 'chest') {
+        if (has('上斜','incline')) g.add('chest-upper');
+        else if (has('下斜','decline','双杠臂屈伸','dips')) g.add('chest-lower');
+        else { g.add('chest-mid'); if (has('飞鸟','fly','夹胸')) g.add('chest-upper'); }
+        if (has('上斜','incline')) g.add('chest-mid');
+      }
+      if (share('背阔肌') >= 0.35 || has('下拉','引体','pull-up','pulldown','直臂')) g.add('lats');
+      if (share('上背') >= 0.35 || has('划船','row')) g.add('midback');
+      if (share('斜方肌') >= 0.3 || has('耸肩','shrug','面拉','face pull')) {
+        if (has('耸肩','shrug','农夫','farmer')) g.add('trap-upper');
+        if (has('划船','row','面拉','face pull','反向飞鸟','reverse fly')) g.add('trap-mid');
+        if (has('面拉','face pull','y字','y-raise','沉肩','scapular')) g.add('trap-lower');
+        if (!g.has('trap-upper') && !g.has('trap-mid') && !g.has('trap-lower')) g.add('trap-mid');
+      }
+      if (share('三角肌前束') >= 0.35) g.add('delt-front');
+      if (share('三角肌中束') >= 0.35 || has('侧平举','lateral raise')) g.add('delt-mid');
+      if (share('三角肌后束') >= 0.35 || has('反向飞鸟','reverse fly','面拉','face pull')) g.add('delt-rear');
+      if (has('外旋','内旋','external rotation','internal rotation','面拉','face pull','肩袖')) g.add('rotator');
+      if (share('肱二头肌') >= 0.35 || has('弯举','curl')) {
+        if (has('上斜','incline','拖拽','drag')) g.add('biceps-long');
+        else if (has('牧师','preacher','集中','concentration','蜘蛛','spider')) g.add('biceps-short');
+        else { g.add('biceps-long'); g.add('biceps-short'); }
+      }
+      if (has('锤式','hammer','反握弯举','reverse curl','zottman')) g.add('brachialis');
+      if (share('肱三头肌') >= 0.35 || has('下压','pushdown','臂屈伸','extension','窄距','close-grip','close grip')) {
+        if (has('过头','overhead','仰卧','skull','法式','french')) g.add('triceps-long');
+        else if (has('反握','reverse','窄距','close')) g.add('triceps-medial');
+        else if (has('下压','pushdown','绳索','kickback','后踢')) g.add('triceps-lateral');
+        else { g.add('triceps-lateral'); g.add('triceps-medial'); }
+        if (has('下压','pushdown')) g.add('triceps-lateral');
+      }
+      if (share('前臂') >= 0.3 || has('腕','wrist','握力','grip','农夫','farmer')) {
+        if (has('反腕','reverse wrist','伸腕','反握弯举','reverse curl','zottman')) g.add('forearm-ext'); else g.add('forearm-flex');
+        if (has('农夫','farmer','悬吊','dead hang')) g.add('forearm-flex');
+      }
+      if (share('核心') >= 0.35 || ex.cat === 'core') {
+        if (has('卷腹','crunch','仰卧起坐','sit-up','sit up')) g.add('abs-upper');
+        if (has('举腿','抬腿','leg raise','反向卷腹','reverse crunch','悬垂','hanging','收腹','剪刀腿','scissor','登山','mountain climber','空心','hollow')) g.add('abs-lower');
+        if (has('平板','plank','死虫','dead bug','真空','vacuum','鸟狗','bird dog','抗旋','pallof')) g.add('transverse');
+        if (!g.has('abs-upper') && !g.has('abs-lower') && !g.has('transverse')) g.add('abs-upper');
+      }
+      if (share('腹斜肌') >= 0.3 || has('侧平板','转体','twist','俄罗斯','russian','侧屈','side bend','伐木','woodchop')) g.add('obliques');
+      if (share('下背') >= 0.3 || has('背屈伸','back extension','罗马椅','硬拉','deadlift','早安','good morning')) g.add('erectors');
+      if (share('髋屈肌') >= 0.3) g.add('hipflexor');
+      if (share('臀大肌') >= 0.35) g.add('glute-max');
+      if (share('外展肌') >= 0.3 || has('髋外展','abduction','蚌式','clamshell','消防栓','fire hydrant','侧卧抬腿')) { g.add('glute-med'); g.add('glute-min'); }
+      if (has('单腿','single-leg','single leg','保加利亚','bulgarian') && share('臀大肌') >= 0.3) g.add('glute-med');
+      if (share('股四头肌') >= 0.35) {
+        if (has('腿屈伸','leg extension','西西','sissy','反向北欧','reverse nordic')) g.add('quad-rectus');
+        if (has('窄距','narrow','哈克','hack')) g.add('quad-lateral');
+        if (has('宽距','wide','相扑','sumo','内收')) g.add('quad-medial');
+        if (!g.has('quad-rectus') && !g.has('quad-lateral') && !g.has('quad-medial')) { g.add('quad-rectus'); g.add('quad-lateral'); g.add('quad-medial'); }
+        else { g.add('quad-lateral'); g.add('quad-medial'); }
+      }
+      if (share('腘绳肌') >= 0.35 || has('腿弯举','leg curl','北欧','nordic')) {
+        if (has('外旋')) g.add('ham-biceps');
+        else if (has('内旋')) g.add('ham-semi');
+        else { g.add('ham-biceps'); g.add('ham-semi'); }
+      }
+      if (share('内收肌') >= 0.3 || has('内收','adduction','哥本哈根','copenhagen')) g.add('adductors');
+      if (share('小腿') >= 0.3 || has('提踵','calf raise')) {
+        if (has('坐姿','seated')) g.add('soleus'); else g.add('gastroc');
+        if (has('站姿','standing','驴式','donkey')) g.add('gastroc');
+      }
+      if (share('胫骨前肌') >= 0.3 || has('胫骨','tibialis','勾脚')) g.add('tibialis');
+      if (share('颈部') >= 0.3 || has('颈','neck','收下巴','chin tuck')) g.add('neck');
+      return g;
+    }
+    function isCompoundEx(ex) {
+      const mm = exMuscleMap(ex);
+      const strong = Object.values(mm).filter(v => v >= 0.35).length;
+      const t = (ex.name + ' ' + ex.nameEn).toLowerCase();
+      if (/深蹲|硬拉|卧推|推举|划船|引体|下拉|弓步|臀推|squat|deadlift|bench|press|row|pull| lunge|thrust|clean|snatch|摆荡|swing|波比|burpee|俯卧撑|push-up/.test(t)) return true;
+      return strong >= 3 || (ex.cats || []).length >= 3;
+    }
+    const EQUIP_GROUPS = [
+      ['barbell','杠铃'],['dumbbell','哑铃'],['cable','绳索 / 龙门架'],['kettlebell','壶铃'],
+      ['band','弹力带'],['suspension','悬吊带'],['bar','单杠 / 双杠'],['smith','史密斯机'],
+      ['machine','固定器械'],['bodyweight','自重 / 徒手'],['mat','垫子 / 瑞士球 / 泡沫轴'],
+      ['cardio-eq','有氧器械'],['other-eq','其他器械']
+    ];
+    function equipGroupsOf(ex) {
+      const e = String(ex.equip || '');
+      const g = new Set();
+      if (/杠铃|奥杆|EZ|曲杆|六角杠|地雷管|T杆/.test(e)) g.add('barbell');
+      if (/哑铃/.test(e)) g.add('dumbbell');
+      if (/绳索|龙门架|拉索/.test(e)) g.add('cable');
+      if (/壶铃/.test(e)) g.add('kettlebell');
+      if (/弹力带/.test(e)) g.add('band');
+      if (/悬吊带|TRX/.test(e)) g.add('suspension');
+      if (/单杠|双杠|吊环/.test(e)) g.add('bar');
+      if (/史密斯/.test(e)) g.add('smith');
+      if (/器械|腿举|哈克|蝴蝶机|牧师凳|罗马椅|队长椅|滑盘|雪橇|战绳|药球/.test(e)) g.add('machine');
+      if (/徒手|自重|空地|墙面|椅子|台阶|桌子|长凳|卧推凳|训练凳|凳|箱子|跳箱|毛巾|背包|扫帚/.test(e)) g.add('bodyweight');
+      if (/瑜伽垫|垫子|瑞士球|泡沫轴|垫板|垫高/.test(e)) g.add('mat');
+      if (/跑步机|单车|划船机|椭圆|登山机|攀爬|滑雪|泳池|跑鞋|跳绳|风阻|弧形/.test(e)) g.add('cardio-eq');
+      if (!g.size) g.add('other-eq');
+      return g;
+    }
+    const TOP_BOOST = ['barbell-squat','barbell-deadlift','barbell-romanian-deadlift','barbell-bench-press','barbell-overhead-press','barbell-bent-over-row','pull-ups','lat-pulldown','dumbbell-incline-bench-press','cable-rope-face-pulls','barbell-hip-thrust','dumbbell-bulgarian-split-squat','push-up','dead-bug','glute-bridge','dumbbell-lateral-raise','wide-grip-seated-cable-row','kettlebell-swing','burpee','jump-rope','bodyweight-squat','cable-hip-abduction','dumbbell-goblet-squat','ez-bar-curl','cable-rope-pushdown','plank','mountain-climber','jumping-jack'];
+    function topScore(ex) {
+      const mm = exMuscleMap(ex);
+      let sc = Object.values(mm).reduce((a, b) => a + b, 0) * 10;
+      if (isCompoundEx(ex)) sc += 25;
+      if (TOP_BOOST.includes(ex.id)) sc += 60;
+      if (/杠铃|哑铃|绳索|龙门架|壶铃|悬吊带|单杠|徒手|弹力带/.test(ex.equip || '')) sc += 12;
+      if (/器械|史密斯|泳池|跑步机|单车/.test(ex.equip || '')) sc -= 8;
+      return sc;
+    }
+    function getLibraryGroups(user, method) {
+      const exs = user.exercises;
+      if (method === 'base') {
+        return Object.entries(user.categories).map(([k, cat]) => ({
+          key: k, label: cat.label, items: exs.filter(e => e.cats.includes(k))
+        })).filter(g => g.items.length);
+      }
+      if (method === 'pro') {
+        const map = new Map(PRO_GROUPS.map(([k, label]) => [k, { key: k, label, items: [] }]));
+        exs.forEach(ex => proGroupsOf(ex).forEach(k => { if (map.has(k)) map.get(k).items.push(ex); }));
+        return [...map.values()].filter(g => g.items.length);
+      }
+      if (method === 'type') {
+        return [
+          { key: 'compound', label: '复合动作（多关节）', items: exs.filter(isCompoundEx) },
+          { key: 'isolation', label: '单一动作（单关节孤立）', items: exs.filter(e => !isCompoundEx(e)) }
+        ];
+      }
+      if (method === 'equip') {
+        const map = new Map(EQUIP_GROUPS.map(([k, label]) => [k, { key: k, label, items: [] }]));
+        exs.forEach(ex => equipGroupsOf(ex).forEach(k => { if (map.has(k)) map.get(k).items.push(ex); }));
+        return [...map.values()].filter(g => g.items.length);
+      }
+      // 高收益全面：按现有部位精选
+      return Object.entries(user.categories).map(([k, cat]) => ({
+        key: 'top-' + k, label: cat.label + ' · 高收益精选',
+        items: exs.filter(e => e.cats.includes(k)).sort((a, b) => topScore(b) - topScore(a)).slice(0, 12)
+      })).filter(g => g.items.length);
+    }
+    function matchExerciseQuery(ex, query) {
+      if (!query) return true;
+      return [ex.name, ex.nameEn, ex.equip, ex.muscles, (ex.catLabels || []).join(' ')].concat(ex.tags || []).join(' ').toLowerCase().includes(query);
+    }
+
     function getCurrentMode(user) {
       const key = state.modes[user.id];
       return getAllModes(user).find(m => m.key === key) || user.modes[0];
@@ -4036,7 +4421,7 @@
     }
     function getCardioSlotStatus(user, slot) {
       const ex = getExById(user, slot.exId);
-      const totalRounds = ex.setCount || 3;
+      const totalRounds = getModeSetCount({isCardio:true}, slot, ex);
       const setKey = `cardio_${slot.uid}`;
       const rawArr = Array.isArray(state.sets[user.id] && state.sets[user.id][setKey]) ? state.sets[user.id][setKey] : [];
       const doneArr = Array.from(new Set(rawArr.filter(i => Number.isInteger(i) && i >= 0 && i < totalRounds))).sort((a, b) => a - b);
@@ -4438,7 +4823,7 @@
       ensureUserBuckets(user.id);
       ensureSessionStarted(user.id, 'cardio');
       const ex = getExById(user, slot.exId);
-      const maxRounds = ex.setCount || 3;
+      const maxRounds = getModeSetCount({isCardio:true}, slot, ex);
       const setKey = `cardio_${slot.uid}`;
       const arr = Array.isArray(state.sets[user.id][setKey]) ? [...state.sets[user.id][setKey]] : [];
       for (let r = 0; r < maxRounds; r++) {
@@ -5348,7 +5733,7 @@
     }
 
     function renderStagePlaceholder(ex, clip) {
-      const displayTitle = clip ? `${ex.badge}. ${ex.name} · ${clip.label.replace(/（待接入）$/, '')}` : `${ex.badge}. ${ex.name}`;
+      const displayTitle = clip ? `${ex.name} · ${clip.label.replace(/（待接入）$/, '')}` : ex.name;
       const slotPath = (clip && clip.slot) ? clip.slot : ex.slot;
       return `
         <div class="stage-card">
@@ -5658,10 +6043,12 @@
       document.getElementById('detailTitle').textContent = ex.name;
       document.getElementById('detailEquip').textContent = ex.equip;
       const detailMode = getCurrentMode(user);
-      const detailSlot = (state.detailSource === 'workout' && !detailMode.isCardio)
+      const detailSlot = (state.detailSource === 'workout')
         ? findWorkoutItem(user, detailMode, ex.id, state.detailItemUid)
         : null;
-      document.getElementById('detailSets').textContent = getItemSetsLabel(detailSlot, ex);
+      document.getElementById('detailSets').textContent = detailSlot
+        ? getItemSetsLabel({ ...detailSlot, setCount: getModeSetCount(detailMode, detailSlot, ex) }, ex)
+        : getItemSetsLabel(null, ex);
       document.getElementById('detailRest').textContent = getItemRestLabel(detailSlot, ex);
       document.getElementById('detailMuscles').textContent = ex.muscles;
       document.getElementById('detailTags').innerHTML = ex.tags.map(t => `<span class="target-tag">${escapeHtml(t)}</span>`).join('');
@@ -5708,7 +6095,7 @@
       let done = 0; let total = 0;
       getModeItems(user, mode).forEach(item => {
         const ex = getExById(user, item.exId);
-        const setCount = mode.isCardio ? (ex.setCount || 3) : getItemSetCount(item, ex);
+        const setCount = getModeSetCount(mode, item, ex);
         total += setCount;
         const arr = bucket[`${mode.key}_${item.uid}`] || [];
         done += arr.filter(i => i >= 0 && i < setCount).length;
@@ -5872,9 +6259,8 @@
       document.getElementById('restTimerCard').classList.toggle('hidden', !!mode.isCardio);
       document.getElementById('hiitTimerCard').classList.toggle('hidden', !mode.isCardio);
       const editBtn = document.getElementById('btnEditCardio');
-      const canEditPlan = !!(mode.isCardio || mode.isCustom);
-      editBtn.classList.toggle('hidden', !canEditPlan);
-      editBtn.textContent = '编排动作';
+      editBtn.classList.remove('hidden');
+      editBtn.textContent = '编辑动作';
       const noteEl = document.getElementById('sessionPlanNote');
       if (noteEl) {
         const noteText = mode.note || (mode.isCustom ? '从自己的动作库编排动作，按组打卡并使用组间休息计时。' : '');
@@ -5903,20 +6289,19 @@
         const ex = getExById(user, item.exId);
         const setKey = `${mode.key}_${item.uid}`;
         const noteKey = (mode.isCardio || mode.isCustom) ? item.uid : ex.id;
-        const setCount = mode.isCardio ? (ex.setCount || 3) : getItemSetCount(item, ex);
+        const setCount = getModeSetCount(mode, item, ex);
         const restSec = getItemRestSec(item, ex);
-        const setsLabel = mode.isCardio ? ex.sets : getItemSetsLabel(item, ex);
+        const setsLabel = getItemSetsLabel({ ...item, setCount }, ex);
         const doneArr = state.sets[user.id][setKey] || [];
         const weightVal = state.weights[user.id][noteKey] || '';
         const actionBtn = mode.isCardio
           ? `<button data-hiit-step="${itemIdx}" class="rest-chip cardio" type="button">从此段开练</button>`
           : `<button data-rest="${restSec}" class="rest-chip ${variant}" type="button">休${restSec}s</button>`;
-        const displayTitle = mode.isCardio
-          ? `第${itemIdx + 1}段 · ${ex.name}`
-          : (mode.isCustom ? `${itemIdx + 1}. ${ex.name}` : `${ex.badge}. ${ex.name}`);
+        const displayTitle = ex.name;
         return `
           <div class="workout-card${isCompletedCard ? ' is-completed' : ''}">
             <button data-open-detail="${ex.id}" data-open-uid="${escapeHtml(item.uid)}" class="w-header-btn" type="button">
+              ${thumbHtml(ex)}
               <div class="w-header-main">
                 <div class="w-title-row">
                   <span class="role-chip ${variant}">${escapeHtml(item.role)}</span>
@@ -5996,6 +6381,7 @@
         });
       }
 
+      observeThumbs(list);
       list.querySelectorAll('[data-open-detail]').forEach(btn => {
         btn.addEventListener('click', () => openDetailPage(btn.dataset.openDetail, 'workout', { itemUid: btn.dataset.openUid }));
       });
@@ -6038,16 +6424,21 @@
 
     function getEditorPlanState(user) {
       const isCustom = state.editorKind === 'custom';
-      const maxSlots = isCustom ? MAX_CUSTOM_SLOTS : MAX_CARDIO_SLOTS;
+      const isMode = state.editorKind === 'mode';
+      const maxSlots = MAX_CUSTOM_SLOTS;
       const minSlots = isCustom ? 0 : 1;
       let plan = [];
+      let mode = null;
       if (isCustom) {
         const custom = getCustomPlanById(user.id, state.editingCustomPlanId);
         plan = custom ? custom.items.slice() : [];
+      } else if (isMode) {
+        mode = user.modes.find(m => m.key === state.editingModeKey) || getCurrentMode(user);
+        plan = getModeItems(user, mode).map(it => ({ ...it }));
       } else {
         plan = getCardioPlan(user.id);
       }
-      return { isCustom, maxSlots, minSlots, plan };
+      return { isCustom, isMode, mode, maxSlots, minSlots, plan };
     }
     function saveEditorPlan(user, next) {
       if (state.editorKind === 'custom') {
@@ -6055,21 +6446,30 @@
         saveUserCustomPlans(user.id, plans);
         return;
       }
+      if (state.editorKind === 'mode') {
+        savePlanOverride(user.id, state.editingModeKey, next);
+        return;
+      }
       saveCardioPlan(user.id, next);
+    }
+    function editorDefaultSetCount(ex) {
+      return state.editorKind === 'cardio' ? 3 : (ex.setCount || 3);
     }
     function renderCardioEditorPage() {
       const user = getUser();
-      const { isCustom, maxSlots, minSlots, plan } = getEditorPlanState(user);
+      const { isCustom, isMode, mode, maxSlots, minSlots, plan } = getEditorPlanState(user);
       const customPlan = isCustom ? getCustomPlanById(user.id, state.editingCustomPlanId) : null;
-      document.getElementById('btnCardioEditorBack').textContent = isCustom
-        ? `‹ ${customPlan ? customPlan.name : '自定义计划'}`
-        : '‹ 燃脂日';
-      document.getElementById('cardioEditorTitle').textContent = isCustom
-        ? `${user.name} · 编排「${customPlan ? customPlan.name : '自定义计划'}」`
-        : `${user.name} · 编排燃脂动作`;
+      const planLabel = isCustom ? (customPlan ? customPlan.name : '自定义计划')
+        : (isMode ? (mode ? mode.label : '训练日') : '燃脂日');
+      document.getElementById('btnCardioEditorBack').textContent = `‹ ${planLabel}`;
+      document.getElementById('cardioEditorTitle').textContent = `${user.name} · 编辑「${planLabel}」`;
       document.getElementById('cardioEditorCount').textContent = `${plan.length} / ${maxSlots} 项`;
       const resetBtn = document.getElementById('btnCardioResetDefault');
       if (resetBtn) resetBtn.classList.toggle('hidden', isCustom);
+      const searchInput = document.getElementById('editorSearchInput');
+      if (searchInput && searchInput.value !== String(state.editorQuery || '')) searchInput.value = String(state.editorQuery || '');
+      const searchClear = document.getElementById('editorSearchClear');
+      if (searchClear) searchClear.classList.toggle('hidden', !state.editorQuery);
 
       const listEl = document.getElementById('cardioEditorList');
       if (plan.length === 0) {
@@ -6078,12 +6478,18 @@
         listEl.innerHTML = plan.map((slot, idx) => {
           const ex = getExById(user, slot.exId);
           const cat = user.categories[ex.cat] || { label: '' };
+          const setCount = getModeSetCount(state.editorKind === 'cardio' ? { isCardio: true } : null, slot, ex);
           return `
             <div class="editor-row">
-              <span class="editor-idx">#${idx + 1}</span>
+              ${thumbHtml(ex, true)}
               <div class="editor-info">
-                <div class="editor-name">${escapeHtml(ex.name)}</div>
+                <div class="editor-name">${escapeHtml(ex.name)}${slot.role ? ` <span class="role-chip">${escapeHtml(slot.role)}</span>` : ''}</div>
                 <div class="editor-sub">${escapeHtml(cat.label)} · ${escapeHtml(ex.equip)}</div>
+                <span class="ed-set-stepper">
+                  <button data-ed-setminus="${idx}" class="ed-set-btn" type="button" aria-label="减少组数" ${setCount <= 1 ? 'disabled' : ''}>−</button>
+                  <span class="ed-set-val">${setCount} 组</span>
+                  <button data-ed-setplus="${idx}" class="ed-set-btn" type="button" aria-label="增加组数" ${setCount >= 10 ? 'disabled' : ''}>＋</button>
+                </span>
               </div>
               <div class="editor-ops">
                 <button data-ed-up="${idx}" class="ed-op-btn" type="button" aria-label="上移" ${idx === 0 ? 'disabled' : ''}>↑</button>
@@ -6095,77 +6501,83 @@
           `;
         }).join('');
       }
+      observeThumbs(listEl);
+      const mutate = fn => {
+        const cur = getEditorPlanState(user);
+        const next = cur.plan.map(it => ({ ...it }));
+        if (fn(next, cur) === false) return;
+        saveEditorPlan(user, next);
+        renderCardioEditorPage();
+      };
+      listEl.querySelectorAll('[data-ed-up]').forEach(btn => btn.addEventListener('click', () => mutate(next => {
+        const i = parseInt(btn.dataset.edUp, 10); if (i <= 0) return false;
+        [next[i - 1], next[i]] = [next[i], next[i - 1]];
+      })));
+      listEl.querySelectorAll('[data-ed-down]').forEach(btn => btn.addEventListener('click', () => mutate(next => {
+        const i = parseInt(btn.dataset.edDown, 10); if (i >= next.length - 1) return false;
+        [next[i], next[i + 1]] = [next[i + 1], next[i]];
+      })));
+      listEl.querySelectorAll('[data-ed-dup]').forEach(btn => btn.addEventListener('click', () => mutate((next, cur) => {
+        if (next.length >= cur.maxSlots) return false;
+        const src = next[parseInt(btn.dataset.edDup, 10)];
+        next.splice(parseInt(btn.dataset.edDup, 10) + 1, 0, { ...src, uid: genSlotUid() });
+      })));
+      listEl.querySelectorAll('[data-ed-del]').forEach(btn => btn.addEventListener('click', () => mutate((next, cur) => {
+        if (next.length <= cur.minSlots) return false;
+        next.splice(parseInt(btn.dataset.edDel, 10), 1);
+      })));
+      listEl.querySelectorAll('[data-ed-setminus],[data-ed-setplus]').forEach(btn => btn.addEventListener('click', () => mutate(next => {
+        const isPlus = btn.hasAttribute('data-ed-setplus');
+        const i = parseInt(isPlus ? btn.dataset.edSetplus : btn.dataset.edSetminus, 10);
+        const ex = getExById(user, next[i].exId);
+        const cur = getModeSetCount(state.editorKind === 'cardio' ? { isCardio: true } : null, next[i], ex);
+        next[i] = { ...next[i], setCount: Math.min(10, Math.max(1, cur + (isPlus ? 1 : -1))) };
+      })));
 
-      listEl.querySelectorAll('[data-ed-up]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const i = parseInt(btn.dataset.edUp, 10);
-          if (i <= 0) return;
-          const next = [...plan];
-          [next[i - 1], next[i]] = [next[i], next[i - 1]];
-          saveEditorPlan(user, next);
-          renderCardioEditorPage();
-        });
-      });
-      listEl.querySelectorAll('[data-ed-down]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const i = parseInt(btn.dataset.edDown, 10);
-          if (i >= plan.length - 1) return;
-          const next = [...plan];
-          [next[i], next[i + 1]] = [next[i + 1], next[i]];
-          saveEditorPlan(user, next);
-          renderCardioEditorPage();
-        });
-      });
-      listEl.querySelectorAll('[data-ed-dup]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (plan.length >= maxSlots) return;
-          const i = parseInt(btn.dataset.edDup, 10);
-          const src = plan[i];
-          const next = [...plan];
-          next.splice(i + 1, 0, { uid: genSlotUid(), exId: src.exId, role: src.role || '' });
-          saveEditorPlan(user, next);
-          renderCardioEditorPage();
-          showToast('已复制该动作到下一格');
-        });
-      });
-      listEl.querySelectorAll('[data-ed-del]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (plan.length <= minSlots) return;
-          const i = parseInt(btn.dataset.edDel, 10);
-          const next = [...plan];
-          next.splice(i, 1);
-          saveEditorPlan(user, next);
-          renderCardioEditorPage();
-        });
-      });
-
-      // 添加动作池（全动作库任选，高效燃脂排在最前）
-      const catOrder = ['cardio', ...Object.keys(user.categories).filter(k => k !== 'cardio')];
+      // 添加动作池：搜索直达 / 分类默认收起、标题置顶、按钮在最右
       const poolEl = document.getElementById('cardioEditorPool');
-      poolEl.innerHTML = catOrder.map(catKey => {
-        const cat = user.categories[catKey];
-        if (!cat) return '';
-        const groupItems = user.exercises.filter(e => e.cat === catKey);
-        if (groupItems.length === 0) return '';
-        return `
-          <div style="display:flex;flex-direction:column;gap:6px;">
-            <div class="lib-group-head" style="padding:0 2px;">
-              <span class="lib-group-title"><span class="dot ${cat.dotClass}"></span><span>${escapeHtml(cat.label)}</span></span>
-              <span class="lib-group-count">${groupItems.length} 项</span>
-            </div>
-            ${groupItems.map(ex => `
-              <button data-ed-add="${ex.id}" class="ed-add-row" type="button">
-                <div style="min-width:0;">
-                  <div class="editor-name">${escapeHtml(ex.badge)}. ${escapeHtml(ex.name)}</div>
-                  <div class="editor-sub">${escapeHtml(ex.equip)}</div>
-                </div>
-                <span class="ed-add-pill">+ 添加</span>
+      const query = String(state.editorQuery || '').trim().toLowerCase();
+      const addRowHtml = ex => `
+        <button data-ed-add="${ex.id}" class="ed-add-row" type="button">
+          <span class="ed-add-main">${thumbHtml(ex, true)}
+            <span style="min-width:0;">
+              <span class="editor-name" style="display:block;">${escapeHtml(ex.name)}</span>
+              <span class="editor-sub" style="display:block;">${escapeHtml(ex.catLabels.join('/'))} · ${escapeHtml(ex.equip)} · 默认${editorDefaultSetCount(ex)}组</span>
+            </span>
+          </span>
+          <span class="ed-add-pill">+ 添加</span>
+        </button>`;
+      if (query) {
+        const items = user.exercises.filter(ex => matchExerciseQuery(ex, query)).slice(0, 100);
+        poolEl.innerHTML = items.length
+          ? `<div style="display:flex;flex-direction:column;gap:6px;">${items.map(addRowHtml).join('')}</div>`
+          : `<div class="lib-empty">没有找到相关动作</div>`;
+      } else {
+        const catOrder = ['cardio', ...Object.keys(user.categories).filter(k => k !== 'cardio')];
+        poolEl.innerHTML = catOrder.map(catKey => {
+          const cat = user.categories[catKey];
+          if (!cat) return '';
+          const groupItems = user.exercises.filter(e => e.cats.includes(catKey));
+          if (!groupItems.length) return '';
+          const open = !!(state.editorOpenCats && state.editorOpenCats[catKey]);
+          return `
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <button class="ed-group-head" data-ed-cat="${catKey}" type="button" aria-expanded="${open}">
+                <span class="ed-group-title"><span class="dot ${cat.dotClass}"></span><span>${escapeHtml(cat.label)}</span></span>
+                <span class="ed-group-count">${groupItems.length} 项</span>
+                <span class="ed-group-toggle">${open ? '收起 ▴' : '展开 ▾'}</span>
               </button>
-            `).join('')}
-          </div>
-        `;
-      }).join('');
-
+              ${open ? groupItems.map(addRowHtml).join('') : ''}
+            </div>`;
+        }).join('');
+        poolEl.querySelectorAll('[data-ed-cat]').forEach(btn => btn.addEventListener('click', () => {
+          const k = btn.dataset.edCat;
+          state.editorOpenCats = state.editorOpenCats || {};
+          state.editorOpenCats[k] = !state.editorOpenCats[k];
+          renderCardioEditorPage();
+        }));
+      }
+      observeThumbs(poolEl);
       poolEl.querySelectorAll('[data-ed-add]').forEach(btn => {
         btn.addEventListener('click', () => {
           const cur = getEditorPlanState(user);
@@ -6174,7 +6586,7 @@
             return;
           }
           const ex = getExById(user, btn.dataset.edAdd);
-          const next = [...cur.plan, { uid: genSlotUid(), exId: ex.id, role: '' }];
+          const next = [...cur.plan, { uid: genSlotUid(), exId: ex.id, role: '', setCount: editorDefaultSetCount(ex) }];
           saveEditorPlan(user, next);
           renderCardioEditorPage();
           showToast(`已添加「${ex.name}」（共 ${next.length} 项）`, 'success');
@@ -6186,6 +6598,21 @@
       pauseHiitIfRunning();
       state.editorKind = 'cardio';
       state.editingCustomPlanId = null;
+      state.editingModeKey = null;
+      state.editorQuery = '';
+      state.editorOpenCats = {};
+      renderCardioEditorPage();
+      openSubpage('cardio-editor');
+    }
+    function openModeEditor(modeKey) {
+      const user = getUser();
+      const mode = user.modes.find(m => m.key === modeKey) || getCurrentMode(user);
+      if (mode.isCardio) { openCardioEditorPage(); return; }
+      state.editorKind = 'mode';
+      state.editingModeKey = mode.key;
+      state.editingCustomPlanId = null;
+      state.editorQuery = '';
+      state.editorOpenCats = {};
       renderCardioEditorPage();
       openSubpage('cardio-editor');
     }
@@ -6198,47 +6625,51 @@
       }
       state.editorKind = 'custom';
       state.editingCustomPlanId = plan.id;
+      state.editingModeKey = null;
+      state.editorQuery = '';
+      state.editorOpenCats = {};
       state.modes[user.id] = plan.id;
       state.workoutView = 'session';
       writeJSON(STORAGE_KEYS.MODES, state.modes);
       renderCardioEditorPage();
       openSubpage('cardio-editor');
     }
-    function promptPlanName(defaultName) {
-      const raw = window.prompt('计划名称', defaultName || '自定义计划');
+    async function promptPlanName(defaultName) {
+      const raw = await showAppDialog({ title: '计划名称', inputValue: defaultName || '自定义计划', confirmText: '确定', cancelText: '取消' });
       if (raw === null) return null;
       const name = String(raw).trim().slice(0, 16);
       return name || null;
     }
-    function createCustomPlan() {
+    async function createCustomPlan() {
       const user = getUser();
       const plans = getUserCustomPlans(user.id);
       if (plans.length >= MAX_CUSTOM_PLANS) {
         showToast(`每人最多 ${MAX_CUSTOM_PLANS} 个自定义计划`);
         return;
       }
-      const name = promptPlanName('自定义计划');
+      const name = await promptPlanName('自定义计划');
       if (!name) return;
       const plan = { id: genCustomPlanId(), name, items: [] };
       saveUserCustomPlans(user.id, plans.concat([plan]));
       showToast(`已新建「${name}」`, 'success');
       openCustomPlanEditor(plan.id);
     }
-    function renameCustomPlan(userId, planId) {
+    async function renameCustomPlan(userId, planId) {
       const plans = getUserCustomPlans(userId);
       const plan = plans.find(p => p.id === planId);
       if (!plan) return;
-      const name = promptPlanName(plan.name);
+      const name = await promptPlanName(plan.name);
       if (!name) return;
       saveUserCustomPlans(userId, plans.map(p => p.id === planId ? { ...p, name } : p));
       renderWorkoutTab();
       showToast(`已改名为「${name}」`, 'success');
     }
-    function deleteCustomPlan(userId, planId) {
+    async function deleteCustomPlan(userId, planId) {
       const plans = getUserCustomPlans(userId);
       const plan = plans.find(p => p.id === planId);
       if (!plan) return;
-      if (!window.confirm(`删除自定义计划「${plan.name}」？`)) return;
+      const ok = await showAppDialog({ title: '删除自定义计划', message: `删除自定义计划「${plan.name}」？`, confirmText: '删除', cancelText: '取消', danger: true });
+      if (!ok) return;
       saveUserCustomPlans(userId, plans.filter(p => p.id !== planId));
       if (state.modes[userId] === planId) {
         state.modes[userId] = USERS[userId].modes[0].key;
@@ -6253,33 +6684,56 @@
        7. TAB 2: 动作库
        ========================================================================= */
     function renderLibraryTab() {
-      const user=getUser();
-      const titleEl=document.getElementById('libPageTitle'); if(titleEl)titleEl.textContent=`${user.name} · 动作库（682）`;
-      const wrap=document.getElementById('libraryListWrap');
-      const query=String(state.libraryQuery||'').trim().toLowerCase();
-      const clearBtn=document.getElementById('librarySearchClear'); if(clearBtn)clearBtn.classList.toggle('hidden',!query);
-      const searchInput=document.getElementById('librarySearchInput'); if(searchInput&&searchInput.value!==String(state.libraryQuery||''))searchInput.value=String(state.libraryQuery||'');
-      const matchEx=ex=>!query||[ex.name,ex.nameEn,ex.equip,ex.muscles,ex.catLabels.join(' ')].concat(ex.tags||[]).join(' ').toLowerCase().includes(query);
-      if(query){
-        const items=user.exercises.filter(matchEx).slice(0,200);
-        wrap.innerHTML=items.length?items.map(ex=>libItemHtml(ex)).join(''):`<div class="lib-empty">没有找到相关动作</div>`;
-      } else if(!state.libraryCat){
-        wrap.innerHTML='<div class="lib-cat-grid">'+Object.entries(user.categories).map(([k,cat])=>{
-          const n=user.exercises.filter(e=>e.cats.includes(k)).length;
-          return `<button class="lib-cat-card" data-lib-cat="${k}" type="button"><div class="lib-cat-name">${cat.label}</div><div class="lib-cat-count">${n} 个动作 ›</div></button>`;
-        }).join('')+'</div>';
-        wrap.querySelectorAll('[data-lib-cat]').forEach(b=>b.onclick=()=>{state.libraryCat=b.dataset.libCat;renderLibraryTab();window.scrollTo(0,0);});
+      const user = getUser();
+      const titleEl = document.getElementById('libPageTitle');
+      if (titleEl) titleEl.textContent = `${user.name} · 动作库（682）`;
+      const backBtn = document.getElementById('btnLibraryBack');
+      if (backBtn) backBtn.textContent = (state.libraryCat || state.libraryQuery) ? '‹ 分类' : '‹ 设置';
+      const methodRow = document.getElementById('libMethodRow');
+      if (methodRow) {
+        methodRow.innerHTML = LIB_METHODS.map(m =>
+          `<button class="lib-method-btn${state.libraryMethod === m.key ? ' on' : ''}" data-lib-method="${m.key}" type="button">${m.label}</button>`).join('');
+        methodRow.querySelectorAll('[data-lib-method]').forEach(b => b.onclick = () => {
+          state.libraryMethod = b.dataset.libMethod;
+          state.libraryCat = null;
+          renderLibraryTab();
+          window.scrollTo(0, 0);
+        });
+      }
+      const wrap = document.getElementById('libraryListWrap');
+      const query = String(state.libraryQuery || '').trim().toLowerCase();
+      const clearBtn = document.getElementById('librarySearchClear');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+      const searchInput = document.getElementById('librarySearchInput');
+      if (searchInput && searchInput.value !== String(state.libraryQuery || '')) searchInput.value = String(state.libraryQuery || '');
+      if (query) {
+        const items = user.exercises.filter(ex => matchExerciseQuery(ex, query)).slice(0, 200);
+        wrap.innerHTML = items.length ? items.map(ex => libItemHtml(ex)).join('') : `<div class="lib-empty">没有找到相关动作</div>`;
+      } else if (!state.libraryCat) {
+        const groups = getLibraryGroups(user, state.libraryMethod);
+        wrap.innerHTML = '<div class="lib-cat-grid">' + groups.map(g =>
+          `<button class="lib-cat-card" data-lib-cat="${escapeHtml(g.key)}" type="button"><div class="lib-cat-name">${escapeHtml(g.label)}</div><div class="lib-cat-count">${g.items.length} 个动作 ›</div></button>`
+        ).join('') + '</div>';
+        wrap.querySelectorAll('[data-lib-cat]').forEach(b => b.onclick = () => {
+          state.libraryCat = b.dataset.libCat;
+          renderLibraryTab();
+          window.scrollTo(0, 0);
+        });
         return;
       } else {
-        const cat=user.categories[state.libraryCat];
-        const items=user.exercises.filter(e=>e.cats.includes(state.libraryCat));
-        wrap.innerHTML=`<button class="lib-item" id="libBackCat" type="button"><div class="lib-body"><div class="lib-name">‹ 返回部位分类</div><div class="lib-meta">${cat.label} · ${items.length} 个动作（复合动作多部位出现）</div></div></button>`+items.map(ex=>libItemHtml(ex)).join('');
-        const back=document.getElementById('libBackCat'); if(back)back.onclick=()=>{state.libraryCat=null;renderLibraryTab();};
+        const groups = getLibraryGroups(user, state.libraryMethod);
+        const group = groups.find(g => g.key === state.libraryCat);
+        if (!group) { state.libraryCat = null; renderLibraryTab(); return; }
+        wrap.innerHTML = `<button class="lib-item" id="libBackCat" type="button"><div class="lib-body"><div class="lib-name">‹ 返回分类</div><div class="lib-meta">${escapeHtml(group.label)} · ${group.items.length} 个动作（复合动作多分类出现）</div></div></button>`
+          + group.items.map(ex => libItemHtml(ex)).join('');
+        const back = document.getElementById('libBackCat');
+        if (back) back.onclick = () => { state.libraryCat = null; renderLibraryTab(); window.scrollTo(0, 0); };
       }
-      wrap.querySelectorAll('[data-lib-ex]').forEach(btn=>btn.addEventListener('click',()=>openDetailPage(btn.dataset.libEx,'library')));
+      observeThumbs(wrap);
+      wrap.querySelectorAll('[data-lib-ex]').forEach(btn => btn.addEventListener('click', () => openDetailPage(btn.dataset.libEx, 'library')));
     }
-    function libItemHtml(ex){
-      return `<button data-lib-ex="${ex.id}" class="lib-item" type="button"><span class="lib-idx">${escapeHtml(ex.badge)}</span><div class="lib-body"><div class="lib-name">${escapeHtml(ex.name)}</div><div class="lib-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)} · ${escapeHtml(ex.catLabels.join('/'))}</div><div class="lib-tags">${ex.tags.slice(0,3).map(t=>`<span class="lib-tag">${escapeHtml(t)}</span>`).join('')}</div></div><span class="lib-arrow">›</span></button>`;
+    function libItemHtml(ex) {
+      return `<button data-lib-ex="${ex.id}" class="lib-item" type="button">${thumbHtml(ex)}<div class="lib-body"><div class="lib-name">${escapeHtml(ex.name)}</div><div class="lib-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)} · ${escapeHtml(ex.catLabels.join('/'))}</div><div class="lib-tags">${ex.tags.slice(0, 3).map(t => `<span class="lib-tag">${escapeHtml(t)}</span>`).join('')}</div></div><span class="lib-arrow">›</span></button>`;
     }
     /* =========================================================================
        8. TAB 3: 设置菜单 & 3 个整页子界面
@@ -6379,6 +6833,7 @@
           checkins: state.checkins,
           cardioPlans: state.cardioPlans,
           customPlans: state.customPlans,
+          planOverrides: state.planOverrides,
           hiitSettings: state.hiitSettings,
           prefs: state.prefs,
           unlockedBadges: state.unlockedBadges
@@ -6498,6 +6953,16 @@
         state.customPlans = { youhu: [], liu: [] };
       }
       writeJSON(STORAGE_KEYS.CUSTOM_PLANS, state.customPlans);
+      if (d.planOverrides && typeof d.planOverrides === 'object') {
+        state.planOverrides = { youhu: {}, liu: {} };
+        ['youhu', 'liu'].forEach(u => {
+          Object.entries(d.planOverrides[u] || {}).forEach(([k, v]) => {
+            const items = sanitizePlanItems(USERS[u], v);
+            if (items.length) state.planOverrides[u][k] = items;
+          });
+        });
+        writeJSON(STORAGE_KEYS.PLAN_OVERRIDES, state.planOverrides);
+      }
       if (d.hiitSettings && typeof d.hiitSettings === 'object') { state.hiitSettings = d.hiitSettings; writeJSON(STORAGE_KEYS.HIIT_SETTINGS, state.hiitSettings); }
       const normalized = normalizeBackupImport(d);
       if (d.prefs && typeof d.prefs === 'object') state.prefs = normalized.prefs;
@@ -7339,7 +7804,14 @@
       // 子界面返回按钮
       document.getElementById('btnDetailBack').addEventListener('click', closeSubpage);
       document.getElementById('btnMemberBack').addEventListener('click', closeSubpage);
-      document.getElementById('btnLibraryBack').addEventListener('click', closeSubpage);
+      document.getElementById('btnLibraryBack').addEventListener('click', () => {
+        if (state.libraryCat || state.libraryQuery) {
+          state.libraryCat = null;
+          state.libraryQuery = '';
+          renderLibraryTab();
+          window.scrollTo(0, 0);
+        } else closeSubpage();
+      });
       const libSearchInput = document.getElementById('librarySearchInput');
       if (libSearchInput) libSearchInput.addEventListener('input', () => { state.libraryQuery = libSearchInput.value; renderLibraryTab(); });
       const libSearchClear = document.getElementById('librarySearchClear');
@@ -7474,16 +7946,32 @@
       document.getElementById('btnEditCardio').addEventListener('click', () => {
         const mode = getCurrentMode(getUser());
         if (mode.isCustom) openCustomPlanEditor(mode.key);
-        else openCardioEditorPage();
+        else if (mode.isCardio) openCardioEditorPage();
+        else openModeEditor(mode.key);
+      });
+      const editorSearchInput = document.getElementById('editorSearchInput');
+      if (editorSearchInput) editorSearchInput.addEventListener('input', () => {
+        state.editorQuery = editorSearchInput.value;
+        renderCardioEditorPage();
+        const el = document.getElementById('editorSearchInput');
+        if (el && document.activeElement !== el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      });
+      const editorSearchClear = document.getElementById('editorSearchClear');
+      if (editorSearchClear) editorSearchClear.addEventListener('click', () => {
+        state.editorQuery = '';
+        renderCardioEditorPage();
       });
       document.getElementById('btnCreateCustomPlan').addEventListener('click', createCustomPlan);
       document.getElementById('btnCardioEditorBack').addEventListener('click', () => closeSubpage());
-      document.getElementById('btnCardioResetDefault').addEventListener('click', () => {
+      document.getElementById('btnCardioResetDefault').addEventListener('click', async () => {
         if (state.editorKind === 'custom') return;
         const user = getUser();
-        saveCardioPlan(user.id, createDefaultCardioPlan());
+        const ok = await showAppDialog({ title: '恢复默认', message: '恢复这个训练日的默认动作和组数？你的编辑会被清除。', confirmText: '恢复默认', cancelText: '取消' });
+        if (!ok) return;
+        if (state.editorKind === 'mode') savePlanOverride(user.id, state.editingModeKey, null);
+        else saveCardioPlan(user.id, createDefaultCardioPlan());
         renderCardioEditorPage();
-        showToast('已恢复默认 10 个燃脂动作');
+        showToast('已恢复默认动作');
       });
 
       // 成员子页切换
@@ -7641,7 +8129,7 @@
         getModeItems(user, mode).forEach(item => {
           const ex = getExById(user, item.exId);
           const arr = Array.isArray(state.sets[user.id][`${mode.key}_${item.uid}`]) ? state.sets[user.id][`${mode.key}_${item.uid}`] : [];
-          const setCount = mode.isCardio ? (ex.setCount || 3) : getItemSetCount(item, ex);
+          const setCount = getModeSetCount(mode, item, ex);
           const doneSets = new Set(arr.filter(i => Number.isInteger(i) && i >= 0 && i < setCount)).size;
           if (doneSets <= 0) return;
           const noteKey = (mode.isCardio || mode.isCustom) ? item.uid : ex.id;
@@ -7722,8 +8210,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.9.2';
-    const APP_VERSION_CODE = 14;
+    const APP_VERSION = '1.9.3';
+    const APP_VERSION_CODE = 15;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
