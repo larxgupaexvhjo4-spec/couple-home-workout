@@ -1932,6 +1932,20 @@
     .ws-controls { display:flex; gap:8px; flex-wrap:wrap; }
     .ws-controls .b2-btn { flex:1; min-width:0; }
     .milestone-item .ms-lock { font-size:11.5px; color:var(--text-3); }
+    .fatigue-wrap { display:flex; flex-direction:column; gap:6px; margin:4px 0 8px; }
+    .fatigue-title { font-size:12.5px; font-weight:800; color:var(--text-1); }
+    .fatigue-row { display:flex; align-items:center; gap:8px; min-width:0; }
+    .fatigue-name { font-size:12px; font-weight:700; color:var(--text-2); width:96px; flex-shrink:0; overflow-wrap:anywhere; }
+    .fatigue-track { flex:1; min-width:0; height:8px; border-radius:999px; background:var(--bg-soft); border:1px solid var(--border); overflow:hidden; }
+    .fatigue-fill { height:100%; border-radius:999px; }
+    .fatigue-fill.red { background:#dc2626; } .fatigue-fill.yellow { background:#f59e0b; } .fatigue-fill.green { background:#059669; }
+    .fatigue-meta { font-size:11.5px; color:var(--text-3); white-space:nowrap; flex-shrink:0; }
+    .week-note { font-size:11.5px; font-weight:700; color:#b45309; overflow-wrap:anywhere; }
+    .fatigue-chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .fatigue-chip { font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:999px; border:1px solid var(--border); color:var(--text-2); background:var(--bg-soft); }
+    .fatigue-chip.red { color:#b91c1c; border-color:#fecaca; background:#fef2f2; }
+    .fatigue-chip.yellow { color:#b45309; border-color:#fde68a; background:#fffbeb; }
+    .fatigue-chip.green { color:#047857; border-color:#a7f3d0; background:#ecfdf5; }
   
 .lib-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 0}
 .lib-cat-card{background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:16px;padding:18px 14px;text-align:left}
@@ -1988,6 +2002,7 @@
         <div id="reminderBanner" class="b2-banner hidden"></div>
         <section id="weekPlanCard" class="card hidden" aria-label="本周计划">
           <div class="card-head"><h2 class="card-title">本周计划</h2><span id="weekPlanBadge" class="mini-badge">周一至周日</span></div>
+          <div id="weekFatigue"></div>
           <div id="weekPlanList" class="week-plan-list"></div>
           <p class="settings-note" style="text-align:left;padding:0;">点任意一天即可进入对应训练；已打卡的日子会自动打勾。</p>
         </section>
@@ -2429,6 +2444,7 @@
             </div>
           </div>
           <div id="detailWeightChartWrap"></div>
+          <div id="detailFatigue" style="margin-bottom:8px;"></div>
           <div id="detailOverload"></div>
         </article>
       </div>
@@ -3530,6 +3546,207 @@
       return [ex.name, ex.nameEn, ex.equip, ex.muscles, (ex.catLabels || []).join(' ')].concat(ex.tags || []).join(' ').toLowerCase().includes(query);
     }
 
+
+    /* ===== v1.9.4: 细分部位疲劳度与动态计划（自然训练口径） =====
+       每组疲劳 = 肌群占比 × 类型系数(复合1.0/孤立0.7) × 强度系数(力竭近似1.2/常规1.0/留余力0.8)
+       部位满格 = 10 组主练量；飞鸟胸占比80%且孤立 => 每组0.56，卧推每组1.0，不等同计算。
+       恢复时长按练后疲劳分档：<30%约24h / 30-60%约48h / 60-90%约72h / >90%约96h，
+       大肌群+12h、小肌群-12h；按小时线性衰减，跨夜睡眠额外恢复(每夜×0.82)。
+       状态：>=70%红避开 / 35-70%黄轻练 / <35%绿正常。有氧燃脂不计疲劳。 */
+    const FATIGUE_FULL = 10;
+    const FATIGUE_CLASS = {
+      'chest-upper':'large','chest-mid':'large','chest-lower':'large','lats':'large','erectors':'large',
+      'glute-max':'large','quad-rectus':'large','quad-lateral':'large','quad-medial':'large','ham-biceps':'large','ham-semi':'large',
+      'midback':'mid','trap-upper':'mid','trap-mid':'mid','delt-front':'mid','delt-mid':'mid','delt-rear':'mid',
+      'glute-med':'mid','glute-min':'mid','adductors':'mid','hipflexor':'mid',
+      'abs-upper':'core','abs-lower':'core','obliques':'core','transverse':'core',
+      'trap-lower':'posture','rotator':'posture','neck':'posture'
+    };
+    function fatigueClassOf(g) { return FATIGUE_CLASS[g] || 'small'; }
+    function fatigueRecoveryHours(pct, group) {
+      let h = pct < 30 ? 24 : (pct < 60 ? 48 : (pct <= 90 ? 72 : 96));
+      const cls = fatigueClassOf(group);
+      if (cls === 'large') h += 12;
+      else if (cls === 'small' || cls === 'core' || cls === 'posture') h -= 12;
+      return Math.max(12, h);
+    }
+    function coarseToFineGroups(ex, coarse) {
+      const t = (ex.name + ' ' + ex.nameEn + ' ' + (ex.tags || []).join(' ')).toLowerCase();
+      const has = (...ks) => ks.some(k => t.includes(k));
+      switch (coarse) {
+        case '胸肌':
+          if (has('上斜','incline')) return [['chest-upper',1],['chest-mid',0.55],['chest-lower',0.3]];
+          if (has('下斜','decline','双杠臂屈伸','dips')) return [['chest-lower',1],['chest-mid',0.6],['chest-upper',0.3]];
+          return [['chest-mid',1],['chest-upper',0.55],['chest-lower',0.45]];
+        case '背阔肌': return [['lats',1]];
+        case '上背': return [['midback',1],['trap-mid',0.6]];
+        case '斜方肌':
+          if (has('耸肩','shrug','农夫','farmer')) return [['trap-upper',1],['trap-mid',0.4]];
+          if (has('面拉','face pull','y字','y-raise','沉肩','scapular')) return [['trap-mid',0.8],['trap-lower',1],['trap-upper',0.3]];
+          return [['trap-mid',1],['trap-upper',0.5],['trap-lower',0.5]];
+        case '三角肌前束': return [['delt-front',1]];
+        case '三角肌中束': return [['delt-mid',1]];
+        case '三角肌后束': return [['delt-rear',1],['rotator',0.45]];
+        case '肱二头肌':
+          if (has('上斜','incline','拖拽','drag')) return [['biceps-long',1],['biceps-short',0.55],['brachialis',0.5]];
+          if (has('牧师','preacher','集中','concentration','蜘蛛','spider')) return [['biceps-short',1],['biceps-long',0.55],['brachialis',0.5]];
+          if (has('锤式','hammer')) return [['brachialis',1],['biceps-long',0.6],['biceps-short',0.6]];
+          return [['biceps-long',0.9],['biceps-short',0.9],['brachialis',0.55]];
+        case '肱三头肌':
+          if (has('过头','overhead','仰卧','skull','法式','french')) return [['triceps-long',1],['triceps-medial',0.55],['triceps-lateral',0.45]];
+          if (has('下压','pushdown','绳索','kickback','后踢')) return [['triceps-lateral',1],['triceps-medial',0.6],['triceps-long',0.45]];
+          if (has('窄距','close','反握','reverse')) return [['triceps-medial',1],['triceps-lateral',0.65],['triceps-long',0.5]];
+          return [['triceps-lateral',0.85],['triceps-medial',0.85],['triceps-long',0.6]];
+        case '前臂':
+          return has('反腕','reverse wrist','伸腕','反握弯举','reverse curl','zottman')
+            ? [['forearm-ext',1],['forearm-flex',0.4]] : [['forearm-flex',1],['forearm-ext',0.35]];
+        case '核心':
+          if (has('举腿','抬腿','leg raise','反向卷腹','reverse crunch','悬垂','hanging','收腹','剪刀腿','scissor','登山','mountain climber','空心','hollow'))
+            return [['abs-lower',1],['abs-upper',0.55],['transverse',0.6],['hipflexor',0.45]];
+          if (has('平板','plank','死虫','dead bug','真空','vacuum','鸟狗','bird dog','抗旋','pallof'))
+            return [['transverse',1],['abs-upper',0.55],['abs-lower',0.55]];
+          return [['abs-upper',1],['abs-lower',0.55],['transverse',0.5]];
+        case '腹斜肌': return [['obliques',1]];
+        case '下背': return [['erectors',1]];
+        case '髋屈肌': return [['hipflexor',1]];
+        case '臀大肌':
+          return has('单腿','single-leg','single leg','保加利亚','bulgarian')
+            ? [['glute-max',1],['glute-med',0.6]] : [['glute-max',1],['glute-med',0.3]];
+        case '外展肌': return [['glute-med',1],['glute-min',0.8]];
+        case '股四头肌': return [['quad-rectus',0.9],['quad-lateral',0.95],['quad-medial',0.9]];
+        case '腘绳肌': return [['ham-biceps',0.95],['ham-semi',0.95]];
+        case '内收肌': return [['adductors',1]];
+        case '小腿':
+          return has('坐姿','seated') ? [['soleus',1],['gastroc',0.45]] : [['gastroc',1],['soleus',0.6]];
+        case '胫骨前肌': return [['tibialis',1]];
+        case '颈部': return [['neck',1]];
+        default: return [];
+      }
+    }
+    function exFatigueShares(ex) {
+      const out = {};
+      const mm = exMuscleMap(ex);
+      Object.entries(mm).forEach(([coarse, share]) => {
+        coarseToFineGroups(ex, coarse).forEach(([g, mult]) => {
+          const v = share * mult;
+          if (!out[g] || v > out[g]) out[g] = v;
+        });
+      });
+      return out;
+    }
+    function fatigueIntensity(user, ex, item) {
+      if (ex.cat === 'mobility') return 0.8;
+      const reps = parseRepsFromNote(item && item.weight);
+      const range = parseRepRange(ex.sets);
+      if (reps !== null && range && reps >= range.max) return 1.2;
+      const parsed = parseWeightValue(typeof (item && item.weight) === 'string' ? item.weight.trim() : '');
+      if (parsed && parsed.unit === 'kg') {
+        const hist = getExerciseWeightHistory(user, ex.id);
+        if (hist.bestNum && parsed.value >= hist.bestNum * 0.95) return 1.2;
+      }
+      return 1.0;
+    }
+    function computeFatigue(user, atMs) {
+      const now = atMs || Date.now();
+      const sessions = new Map(); // dateKey|group -> {units, ts, group}
+      (state.checkins[user.id] || []).forEach(c => {
+        if (!c || c.isCardio || c.mode === 'cardio' || c.mode === 'reset') return;
+        const dateKey = getCheckinDateKey(c);
+        let ts = c.ts || 0;
+        if (!ts) { const p = dateKey.split('-').map(n => parseInt(n,10)); ts = new Date(p[0], p[1]-1, p[2], 18).getTime(); }
+        if (ts > now || now - ts > 10 * 86400000) return;
+        const br = getCheckinExerciseBreakdown(user, c);
+        br.items.forEach(item => {
+          const ex = user.exercises.find(e => e.id === item.exId);
+          if (!ex || ex.cat === 'cardio') return;
+          const typeCoef = isCompoundEx(ex) ? 1.0 : 0.7;
+          const inten = fatigueIntensity(user, ex, item);
+          const shares = exFatigueShares(ex);
+          Object.entries(shares).forEach(([g, share]) => {
+            const units = item.sets * share * typeCoef * inten;
+            const key = dateKey + '|' + g;
+            const cur = sessions.get(key) || { units: 0, ts, group: g };
+            cur.units += units; cur.ts = Math.max(cur.ts, ts);
+            sessions.set(key, cur);
+          });
+        });
+      });
+      const labels = Object.fromEntries(PRO_GROUPS);
+      const out = new Map();
+      sessions.forEach(sess => {
+        const pct0 = sess.units / FATIGUE_FULL * 100;
+        const totalH = fatigueRecoveryHours(pct0, sess.group);
+        const ageH = Math.max(0, (now - sess.ts) / 3600000);
+        const nights = Math.max(0, Math.floor((new Date(now).setHours(0,0,0,0) - new Date(sess.ts).setHours(0,0,0,0)) / 86400000));
+        const remain = sess.units * Math.max(0, 1 - ageH / totalH) * Math.pow(0.82, nights);
+        if (remain <= 0.05) return;
+        const cur = out.get(sess.group) || { group: sess.group, label: labels[sess.group] || sess.group, units: 0 };
+        cur.units += remain;
+        out.set(sess.group, cur);
+      });
+      out.forEach(v => {
+        v.pct = Math.round(v.units / FATIGUE_FULL * 100);
+        v.status = v.pct >= 70 ? 'red' : (v.pct >= 35 ? 'yellow' : 'green');
+      });
+      return out;
+    }
+    function fatigueRecoverAt(user, group, fromMs) {
+      const start = fromMs || Date.now();
+      for (let h = 0; h <= 168; h += 6) {
+        const f = computeFatigue(user, start + h * 3600000).get(group);
+        if (!f || f.pct < 35) return start + h * 3600000;
+      }
+      return start + 168 * 3600000;
+    }
+    function formatRecoverAt(ms) {
+      const d = new Date(ms); const now = new Date();
+      const hm = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+      const dayDiff = Math.floor((new Date(d).setHours(0,0,0,0) - new Date(now).setHours(0,0,0,0)) / 86400000);
+      if (dayDiff <= 0) return '今天' + hm;
+      if (dayDiff === 1) return '明天' + hm;
+      return (d.getMonth()+1) + '月' + d.getDate() + '日' + hm;
+    }
+    function modeMainFatigueGroups(user, mode) {
+      const load = {};
+      getModeItems(user, mode).forEach(item => {
+        const ex = getExById(user, item.exId);
+        if (!ex || ex.cat === 'cardio' || ex.cat === 'mobility') return;
+        const sets = getModeSetCount(mode, item, ex);
+        Object.entries(exFatigueShares(ex)).forEach(([g, share]) => {
+          if (share >= 0.55) load[g] = (load[g] || 0) + sets * share;
+        });
+      });
+      return Object.entries(load).filter(([, v]) => v >= 2).map(([g]) => g);
+    }
+    function renderFatigueBars(user) {
+      const el = document.getElementById('weekFatigue');
+      if (!el) return;
+      const fat = Array.from(computeFatigue(user).values()).filter(v => v.pct >= 15)
+        .sort((a, b) => b.pct - a.pct).slice(0, 8);
+      if (!fat.length) { el.innerHTML = '<div class="fatigue-wrap"><div class="fatigue-title">部位疲劳度</div><div class="fatigue-meta">各部位均已恢复，可正常训练</div></div>'; return; }
+      el.innerHTML = '<div class="fatigue-wrap"><div class="fatigue-title">部位疲劳度（红避开 · 黄轻练 · 绿正常）</div>' + fat.map(v => {
+        const rec = v.status === 'green' ? '可正常练' : ('预计恢复 ' + formatRecoverAt(fatigueRecoverAt(user, v.group)));
+        return `<div class="fatigue-row"><span class="fatigue-name">${escapeHtml(v.label)}</span><span class="fatigue-track"><span class="fatigue-fill ${v.status}" style="display:block;width:${Math.min(100, v.pct)}%"></span></span><span class="fatigue-meta">${v.pct}% · ${rec}</span></div>`;
+      }).join('') + '</div>';
+    }
+    function renderDetailFatigue(user, ex) {
+      const el = document.getElementById('detailFatigue');
+      if (!el) return;
+      if (ex.cat === 'cardio') { el.innerHTML = '<div class="fatigue-chips"><span class="fatigue-chip green">有氧燃脂不计疲劳</span></div>'; return; }
+      const fat = computeFatigue(user);
+      const labels = Object.fromEntries(PRO_GROUPS);
+      const groups = Object.entries(exFatigueShares(ex)).filter(([, sh]) => sh >= 0.35)
+        .sort((a, b) => b[1] - a[1]).slice(0, 6);
+      if (!groups.length) { el.innerHTML = ''; return; }
+      el.innerHTML = '<div class="mini-label">涉及肌群疲劳状态</div><div class="fatigue-chips">' + groups.map(([g]) => {
+        const f = fat.get(g);
+        const pct = f ? f.pct : 0;
+        const st = f ? f.status : 'green';
+        const txt = st === 'red' ? '避开' : (st === 'yellow' ? '轻练' : '可练');
+        return `<span class="fatigue-chip ${st}">${escapeHtml(labels[g] || g)} ${pct}% ${txt}</span>`;
+      }).join('') + '</div>';
+    }
+
     function getCurrentMode(user) {
       const key = state.modes[user.id];
       return getAllModes(user).find(m => m.key === key) || user.modes[0];
@@ -3780,10 +3997,6 @@
       ];
       // v1.8.0 徽章扩充（+13）：全部可由既有历史回溯计算，解锁状态另行持久化
       const cardioSessions = all.filter(c => c && (c.isCardio || c.mode === 'cardio')).length;
-      const otherId = user.id === 'youhu' ? 'liu' : 'youhu';
-      const myDates = new Set(all.map(c => getCheckinDateKey(c)));
-      const otherDates = new Set((state.checkins[otherId] || []).map(c => getCheckinDateKey(c)));
-      const togetherDays = Array.from(myDates).filter(d => otherDates.has(d)).length;
       const prCount = countPrBreakthroughs(user, all);
       const catTotals = {};
       Object.keys(user.categories).forEach(k => { catTotals[k] = 0; });
@@ -3804,13 +4017,49 @@
         { id: 'pr_5', icon: '🎯', title: '五度登顶', desc: '累计刷新 PR 5 次', unlocked: prCount >= 5, progress: `${Math.min(prCount, 5)}/5 次` },
         { id: 'cardio_10', icon: '🫀', title: '燃脂入门', desc: '完成燃脂日 10 次', unlocked: cardioSessions >= 10, progress: `${Math.min(cardioSessions, 10)}/10 次` },
         { id: 'cardio_30', icon: '🔥', title: '燃脂引擎', desc: '完成燃脂日 30 次', unlocked: cardioSessions >= 30, progress: `${Math.min(cardioSessions, 30)}/30 次` },
-        { id: 'together_5', icon: '💞', title: '双人同练', desc: '与对方同一天都打卡累计 5 天', unlocked: togetherDays >= 5, progress: `${Math.min(togetherDays, 5)}/5 天` },
-        { id: 'together_20', icon: '🏠', title: '居家搭档', desc: '与对方同一天都打卡累计 20 天', unlocked: togetherDays >= 20, progress: `${Math.min(togetherDays, 20)}/20 天` },
         { id: 'balance_1', icon: '⚖️', title: '部位均衡', desc: '每个部位累计都达到 10 组', unlocked: catMin >= 10, progress: `最弱部位 ${Math.min(catMin, 10)}/10 组` },
         { id: 'balance_2', icon: '🧭', title: '均衡大师', desc: '每个部位累计 30 组且最弱不低于最强 40%', unlocked: catMin >= 30 && catMax > 0 && catMin >= catMax * 0.4, progress: `最弱部位 ${Math.min(catMin, 30)}/30 组` },
         { id: 'early_bird', icon: '🌅', title: '清晨开练', desc: '在早上 8 点前完成 1 次打卡', unlocked: earlyCnt >= 1, progress: `${Math.min(earlyCnt, 1)}/1 次` },
         { id: 'night_owl', icon: '🌙', title: '夜练达人', desc: '在晚上 21 点后完成 1 次打卡', unlocked: nightCnt >= 1, progress: `${Math.min(nightCnt, 1)}/1 次` }
-
+      );
+      // v1.9.4 单人徽章（双人徽章已去掉：数据不联网、两人分开练）
+      const totalDays = streak.totalDays || 0;
+      const weekDays = {};
+      all.forEach(c => {
+        const dk = getCheckinDateKey(c); const p = dk.split('-').map(n => parseInt(n,10));
+        const d = new Date(p[0], p[1]-1, p[2]); const dow = (d.getDay() + 6) % 7;
+        const monday = toDateKey(p[0], p[1]-1, p[2] - dow);
+        (weekDays[monday] = weekDays[monday] || new Set()).add(dk);
+      });
+      const goodWeeks = Object.keys(weekDays).filter(k => weekDays[k].size >= 2).sort();
+      let bestWeeks = 0, runW = 0, prevW = null;
+      goodWeeks.forEach(k => { runW = (prevW && dateKeyDiffDays(prevW, k) === 7) ? runW + 1 : 1; prevW = k; if (runW > bestWeeks) bestWeeks = runW; });
+      const catCover = {};
+      const proCover = new Set();
+      agg.list.forEach(it => {
+        const ex = user.exercises.find(e => e.id === it.exId);
+        if (!ex) return;
+        (ex.cats || []).forEach(k => { catCover[k] = (catCover[k] || 0) + it.sets; });
+        proGroupsOf(ex).forEach(g => proCover.add(g));
+      });
+      const catsCovered = Object.keys(user.categories).filter(k => (catCover[k] || 0) >= 5).length;
+      const catsTotal = Object.keys(user.categories).length;
+      const postureSessions = all.filter(c => c && c.mode === 'posture').length;
+      defs.push(
+        { id: 'days_30', icon: '🗓️', title: '三十天积累', desc: '累计训练 30 天', unlocked: totalDays >= 30, progress: `${Math.min(totalDays, 30)}/30 天` },
+        { id: 'days_100', icon: '💯', title: '百日积累', desc: '累计训练 100 天', unlocked: totalDays >= 100, progress: `${Math.min(totalDays, 100)}/100 天` },
+        { id: 'streak_14', icon: '🔥', title: '双周连练', desc: '连续打卡 14 天', unlocked: streak.bestStreak >= 14, progress: `${Math.min(streak.bestStreak, 14)}/14 天` },
+        { id: 'weeks_4', icon: '📆', title: '月月有练', desc: '连续 4 周每周至少练 2 天', unlocked: bestWeeks >= 4, progress: `${Math.min(bestWeeks, 4)}/4 周` },
+        { id: 'weeks_12', icon: '🏅', title: '季度铁律', desc: '连续 12 周每周至少练 2 天', unlocked: bestWeeks >= 12, progress: `${Math.min(bestWeeks, 12)}/12 周` },
+        { id: 'cats_all', icon: '🧩', title: '部位全覆盖', desc: '每个大部位累计都达到 5 组', unlocked: catsCovered >= catsTotal, progress: `${catsCovered}/${catsTotal} 部位` },
+        { id: 'pro_20', icon: '🔬', title: '细分探索者', desc: '练到 20 个专业细分肌群', unlocked: proCover.size >= 20, progress: `${Math.min(proCover.size, 20)}/20 肌群` },
+        { id: 'pro_all', icon: '🗺️', title: '肌群全图', desc: '练遍全部专业细分肌群', unlocked: proCover.size >= PRO_GROUPS.length, progress: `${proCover.size}/${PRO_GROUPS.length} 肌群` },
+        { id: 'pr_10', icon: '🚀', title: '十度登顶', desc: '累计刷新 PR 10 次', unlocked: prCount >= 10, progress: `${Math.min(prCount, 10)}/10 次` },
+        { id: 'cardio_50', icon: '🌪️', title: '燃脂风暴', desc: '完成燃脂日 50 次', unlocked: cardioSessions >= 50, progress: `${Math.min(cardioSessions, 50)}/50 次` },
+        { id: 'posture_10', icon: '🧘', title: '体态坚持', desc: '完成体态调整 10 次', unlocked: postureSessions >= 10, progress: `${Math.min(postureSessions, 10)}/10 次` },
+        { id: 'posture_30', icon: '🌿', title: '体态养成', desc: '完成体态调整 30 次', unlocked: postureSessions >= 30, progress: `${Math.min(postureSessions, 30)}/30 次` },
+        { id: 'sets_2000', icon: '🏔️', title: '两千组高山', desc: '总累计完成 2000 组', unlocked: agg.totalSets >= 2000, progress: `${Math.min(agg.totalSets, 2000)}/2000 组` },
+        { id: 'ex_200', icon: '⚔️', title: '两百组专精', desc: '单动作累计满 200 组', unlocked: maxExSets >= 200, progress: `${Math.min(maxExSets, 200)}/200 组` }
       );
       return defs;
     }
@@ -4043,7 +4292,7 @@
       const byDate = {};
       all.forEach(c => { const k = getCheckinDateKey(c); (byDate[k] = byDate[k] || []).push(c); });
       const wdLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-      return pattern.map((p, i) => {
+      const days = pattern.map((p, i) => {
         const dateKey = addDaysToDateKey(mondayKey, i);
         const recs = byDate[dateKey] || [];
         return {
@@ -4051,9 +4300,46 @@
           label: p.modeKey ? labelOf(p.modeKey) : '休息日', tag: p.tag,
           isRest: !p.modeKey || p.modeKey === 'reset',
           isToday: dateKey === todayKey, done: recs.length > 0,
-          doneLabel: recs.map(c => c.label || c.mode || '').filter(Boolean).join('、')
+          doneLabel: recs.map(c => c.label || c.mode || '').filter(Boolean).join('、'),
+          note: ''
         };
       });
+      // v1.9.4 动态调整：按过去几天已练的细分疲劳避开未恢复部位
+      const labels = Object.fromEntries(PRO_GROUPS);
+      for (let i = 0; i < days.length; i++) {
+        const d = days[i];
+        if (d.done || d.dateKey < todayKey || !d.modeKey || d.modeKey === 'cardio' || d.modeKey === 'reset') continue;
+        const mode = user.modes.find(m => m.key === d.modeKey);
+        if (!mode) continue;
+        const p = d.dateKey.split('-').map(n => parseInt(n,10));
+        const atMs = d.isToday ? Date.now() : new Date(p[0], p[1]-1, p[2], 12).getTime();
+        const fat = computeFatigue(user, atMs);
+        const reds = modeMainFatigueGroups(user, mode).filter(g => { const f = fat.get(g); return f && f.status === 'red'; });
+        if (!reds.length) continue;
+        const redNames = reds.map(g => labels[g] || g).join('、');
+        if (getPlanOverride(user.id, d.modeKey)) {
+          d.note = `⚠ ${redNames}未恢复（手动计划未自动调整）`;
+          continue;
+        }
+        let swapped = false;
+        for (let j = i + 1; j < days.length; j++) {
+          const o = days[j];
+          if (o.done || (o.modeKey && o.modeKey !== 'cardio')) continue;
+          const tmpKey = d.modeKey, tmpTag = d.tag;
+          d.modeKey = o.modeKey; d.tag = o.tag; d.label = d.modeKey ? labelOf(d.modeKey) : '休息日';
+          d.isRest = !d.modeKey;
+          o.modeKey = tmpKey; o.tag = tmpTag; o.label = labelOf(tmpKey); o.isRest = false;
+          d.note = `因${redNames}未恢复，已与${o.weekdayLabel}互换`;
+          o.note = o.note || '动态调整挪入';
+          swapped = true;
+          break;
+        }
+        if (!swapped) {
+          d.modeKey = 'cardio'; d.label = labelOf('cardio'); d.tag = '已调整'; d.isRest = false;
+          d.note = `因${redNames}未恢复，改为燃脂（不计疲劳）`;
+        }
+      }
+      return days;
     }
     function shouldShowReminder(userId, checkins, prefs, todayKey) {
       if (!prefs || prefs.reminderEnabled !== true) return false;
@@ -6054,6 +6340,7 @@
       document.getElementById('detailTags').innerHTML = ex.tags.map(t => `<span class="target-tag">${escapeHtml(t)}</span>`).join('');
       document.getElementById('detailCue').textContent = ex.cue;
       document.getElementById('detailAntiError').textContent = ex.antiError;
+      renderDetailFatigue(user, ex);
       renderDetailProgressCard(user, ex);
       renderDetailOverload(user, ex);
     }
@@ -7027,6 +7314,7 @@
       const listEl = document.getElementById('weekPlanList');
       if (!card || !listEl) return;
       const plan = getWeekPlan(user, state.checkins[user.id] || [], todayKeyNow());
+      renderFatigueBars(user);
       card.classList.remove('hidden');
       const doneCnt = plan.filter(d => d.done).length;
       const badge = document.getElementById('weekPlanBadge');
@@ -7035,7 +7323,7 @@
         <button class="week-day${d.isToday ? ' is-today' : ''}${d.done ? ' is-done' : ''}" type="button" data-week-mode="${escapeHtml(d.modeKey || '')}" data-week-label="${escapeHtml(d.label)}">
           <span class="week-wd">${d.weekdayLabel}</span>
           <span class="week-date mono">${escapeHtml(d.dateKey.slice(5))}</span>
-          <span class="week-mode">${escapeHtml(d.done && d.doneLabel ? d.doneLabel : d.label)}</span>
+          <span class="week-mode">${escapeHtml(d.done && d.doneLabel ? d.doneLabel : d.label)}${d.note ? `<br/><span class="week-note">${escapeHtml(d.note)}</span>` : ''}</span>
           ${d.done ? '<span class="week-tag done">✓ 已打卡</span>' : (d.isToday ? '<span class="week-tag today">今天</span>' : `<span class="week-tag">${escapeHtml(d.tag)}</span>`)}
         </button>`).join('');
       listEl.querySelectorAll('[data-week-mode]').forEach(btn => {
@@ -7554,6 +7842,14 @@
         if (updaterState.phase !== 'downloading' && !(updaterState.manifest && updaterState.manifest.forceUpdate)) {
           closeUpdateModal(true);
         }
+        return true;
+      }
+      if (state.activeSubpage === 'library' && (state.libraryCat || state.libraryQuery)) {
+        // 分类列表/搜索结果侧滑先回分类，不直接跳设置
+        state.libraryCat = null;
+        state.libraryQuery = '';
+        renderLibraryTab();
+        window.scrollTo(0, 0);
         return true;
       }
       if (state.activeSubpage) {
@@ -8210,8 +8506,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.9.3';
-    const APP_VERSION_CODE = 15;
+    const APP_VERSION = '1.9.4';
+    const APP_VERSION_CODE = 16;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 

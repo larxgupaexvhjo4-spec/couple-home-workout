@@ -10,7 +10,7 @@
 5. **全应用禁长按选字（铁律）**：渲染内容（卡片、菜单、按钮、标签、弹窗、日历、动作库、设置等）长按一律不许选字、不许弹出系统复制/分享/全选菜单；**只有正在打字的输入框**（`input`/`textarea`/`contenteditable`）可以长按选字复制。靠 `www/index.html` 顶部全局 CSS（`user-select:none` + 输入框例外）与脚本开头 `selectstart`/`contextmenu` 守卫实现，**严禁删除或弱化**；新增界面/功能必须遵守，验收时逐页长按检查。
 
 ## 2. 项目快照
-- **应用名 / 版本**：`健身` · `v1.9.3`（`versionCode: 15`）｜**包名**：`com.youhu.coupleworkout`
+- **应用名 / 版本**：`健身` · `v1.9.4`（`versionCode: 15`）｜**包名**：`com.youhu.coupleworkout`
 - **技术栈**：原生 HTML/CSS/JS 单页离线应用 + Capacitor 6 Android + 离线 MP4 视频
 - **在线试玩**：`https://larxgupaexvhjo4-spec.github.io/couple-home-workout/www/`
 - **GitHub 仓**：`https://github.com/larxgupaexvhjo4-spec/couple-home-workout`
@@ -47,4 +47,4 @@
 - **发版 6 处版本号同步**：`package.json`、`package-lock.json`（根与 `packages[""]`）、`android/app/build.gradle`（`versionName` + 递增 `versionCode`）、`version.json`、`www/index.html`（`APP_VERSION`/`APP_VERSION_CODE`）、`README.md` 4 条免翻墙链接。
 - **CI 打包**：推 `main` 或 `v*` 标签自动运行 `.github/workflows/android-apk.yml`（纯改文档提交加 `[skip ci]`）。
 - **云盘回写**：发版后提醒用户/同步刷新 Google Drive `09_APP与制作/APP速查卡_居家体态健身` 版本号。
-- **版本号逢十进位**：如 v1.9.9 后为 v2.0.0，不用 v1.9.30（三个 App 通用）。
+- **版本号逢十进位**：如 v1.9.9 后为 v2.0.0，不用 v1.9.40（三个 App 通用）。
