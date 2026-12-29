@@ -1902,7 +1902,17 @@
     .ws-controls { display:flex; gap:8px; flex-wrap:wrap; }
     .ws-controls .b2-btn { flex:1; min-width:0; }
     .milestone-item .ms-lock { font-size:11.5px; color:var(--text-3); }
-  </style>
+  
+.lib-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 0}
+.lib-cat-card{background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:16px;padding:18px 14px;text-align:left}
+.lib-cat-name{font-size:18px;font-weight:800}
+.lib-cat-count{color:var(--text-2);font-size:12.5px;margin-top:4px}
+.stage3d-wrap{background:#101014;border-radius:16px;overflow:hidden}
+#stage3d{width:100%;height:380px;display:block;touch-action:none}
+.stage3d-controls{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#17171d}
+.stage3d-controls button{border:1px solid #333;background:#22222b;color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;white-space:nowrap;flex-shrink:0}
+.stage3d-controls button.on{background:var(--primary,#2563eb)}
+</style>
 </head>
 <body>
 
@@ -2412,7 +2422,7 @@
           <button id="memberOptYouhu" class="member-option" type="button">
             <div>
               <div class="member-opt-name">有狐</div>
-              <div class="member-opt-desc">10 个居家动作（A/B 交替）+ 10 动作高效燃脂日</div>
+              <div class="member-opt-desc">682 动作男模型3D · 体态/燃脂/健美/力量</div>
             </div>
             <span id="memberBadgeYouhu" class="member-badge">选择</span>
           </button>
@@ -2420,7 +2430,7 @@
           <button id="memberOptLiu" class="member-option" type="button">
             <div>
               <div class="member-opt-name">柳</div>
-              <div class="member-opt-desc">7 核心王牌 + 10 动作燃脂日 + 3 每日复位</div>
+              <div class="member-opt-desc">682 动作女模型3D · 体态/燃脂/健美/紧致</div>
             </div>
             <span id="memberBadgeLiu" class="member-badge">选择</span>
           </button>
@@ -2597,7 +2607,7 @@
         <button id="obPickYouhu" class="ob-card" type="button">
           <div>
             <div class="ob-card-name">有狐</div>
-            <div class="ob-card-desc">10 个居家动作（A/B 交替）+ 10 动作高效燃脂日</div>
+            <div class="ob-card-desc">682 动作男模型3D · 体态/燃脂/健美/力量</div>
           </div>
           <span class="ob-arrow">›</span>
         </button>
@@ -2605,7 +2615,7 @@
         <button id="obPickLiu" class="ob-card" type="button">
           <div>
             <div class="ob-card-name">柳</div>
-            <div class="ob-card-desc">7 核心王牌 + 10 动作燃脂日 + 3 每日复位</div>
+            <div class="ob-card-desc">682 动作女模型3D · 体态/燃脂/健美/紧致</div>
           </div>
           <span class="ob-arrow">›</span>
         </button>
@@ -2689,6 +2699,8 @@
     </div>
   </div>
 
+  <script src="data/exercises.js"></script>
+  <script src="js/player.js"></script>
   <script>
     /* 铁律：全应用禁长按选字，仅打字输入框可复制。捕获阶段拦截渲染内容的
        selectstart/contextmenu（只 preventDefault，不 stopPropagation，
@@ -2752,705 +2764,47 @@
     /* =========================================================================
        1. 双人数据模型（有狐 9 动作 + 柳 7 核心 & 2 复位 + 共用 10 高效燃脂动作）
        ========================================================================= */
-    const CARDIO_EXERCISES = [
-      {
-        id: 'cardio_jump_rope', badge: '燃1', cat: 'cardio',
-        name: '跳绳（基础双脚跳 / 无绳跳绳）', equip: '跳绳 / 无绳跳绳', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
-        muscles: '全身心肺 / 小腿与核心', tags: ['燃脂之王', '心率飙升', '零门槛'],
-        defaultWeight: '40s全力 / 无绳亦可', slot: 'media/cardio/01_jump_rope.mp4', mediaUrl: 'media/cardio/01_jump_rope.mp4',
-        cue: '双肘贴近体侧、沉肩不耸肩，仅靠手腕发力摇绳；前脚掌轻快起落，膝盖全程微屈有弹性，无需跳太高（离地2–3cm即可）。无绳或怕吵邻可换无绳空气跳绳。',
-        antiError: '绝不脚跟重砸地面或锁死膝盖；保持下巴微收、胸廓舒展，用均匀鼻吸口呼节奏坚持完整 40 秒。'
-      },
-      {
-        id: 'cardio_jumping_jacks', badge: '燃2', cat: 'cardio',
-        name: '标准开合跳', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
-        muscles: '全身大肌群 / 肩背心肺', tags: ['全身有氧', '极速升温', '动作直观'],
-        defaultWeight: '40s标准 / 膝敏感改侧点步', slot: 'media/cardio/02_jumping_jacks.mp4', mediaUrl: 'media/cardio/02_jumping_jacks.mp4',
-        cue: '双脚跳开略宽于肩，同时双臂沿身体两侧画弧举过头顶轻拍，随即跳回并拢落臂，全程保持轻快有弹性的节律。',
-        antiError: '双臂上举时主动沉肩远离耳朵，落地前脚掌缓冲、膝盖顺脚尖微外展防内扣；膝盖敏感时切换为快频侧点步开合。'
-      },
-      {
-        id: 'cardio_high_knees', badge: '燃3', cat: 'cardio',
-        name: '高抬腿冲刺跑', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
-        muscles: '心肺 / 髋屈肌与下腹', tags: ['心肺拉爆', '下腹激活', 'HIIT主力'],
-        defaultWeight: '40s高频抬膝', slot: 'media/cardio/03_high_knees.mp4', mediaUrl: 'media/cardio/03_high_knees.mp4',
-        cue: '保持上身直立、核心收紧，交替快速将大腿抬至与地面平行（接近髋部高度），双臂前后有力摆动配合呼吸。',
-        antiError: '不要为了抬腿而向后仰腰或含胸低头；前脚掌轻快着地缓冲，避免震脚跟。'
-      },
-      {
-        id: 'cardio_butt_kicks', badge: '燃4', cat: 'cardio',
-        name: '原地后踢腿快跑', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
-        muscles: '腘绳肌 / 下肢心肺', tags: ['高心率维持', '后链激活', '不伤膝'],
-        defaultWeight: '40s轻快勾腿', slot: 'media/cardio/04_butt_kicks.mp4', mediaUrl: 'media/cardio/04_butt_kicks.mp4',
-        cue: '原地快跑同时主动屈膝，用脚跟轻快勾向臀部方向，上身微前倾、沉肩摆臂，大腿垂直地面不向前甩。',
-        antiError: '保持骨盆稳定不塌腰撅臀，前脚掌柔和落地，避免重心后坐砸脚跟。'
-      },
-      {
-        id: 'cardio_fast_feet', badge: '燃5', cat: 'cardio',
-        name: '低重心快频小碎步冲刺', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
-        muscles: '臀腿耐力 / 全身心肺', tags: ['暴汗神器', '零腾空护膝', '极难做错'],
-        defaultWeight: '40s低重心冲刺', slot: 'media/cardio/05_fast_feet.mp4', mediaUrl: 'media/cardio/05_fast_feet.mp4',
-        cue: '双脚略宽于肩、屈髋屈膝压低重心（半蹲姿态），用前脚掌在原地以最快频率高频倒脚冲刺，双手于胸前保持警觉摆动。',
-        antiError: '膝盖顺脚尖微外展防内扣，全程保持低重心微屈膝绝不站直锁膝，背部挺直不弓腰。'
-      },
-      {
-        id: 'cardio_fast_squats', badge: '燃6', cat: 'cardio',
-        name: '快节奏深蹲（进阶轻深蹲跳）', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
-        muscles: '臀大肌 / 股四头肌', tags: ['大肌群耗能', '臀腿塑形', '防膝内扣'],
-        defaultWeight: '40s快蹲 / 进阶轻跳5cm', slot: 'media/cardio/06_fast_squats.mp4', mediaUrl: 'media/cardio/06_fast_squats.mp4',
-        cue: '双脚略宽于肩、脚尖外展约15°，以可控快节奏屈髋下蹲至大腿接近平行地面，脚跟发力起身；进阶可在起身顶峰轻跳离地约 5cm。',
-        antiError: '下蹲全程膝盖对准第 2、3 脚趾方向微外撑防内扣；起身顶峰留 1% 微松不向后锁死膝盖，保持胸挺不塌腰。'
-      },
-      {
-        id: 'cardio_squat_knee_drive', badge: '燃7', cat: 'cardio',
-        name: '深蹲交替提膝', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
-        muscles: '臀腿 / 腹斜肌与核心', tags: ['站姿收腰', '不伤腰颈', '高效燃脂'],
-        defaultWeight: '40s深蹲提膝', slot: 'media/cardio/07_squat_knee_drive.mp4', mediaUrl: 'media/cardio/07_squat_knee_drive.mp4',
-        cue: '完成一次标准徒手深蹲，起身站稳瞬间吐气收腹、主动将一侧膝盖高抬至腰腹高度，落回后再蹲起换另一侧交替循环。',
-        antiError: '提膝是靠腿与下腹主动上抬，绝不弯腰含胸低头去凑膝盖；蹲起时膝盖顺脚尖不内扣、落地微松不锁膝。'
-      },
-      {
-        id: 'cardio_scissor_jacks', badge: '燃8', cat: 'cardio',
-        name: '前后剪刀跳', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
-        muscles: '全身心肺 / 臀腿肩背', tags: ['前后平面跳跃', '高耗氧', '节奏明快'],
-        defaultWeight: '40s小步轻快交替', slot: 'media/cardio/08_scissor_jacks.mp4', mediaUrl: 'media/cardio/08_scissor_jacks.mp4',
-        cue: '双脚呈前后小弓步站立，跳起后在空中快速前后互换双脚，同时双臂交替上举或前后大摆动配合节律。',
-        antiError: '采用小步幅高频交替即可，不要跨太大步导致骨盆前倾塌腰；前脚掌轻快落地、沉肩不耸肩。'
-      },
-      {
-        id: 'cardio_boxing_punches', badge: '燃9', cat: 'cardio',
-        name: '高频直拳冲刺（拳击有氧）', equip: '徒手', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
-        muscles: '上肢 / 肩背与核心抗旋', tags: ['上肢暴汗', '零下肢冲击', '紧致大臂'],
-        defaultWeight: '40s全速左右直拳', slot: 'media/cardio/09_boxing_punches.mp4', mediaUrl: 'media/cardio/09_boxing_punches.mp4',
-        cue: '双脚微屈略宽于肩稳住底盘，双手护颊，呼气快速交替向前打出直拳（jab-cross），利用微幅转髋带力，拳收立刻回护下巴。',
-        antiError: '出拳终点手肘留微屈绝不超伸锁死；保持双肩下沉、核心收紧抗旋，不要大幅甩腰晃头。'
-      },
-      {
-        id: 'cardio_squat_press', badge: '燃10', cat: 'cardio',
-        name: '轻哑铃/徒手深蹲上推（Thruster）', equip: '徒手 或 2kg轻哑铃/壶铃', sets: '3轮×40秒', setCount: 3, restSec: 20, rest: '休20秒',
-        muscles: '全身80%大肌群', tags: ['安全版代谢王牌', '全身暴汗', '不趴地不塌腰'],
-        defaultWeight: '徒手 / 2kg壶铃或轻哑铃', slot: 'media/cardio/10_squat_press.mp4', mediaUrl: 'media/cardio/10_squat_press.mp4',
-        cue: '双手将轻哑铃/壶铃架于肩前（徒手亦可），先下蹲至舒适深度，再用臀腿起身惯性顺势将双臂垂直推过头顶，吐气发力后缓慢落回肩前接下次深蹲。',
-        antiError: '宁轻勿重！上推顶峰务必轻收下腹与肋骨，绝不顶腰反弓；全程保持沉肩、下蹲膝盖不内扣。'
-      }
-    ];
-    const CARDIO_MODE_ITEMS = [
-      { exId: 'cardio_jump_rope', role: '燃脂王牌' },
-      { exId: 'cardio_jumping_jacks', role: '全身有氧' },
-      { exId: 'cardio_high_knees', role: '心肺拉爆' },
-      { exId: 'cardio_butt_kicks', role: '后链跑' },
-      { exId: 'cardio_fast_feet', role: '暴汗护膝' },
-      { exId: 'cardio_fast_squats', role: '臀腿引擎' },
-      { exId: 'cardio_squat_knee_drive', role: '站姿收腰' },
-      { exId: 'cardio_scissor_jacks', role: '前后跳跃' },
-      { exId: 'cardio_boxing_punches', role: '拳击燃脂' },
-      { exId: 'cardio_squat_press', role: '全身收尾' }
-    ];
-
-    const USERS = {
-      youhu: {
-        id: 'youhu',
-        name: '有狐',
-        workoutSub: '有狐 · A/B 力量 + 健美日 + 燃脂日',
-        librarySub: '有狐 · 26 力量热身 + 10 燃脂（点击查看详情）',
-        settingsSub: '有狐 · 成员 / 打卡日历 / 体态要点',
-        defaultRest: 90,
-        categories: {
-          back:  { label: '上背体态', badgeClass: 'cat-sky', idxClass: 'sky', dotClass: 'sky' },
-          upper: { label: '上胸大臂', badgeClass: 'cat-blue', idxClass: '', dotClass: '' },
-          core:  { label: '燃脂核心', badgeClass: 'cat-teal', idxClass: 'teal', dotClass: 'teal' },
-          cardio: { label: '高效燃脂', badgeClass: 'cat-amber', idxClass: 'amber', dotClass: 'amber' }
-        },
-        exercises: [
-          {
-            id: 'lat_pulldown', badge: '1', cat: 'back',
-            name: '沉肩高位下拉', equip: '高位下拉器+长拉杆', sets: '4组×8-12次', setCount: 4, restSec: 90, rest: '休90秒',
-            muscles: '背阔肌/中下斜方', tags: ['上背厚度', '高低肩齐平', '圆肩矫正'],
-            defaultWeight: '配重中档', slot: 'media/youhu/01_lat_pulldown.mp4', mediaUrl: 'media/youhu/01_lat_pulldown.mp4',
-            cue: '先主动沉肩，再将长拉杆匀速拉至锁骨上方停顿1秒，控制离心缓慢回放。',
-            antiError: '先沉肩再下拉，盯紧左右双肩齐平防右肩偏低；躯干仅微后倾，切忌靠腰大幅后仰借力。'
-          },
-          {
-            id: 'barbell_row', badge: '2', cat: 'back',
-            name: '杠铃俯身划船', equip: '20kg杠铃+杠铃片', sets: '4组×8-10次', setCount: 4, restSec: 90, rest: '休90秒',
-            muscles: '中上背/背阔肌', tags: ['中上背强化', '肩胛后缩', '拉推比提升'],
-            defaultWeight: '20kg杆+片', slot: 'media/youhu/02_barbell_row.mp4', mediaUrl: 'media/youhu/02_barbell_row.mp4',
-            cue: '双脚与肩同宽微屈膝，屈髋约45°锁紧下背，将杠铃沿大腿前侧拉向下腹并夹紧肩胛。',
-            antiError: '屈髋锁紧下背，下巴微收目视斜下方绝不抬头；双手握距对称，杠铃起落保持水平。'
-          },
-          {
-            id: 'face_pull', badge: '3', cat: 'back',
-            name: '绳索面拉', equip: '高位下拉器+绳索', sets: '4组×15-20次', setCount: 4, restSec: 60, rest: '休60秒',
-            muscles: '肩后束/中下斜方', tags: ['圆肩', '肱骨内旋', '头前引'],
-            defaultWeight: '拉索轻中档', slot: 'media/shared/face_pull.mp4', mediaUrl: 'media/shared/face_pull.mp4',
-            cue: '滑轮齐额头高度，双手对握绳索向面部两侧拉开并外旋，充分挤压肩后束与中下斜方肌。',
-            antiError: '宁轻勿重，终点手背比手肘更靠后形成充分肩外旋；双肩下沉严禁耸肩代偿。'
-          },
-          {
-            id: 'incline_db_press', badge: '4', cat: 'upper',
-            name: '30度上斜哑铃卧推', equip: '可调节卧推凳+哑铃', sets: '4组×8-12次', setCount: 4, restSec: 90, rest: '休90秒',
-            muscles: '上胸/三角肌前束', tags: ['上胸增围', '左右对称'],
-            defaultWeight: '单只10–14kg', slot: 'media/youhu/04_incline_db_press.mp4', mediaUrl: 'media/youhu/04_incline_db_press.mp4',
-            cue: '凳面30°上斜，双脚踩实、肩胛后缩贴凳，大臂与躯干呈45-60°夹角垂直上推至微夹。',
-            antiError: '肩胛后缩贴紧凳面不前送，重量与次数严格以偏弱侧为准，确保左右轨迹对称。'
-          },
-          {
-            id: 'tricep_pushdown', badge: '5', cat: 'upper',
-            name: '绳索三头下压', equip: '高位下拉器+绳索', sets: '4组×12-15次', setCount: 4, restSec: 60, rest: '休60秒',
-            muscles: '肱三头肌', tags: ['大臂增围', '沉肩锁肘'],
-            defaultWeight: '拉索中档', slot: 'media/shared/cable_pushdown.mp4', mediaUrl: 'media/shared/cable_pushdown.mp4',
-            cue: '微屈膝站稳，大臂贴紧体侧锁死，仅靠小臂发力将绳索压直并在底部向两侧微掰绳头1秒。',
-            antiError: '大臂紧贴体侧锁死不动，严禁前后摆动借力；双肩下沉不耸肩，膝盖微松不锁死。'
-          },
-          {
-            id: 'preacher_curl', badge: '6', cat: 'upper',
-            name: '牧师凳哑铃弯举', equip: '卧推凳弯举垫+哑铃', sets: '4组×10-12次', setCount: 4, restSec: 60, rest: '休60秒',
-            muscles: '肱二头肌', tags: ['大臂前侧', '弱侧平衡'],
-            defaultWeight: '单只6–10kg', slot: 'media/youhu/06_preacher_curl.mp4', mediaUrl: 'media/youhu/06_preacher_curl.mp4',
-            cue: '坐姿将腋窝与上臂后侧贴紧弯举垫，二头孤立发力向上卷起，顶峰停顿1秒后慢放。',
-            antiError: '腋窝卡紧托垫切断腰背借力，下放离心放慢至3秒，左右手严格同重同次。'
-          },
-          {
-            id: 'barbell_rdl', badge: '7', cat: 'core',
-            name: '杠铃罗马尼亚硬拉', equip: '20kg杠铃+杠铃片', sets: '4组×8-10次', setCount: 4, restSec: 120, rest: '休120秒',
-            muscles: '腘绳肌/臀大肌', tags: ['后链燃脂', '骨盆中立'],
-            defaultWeight: '20kg杆+片', slot: 'media/youhu/07_barbell_rdl.mp4', mediaUrl: 'media/youhu/07_barbell_rdl.mp4',
-            cue: '双脚与髋同宽，膝微屈约15°固定，向后推臀俯身至杠铃到小腿中上段，夹臀直立起身。',
-            antiError: '膝微屈15°固定，杠铃贴腿垂直上下，起身顶峰只需夹臀回中立位，切忌锁死膝盖或反弓腰。'
-          },
-          {
-            id: 'dead_bug', badge: '8', cat: 'core',
-            name: '死虫式核心控制', equip: '瑜伽垫', sets: '3组×每侧8-10次', setCount: 3, restSec: 45, rest: '休45秒',
-            muscles: '腹横肌/深层核心', tags: ['骨盆前移', '腹横肌激活'],
-            defaultWeight: '徒手控制', slot: 'media/shared/dead_bug.mp4', mediaUrl: 'media/shared/dead_bug.mp4',
-            cue: '仰卧屈髋屈膝90°，双臂垂直上举，呼气收紧深层核心压实下腰，慢速同步伸展对侧手脚。',
-            antiError: '下腰部全程严丝合缝贴紧垫面，腰部一旦开始离开垫面拱起，立刻缩小腿部下放幅度。'
-          },
-          {
-            id: 'wall_chin_tuck', badge: '9', cat: 'core',
-            name: '靠墙收下巴', equip: '徒手靠墙', sets: '3组×10次(停3-5s)', setCount: 3, restSec: 45, rest: '休45秒',
-            muscles: '深层颈屈肌', tags: ['头前引', '颈椎曲度', '每日热身'],
-            defaultWeight: '每日热身', slot: 'media/shared/wall_chin_tuck.mp4', mediaUrl: 'media/shared/wall_chin_tuck.mp4',
-            cue: '后脑勺与上背轻贴墙面，目光平视前方，下巴水平向后平移挤出双下巴，每次停顿 3–5 秒，每组 10 次。',
-            antiError: '务必“水平向后平移”，绝不低头看地或仰头抬头，肩部自然放松下沉。'
-          },
-          {
-            id: 'doorway_chest_stretch', badge: '10', cat: 'core',
-            name: '门框展胸', equip: '徒手门框', sets: '3组×每侧30秒', setCount: 3, restSec: 45, rest: '休45秒',
-            muscles: '胸小肌/肩前束', tags: ['胸小肌紧绷', '圆肩含胸', '每日热身'],
-            defaultWeight: '每日热身', slot: 'media/shared/doorway_chest_stretch.mp4', mediaUrl: 'media/shared/doorway_chest_stretch.mp4',
-            cue: '单侧或双侧小臂抵住门框呈 90°，身体缓缓前倾，感受胸大肌与胸小肌前侧被温和拉开，每组保持 30 秒。',
-            antiError: '保持沉肩不耸肩、微收下腹不塌腰顶肚子，拉伸感以酸胀微拉为准，避免肩关节前侧刺痛。'
-          },
-
-          {
-            id: 'bb_wu_shoulder_circles', badge: '11', cat: 'back',
-            name: '站姿肩部绕环', equip: '徒手', sets: '1组×前后各10次', setCount: 1, restSec: 30, rest: '休30秒',
-            muscles: '三角肌 / 肩关节', tags: ['肩部活动', '热身', '不耸肩'],
-            defaultWeight: '徒手热身', slot: 'media/shared/arm_circles.mp4', mediaUrl: 'media/shared/arm_circles.mp4',
-            cue: '向前 10 次、向后 10 次。手臂伸直，幅度由小到大，不耸肩。',
-            antiError: '幅度由小到大，肩膀保持下沉，不要耸肩或甩动手臂。'
-          },
-          {
-            id: 'bb_wu_foam_tspine', badge: '12', cat: 'back',
-            name: '泡沫轴胸椎伸展', equip: '泡沫轴', sets: '2组×6次', setCount: 2, restSec: 30, rest: '休30秒',
-            muscles: '胸椎 / 上背', tags: ['胸椎伸展', '热身', '上背打开'],
-            defaultWeight: '泡沫轴', slot: 'media/shared/foam_roller_thoracic_extension.mp4', mediaUrl: 'media/shared/foam_roller_thoracic_extension.mp4',
-            cue: '泡沫轴横放在上背，双手托头，缓慢向后伸展上背，腰不要跟着塌下去。',
-            antiError: '伸展发生在上背，腰不要跟着塌下去；动作缓慢，不要猛地向后甩。'
-          },
-          {
-            id: 'bb_wu_yt_raise', badge: '13', cat: 'back',
-            name: '俯身徒手 Y-T 伸展', equip: '徒手', sets: '1组×Y和T各8次', setCount: 1, restSec: 30, rest: '休30秒',
-            muscles: '中下斜方肌 / 肩后束', tags: ['肩胛控制', '热身', '上背激活'],
-            defaultWeight: '徒手热身', slot: 'media/shared/bent_over_yt_raise.mp4', mediaUrl: 'media/shared/bent_over_yt_raise.mp4',
-            cue: '微微俯身，背部平直，手臂分别摆成 Y 和 T，拇指朝上，不要甩。Y 和 T 各 8 次。',
-            antiError: '背部保持平直，不要甩动手臂，也不要耸肩。'
-          },
-          {
-            id: 'bb_wu_scap_pushup', badge: '14', cat: 'back',
-            name: '肩胛俯卧撑', equip: '徒手 / 瑜伽垫', sets: '2组×8次', setCount: 2, restSec: 45, rest: '休45秒',
-            muscles: '前锯肌 / 肩胛稳定肌群', tags: ['肩胛开合', '热身', '沉肩'],
-            defaultWeight: '徒手', slot: 'media/shared/scapular_push_up.mp4', mediaUrl: 'media/shared/scapular_push_up.mp4',
-            cue: '俯卧撑起始姿势，手肘保持伸直，只让肩胛打开再合拢，胸口不要大幅下降。',
-            antiError: '手肘保持伸直，这不是普通俯卧撑；胸口不要大幅下降，也不要塌腰。'
-          },
-          {
-            id: 'bb_wu_kneeling_open', badge: '15', cat: 'back',
-            name: '跪姿开胸转体', equip: '徒手 / 瑜伽垫', sets: '1组×每侧6次', setCount: 1, restSec: 30, rest: '休30秒',
-            muscles: '胸椎 / 胸大肌 / 肩前侧', tags: ['开胸转体', '热身', '胸椎活动'],
-            defaultWeight: '徒手热身', slot: 'media/shared/thread_the_needle.mp4', mediaUrl: 'media/shared/thread_the_needle.mp4',
-            cue: '一手撑地，另一手从体下穿出再向上打开，眼睛看向上方的手，动作慢。每侧 6 次。',
-            antiError: '动作要慢，不要猛拧腰；眼睛跟随向上打开的手，肩膀不要耸起。'
-          },
-          {
-            id: 'bb_wu_db_er', badge: '16', cat: 'back',
-            name: '哑铃轻重量肩外旋', equip: '轻哑铃', sets: '1组×每侧10次', setCount: 1, restSec: 30, rest: '休30秒',
-            muscles: '肩袖 / 冈下肌', tags: ['肩外旋', '热身', '肩袖激活'],
-            defaultWeight: '很轻的哑铃', slot: 'media/shared/dumbbell_external_rotation.mp4', mediaUrl: 'media/shared/dumbbell_external_rotation.mp4',
-            cue: '上臂贴住体侧，肘屈约 90 度，前臂向外打开再收回，重量要轻。每侧 10 次。',
-            antiError: '上臂贴住体侧不要离开，重量要轻，不要借身体晃动完成。'
-          },
-          {
-            id: 'ladder_pullup', badge: '17', cat: 'back',
-            name: '天梯正握引体向上', equip: '墙面天梯的单杠', sets: '3–4组×尽量完成5-8次', setCount: 3, restSec: 120, rest: '休120秒',
-            muscles: '背阔肌、大圆肌、肱二头肌', tags: ['背部宽度', '肩背线条'],
-            defaultWeight: '自重', slot: 'media/shared/pull_up.mp4', mediaUrl: 'media/shared/pull_up.mp4',
-            cue: '正握略宽于肩，先沉肩再把胸口拉向单杠，下巴过杠即可，下放时控制到手臂接近伸直。',
-            antiError: '不要甩腿借力。'
-          },
-          {
-            id: 'single_arm_row', badge: '18', cat: 'back',
-            name: '单臂哑铃划船', equip: '可调哑铃 + 训练凳', sets: '3组×12次/侧', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '背阔肌 / 中上背', tags: ['圆肩', '上背单薄', '轻度高低肩(右低左高)'],
-            defaultWeight: '4–6kg 哑铃', slot: 'media/liu/02_single_arm_row.mp4', mediaUrl: 'media/liu/02_single_arm_row.mp4',
-            cue: '一手一膝撑在训练凳上，背部挺直保持中立，把哑铃沿着弧线往「肚脐/胯骨侧」拉，顶峰夹紧肩胛微停后慢放。',
-            antiError: '不要往腋下硬提，否则全借力到斜方肌；针对轻度右低左高，单侧训练避免左手代偿，右侧保持沉肩状态可每组多做 2 次微调平衡。'
-          },
-          {
-            id: 'seated_cable_row', badge: '19', cat: 'back',
-            name: '坐姿绳索划船', equip: '拉索机低位，配直杆或 V 把', sets: '3–4组×10-12次', setCount: 3, restSec: 90, rest: '休90秒',
-            muscles: '中斜方肌、菱形肌、背阔肌', tags: ['上背厚度', '圆肩矫正'],
-            defaultWeight: '拉索中档', slot: 'media/shared/seated_cable_row.mp4', mediaUrl: 'media/shared/seated_cable_row.mp4',
-            cue: '坐直，膝盖微屈。先沉肩，再把把手拉到腹部，肩胛向后夹紧，停顿 1 秒，缓慢放回。',
-            antiError: '不要前后大幅摆动躯干。回放时肩膀可以自然前伸，但不要含胸塌腰。'
-          },
-          {
-            id: 'straight_arm_pulldown', badge: '20', cat: 'back',
-            name: '直臂绳索下压', equip: '拉索机高位，配直杆或绳索', sets: '3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '背阔肌', tags: ['背部宽度', '背阔肌发力感'],
-            defaultWeight: '拉索轻中档', slot: 'media/shared/straight_arm_pulldown.mp4', mediaUrl: 'media/shared/straight_arm_pulldown.mp4',
-            cue: '手臂基本伸直，肘部只留一点弯曲。从肩前上方把杆压到大腿前侧，感觉腋下发力，再缓慢回到起始位置。',
-            antiError: '不要弯腰借力，也不要把动作做成三头下压。肩膀保持下沉，不要耸肩。'
-          },
-          {
-            id: 'wide_elbow_row', badge: '21', cat: 'back',
-            name: '俯身宽肘划船', equip: '杠铃或一对哑铃', sets: '3组×10-12次', setCount: 3, restSec: 90, rest: '休90秒',
-            muscles: '中下斜方肌、菱形肌', tags: ['上背厚度', '肩胛后缩'],
-            defaultWeight: '轻中重量', slot: 'media/shared/bent_over_wide_elbow_row.mp4', mediaUrl: 'media/shared/bent_over_wide_elbow_row.mp4',
-            cue: '俯身姿势同划船，但肘部向外打开约 45–70 度，把重量拉向胸口下缘，重点感受肩胛向中间收紧。',
-            antiError: '不要耸肩到耳朵。顶端是肩胛后收，不是把重量甩高。'
-          },
-          {
-            id: 'db_lateral_raise', badge: '22', cat: 'back',
-            name: '哑铃侧平举', equip: '一对较轻的哑铃', sets: '3–4组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '三角肌中束', tags: ['肩部侧面宽度', '肩型更圆'],
-            defaultWeight: '较轻哑铃', slot: 'media/shared/dumbbell_lateral_raise.mp4', mediaUrl: 'media/shared/dumbbell_lateral_raise.mp4',
-            cue: '身体直立，肘部微屈。把哑铃向两侧抬到与肩同高，停顿 1 秒，缓慢放下。',
-            antiError: '不要借甩腰把重量抛起来。不要耸肩。'
-          },
-          {
-            id: 'cable_one_arm_lateral', badge: '23', cat: 'back',
-            name: '绳索单臂侧平举', equip: '拉索机低位，单手握把', sets: '每侧3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '三角肌中束', tags: ['肩部侧面宽度', '左右对称'],
-            defaultWeight: '拉索轻档', slot: 'media/shared/cable_single_arm_lateral_raise.mp4', mediaUrl: 'media/shared/cable_single_arm_lateral_raise.mp4',
-            cue: '侧身站，远离器械的手做动作。手臂微屈，把把手从体前外侧抬到肩高，缓慢回放。',
-            antiError: '身体不要侧倾借力。两侧同重同次。'
-          },
-          {
-            id: 'db_rear_fly', badge: '24', cat: 'back',
-            name: '俯身哑铃反向飞鸟', equip: '一对轻哑铃，可坐在训练凳上俯身', sets: '3–4组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '三角肌后束、上背', tags: ['肩后束厚度', '圆肩矫正'],
-            defaultWeight: '轻哑铃', slot: 'media/shared/bent_over_dumbbell_reverse_fly.mp4', mediaUrl: 'media/shared/bent_over_dumbbell_reverse_fly.mp4',
-            cue: '俯身，背部平直，肘部微屈。把哑铃向两侧打开到与肩接近同高，顶端轻轻夹紧肩胛，再缓慢放下。',
-            antiError: '重量宜轻。不要靠甩动或挺腰完成，也不要做成耸肩。'
-          },
-          {
-            id: 'cable_rear_fly', badge: '25', cat: 'back',
-            name: '俯身绳索反向飞鸟', equip: '拉索机', sets: '3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '三角肌后束', tags: ['肩后束', '圆肩矫正'],
-            defaultWeight: '拉索轻档', slot: 'media/shared/cable_reverse_fly.mp4', mediaUrl: 'media/shared/cable_reverse_fly.mp4',
-            cue: '手臂微屈，把把手向后外侧打开，感受肩后侧发力，缓慢回到起始位置。',
-            antiError: '不要用腰部后仰带动。回放时保持张力，不要让配重片猛地落下。'
-          },
-          {
-            id: 'ladder_dead_hang', badge: '26', cat: 'back',
-            name: '天梯正握悬垂', equip: '墙面天梯的单杠', sets: '3–4组×20-40秒', setCount: 3, restSec: 90, rest: '休90秒',
-            muscles: '背阔肌、肩胛稳定肌群、握力', tags: ['肩背线条', '沉肩习惯'],
-            defaultWeight: '自重', slot: 'media/shared/dead_hang.mp4', mediaUrl: 'media/shared/dead_hang.mp4',
-            cue: '正握略宽于肩，双脚离地悬垂。肩膀不要完全松垮地挂着，保持轻微沉肩，身体不要前后摆。',
-            antiError: '不要耸肩。如果握力先撑不住，就缩短每组时间，不要改成甩动。'
-          },
-          {
-            id: 'ladder_scap_depression', badge: '27', cat: 'back',
-            name: '天梯肩胛下沉', equip: '墙面天梯的单杠', sets: '3组×8-10次', setCount: 3, restSec: 75, rest: '休60–90秒',
-            muscles: '背阔肌下部、下斜方肌', tags: ['沉肩', '圆肩矫正', '引体基础'],
-            defaultWeight: '自重', slot: '', mediaUrl: '',
-            cue: '先做成悬垂，手臂保持伸直。只把肩胛向下沉，让身体被轻轻提起一点，停顿 1 秒，再缓慢回到起始悬垂。',
-            antiError: '肘部不要弯曲，这不是引体向上。左右肩同时下沉，注意右肩不要偏低。'
-          },
-          ...CARDIO_EXERCISES
-        ],
-        modes: [
-          {
-            key: 'A', label: '训练日 A', shortLabel: '训练日 A', sub: '上背+三头', isAlt: false,
-            items: [
-              { exId: 'wall_chin_tuck', role: '热身' },
-              { exId: 'doorway_chest_stretch', role: '热身' },
-              { exId: 'lat_pulldown', role: '主项' },
-              { exId: 'barbell_row', role: '主项' },
-              { exId: 'face_pull', role: '矫正' },
-              { exId: 'tricep_pushdown', role: '增围' },
-              { exId: 'dead_bug', role: '核心' }
-            ]
-          },
-          {
-            key: 'B', label: '训练日 B', shortLabel: '训练日 B', sub: '后链+上胸', isAlt: false,
-            items: [
-              { exId: 'wall_chin_tuck', role: '热身' },
-              { exId: 'doorway_chest_stretch', role: '热身' },
-              { exId: 'barbell_rdl', role: '主项' },
-              { exId: 'incline_db_press', role: '主项' },
-              { exId: 'face_pull', role: '矫正' },
-              { exId: 'preacher_curl', role: '增围' },
-              { exId: 'dead_bug', role: '核心' }
-            ]
-          },
-          {
-            key: 'cardio', label: '燃脂日', shortLabel: '燃脂日', sub: '10动作暴汗', isAlt: false, isCardio: true,
-            items: CARDIO_MODE_ITEMS
-          },
-
-          {
-            key: 'bodybuilding', label: '健美日', shortLabel: '健美日', sub: '肩背线条 · 不做到力竭', isAlt: false,
-            note: '每组结束还能再做 2 次，不做到力竭',
-            items: [
-              { exId: 'bb_wu_shoulder_circles', role: '热身' },
-              { exId: 'bb_wu_foam_tspine', role: '热身' },
-              { exId: 'bb_wu_yt_raise', role: '热身' },
-              { exId: 'bb_wu_scap_pushup', role: '热身' },
-              { exId: 'bb_wu_kneeling_open', role: '热身' },
-              { exId: 'bb_wu_db_er', role: '热身' },
-              { exId: 'lat_pulldown', role: '主项', setCount: 3, sets: '3组×8-12次', restSec: 90, rest: '休90秒' },
-              { exId: 'ladder_scap_depression', role: '主项', setCount: 3, sets: '3组×8-10次', restSec: 75, rest: '休60–90秒' },
-              { exId: 'ladder_dead_hang', role: '主项', setCount: 2, sets: '2组×20-40秒', restSec: 90, rest: '休90秒' },
-              { exId: 'seated_cable_row', role: '主项', setCount: 3, sets: '3组×10-12次', restSec: 90, rest: '休90秒' },
-              { exId: 'straight_arm_pulldown', role: '主项', setCount: 3, sets: '3组×12-15次', restSec: 60, rest: '休60秒' },
-              { exId: 'db_lateral_raise', role: '主项', setCount: 3, sets: '3组×12-15次', restSec: 60, rest: '休60秒' },
-              { exId: 'db_rear_fly', role: '主项', setCount: 3, sets: '3组×12-15次', restSec: 60, rest: '休60秒' }
-            ]
-          },
-        ],
-        postureTitle: '有狐 · 个人体态纠偏核心清单',
-        postureBadge: '拉推比 3:1',
-        postureItems: [
-          { title: '1. 头前引（2.5–3.5 cm）', tag: '水平收下巴', desc: '靠墙收下巴务必“水平向后平移”，绝不低头；杠铃划船与硬拉全程下巴微收，严禁抬头看镜子。' },
-          { title: '2. 轻度圆肩与肱骨内旋', tag: '面拉外旋 + 展胸', desc: '保持拉推比强化上背；绳索面拉宁轻勿重，终点手背比手肘更靠后；每次练前做门框展胸拉伸胸小肌。' },
-          { title: '3. 右肩略低 0.5–1 cm', tag: '双肩齐平 + 弱侧为准', desc: '高位下拉与杠铃划船盯紧双肩水平，防右肩下掉；上斜哑铃卧推与牧师凳弯举严格以偏弱侧重量和次数为准。' },
-          { title: '4. 骨盆轻度前移与微锁膝', tag: '微松膝 + 压实下腰', desc: '日常站立与硬拉顶峰刻意微松膝盖 1°–2° 不向后顶死；死虫式全程呼气将下腰部严丝合缝贴紧瑜伽垫。' }
-        ],
-        rhythmTitle: '有狐 · 训练节奏与渐进原则',
-        rhythmBadge: 'A/B 交替',
-        rhythmBody: '建议每周 3–4 次交替执行训练日 A / B，每次练前先完成靠墙收下巴与门框展胸。复合动作（下拉/划船/硬拉/上斜卧推）控制离心节奏，在动作不变形前提下循序渐进微增重量；8–12 周后可同机位复拍正侧照对比变化。'
-      },
-      liu: {
-        id: 'liu',
-        name: '柳',
-        workoutSub: '柳 · 力量 / 健美日 / 燃脂日 / 每日复位',
-        librarySub: '柳 · 7 核心 + 3 复位 + 18 肩背热身 + 10 燃脂（点击查看详情）',
-        settingsSub: '柳 · 成员 / 打卡日历 / 体态要点',
-        defaultRest: 60,
-        categories: {
-          upper: { label: '上肢体态', badgeClass: 'cat-sky', idxClass: 'sky', dotClass: 'sky' },
-          core:  { label: '核心臀腿', badgeClass: 'cat-blue', idxClass: '', dotClass: '' },
-          cardio: { label: '高效燃脂', badgeClass: 'cat-amber', idxClass: 'amber', dotClass: 'amber' },
-          reset: { label: '每日复位开关', badgeClass: 'cat-teal', idxClass: 'teal', dotClass: 'teal' }
-        },
-        exercises: [
-          {
-            id: 'face_pull', badge: '1', cat: 'upper',
-            name: '拉索面拉', equip: '贴墙拉索机（绳索）', sets: '3组×15次', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '肩后束 / 中下斜方', tags: ['头前引', '早期富贵包', '圆肩/肱骨内旋', '视觉溜肩', '上胸椎后凸'],
-            defaultWeight: '拉索轻档', slot: 'media/shared/face_pull.mp4', mediaUrl: 'media/shared/face_pull.mp4',
-            cue: '拉索调至额头高度，双手抓绳索向眉心/双耳两侧拉，终点做「招财猫」外旋动作（大拇指指向身后、拳头略高于肘），肩胛骨往中间夹紧停 1 秒，控制慢放还原。',
-            antiError: '重点是沉肩不耸肩，宁轻勿重；终点手背要拉到比手肘更靠后，这是把前扣肩膀拉回中立、削弱视觉溜肩和富贵包最快的核心动作。'
-          },
-          {
-            id: 'single_arm_row', badge: '2', cat: 'upper',
-            name: '单臂哑铃划船', equip: '可调哑铃 + 训练凳', sets: '3组×12次/侧', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '背阔肌 / 中上背', tags: ['圆肩', '上背单薄', '轻度高低肩(右低左高)'],
-            defaultWeight: '4–6kg 哑铃', slot: 'media/liu/02_single_arm_row.mp4', mediaUrl: 'media/liu/02_single_arm_row.mp4',
-            cue: '一手一膝撑在训练凳上，背部挺直保持中立，把哑铃沿着弧线往「肚脐/胯骨侧」拉，顶峰夹紧肩胛微停后慢放。',
-            antiError: '不要往腋下硬提，否则全借力到斜方肌；针对轻度右低左高，单侧训练避免左手代偿，右侧保持沉肩状态可每组多做 2 次微调平衡。'
-          },
-          {
-            id: 'cable_pushdown', badge: '3', cat: 'upper',
-            name: '拉索绳索下压', equip: '贴墙拉索机（绳索）', sets: '3组×15次', setCount: 3, restSec: 45, rest: '休45秒',
-            muscles: '肱三头肌(大臂后外侧)', tags: ['大臂后外侧松软', '穿衣大臂卡码'],
-            defaultWeight: '拉索轻中档', slot: 'media/shared/cable_pushdown.mp4', mediaUrl: 'media/shared/cable_pushdown.mp4',
-            cue: '站稳微屈膝，大臂贴紧身体两侧彻底锁死，只靠小臂把绳索往下压直，并在最底端向两侧微微掰开停顿 1 秒，感受大臂后侧发紧。',
-            antiError: '大臂全程贴紧体侧不前后摆动借力；保持沉肩不耸肩，站立膝盖留 1% 微松不向后锁死。'
-          },
-          {
-            id: 'dead_bug', badge: '4', cat: 'core',
-            name: '死虫式', equip: '徒手（瑜伽垫）', sets: '3组×10–12次/侧', setCount: 3, restSec: 45, rest: '休45秒',
-            muscles: '深层腹横肌', tags: ['小腹前凸', '核心放松', '骨盆前倾', '摇摆背'],
-            defaultWeight: '徒手控制', slot: 'media/shared/dead_bug.mp4', mediaUrl: 'media/shared/dead_bug.mp4',
-            cue: '仰卧，双臂垂直举起、双腿屈髋屈膝呈 90°；吐气沉肋骨，缓慢放低对侧手和脚，控制节奏后再缓缓收回换边。',
-            antiError: '全程用腹部力量把下腰死死压在地面不留一丝缝隙！只要感觉下腰快翘起就立刻收回；专练天然束腰腹横肌，不费脖子、不加重头前引。'
-          },
-          {
-            id: 'glute_bridge', badge: '5', cat: 'core',
-            name: '卷尾骨臀桥', equip: '徒手 → 髋部压哑铃', sets: '3组×15次', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '臀大肌 / 臀上缘', tags: ['骨盆前移/前倾', '臀上缘略平', '膝超伸后链薄弱'],
-            defaultWeight: '徒手 / 轻哑铃', slot: 'media/liu/05_glute_bridge.mp4', mediaUrl: 'media/liu/05_glute_bridge.mp4',
-            cue: '仰卧屈膝、脚跟踩实地面。发力起桥前先做一个「卷尾骨」把下背贴平地面（骨盆后倾），再由屁股发力抬起，顶峰夹紧臀部停 2 秒。',
-            antiError: '千万别靠顶腰抬高！先卷尾骨再推髋，保持下肋不外翻，才能直接纠正骨盆前倾/前移并把平掉的臀上缘撑起来。'
-          },
-          {
-            id: 'hip_abduction', badge: '6', cat: 'core',
-            name: '侧卧蚌式开合 / 拉索髋外展', equip: '弹力带/哑铃 或 拉索低位', sets: '3组×15次/侧', setCount: 3, restSec: 45, rest: '休45秒',
-            muscles: '臀中肌 / 髋外旋', tags: ['假胯宽', '臀中肌薄弱', '股骨内旋', '极轻度XO腿'],
-            defaultWeight: '弹力带 / 拉索低位', slot: 'media/liu/06_clamshell.mp4',
-            mediaClips: [
-              { label: '侧卧蚌式开合', url: 'media/liu/06_clamshell.mp4', slot: 'media/liu/06_clamshell.mp4' },
-              { label: '拉索髋外展', url: 'media/liu/06_cable_hip_abduction.mp4', slot: 'media/liu/06_cable_hip_abduction.mp4' }
-            ],
-            cue: '新手选「侧卧蚌式开合」：侧卧屈膝约90°、双脚并拢，骨盆垂直地面用臀外侧发力打开上方膝盖停顿1秒慢放；进阶选「拉索髋外展」：拉索调至最低位挂脚踝，保持骨盆稳定向侧后方 30° 匀速抬腿。',
-            antiError: '新手侧卧蚌式骨盆垂直地面绝不向后翻倒借力；进阶拉索最低位挂脚踝向侧后方 30° 抬腿时保持躯干直立不侧歪。'
-          },
-          {
-            id: 'goblet_squat', badge: '7', cat: 'core',
-            name: '高脚杯深蹲', equip: '2kg 壶铃 → 4–8kg 哑铃', sets: '3组×12–15次', setCount: 3, restSec: 75, rest: '休75秒',
-            muscles: '臀腿肌群 / 核心力线', tags: ['泡芙型肌量偏低', '大腿根松软', '股骨内旋', '膝超伸力线'],
-            defaultWeight: '2kg 壶铃', slot: 'media/liu/07_goblet_squat.mp4', mediaUrl: 'media/liu/07_goblet_squat.mp4',
-            cue: '双手捧着 2 kg 壶铃（适应后换 4–8 kg 哑铃）贴在胸前，天然强迫胸椎挺直不圆肩；双脚略宽于肩、脚尖外展约 15°，匀速屈髋下蹲并起身。',
-            antiError: '下蹲时刻意让膝盖顺着第 2、3 脚趾方向微微向外撑开（对抗股骨内旋与 XO 腿）；起身站直时膝盖留 1% 微松、绝不往后锁死。'
-          },
-          {
-            id: 'liu_wall_chin_tuck', badge: '复1', cat: 'reset',
-            name: '靠墙收下巴', equip: '徒手墙面', sets: '2组×8次(每次5秒)', setCount: 2, restSec: 30, rest: '休30秒',
-            muscles: '深层颈屈肌', tags: ['伏案头前引', '早期富贵包', '睡前复位'],
-            defaultWeight: '睡前复位', slot: 'media/shared/wall_chin_tuck.mp4', mediaUrl: 'media/shared/wall_chin_tuck.mp4',
-            cue: '后脑勺与上背轻贴墙，下巴水平向后平移挤出双下巴，每次保持 5 秒，做 8 次，配合自然呼吸。',
-            antiError: '务必水平向后平移，绝不低头或仰头；肩膀放松下沉，不耸肩憋气。'
-          },
-          {
-            id: 'liu_doorway_chest', badge: '复2', cat: 'reset',
-            name: '天梯/门框开胸', equip: '天梯 / 门框', sets: '2组×30秒', setCount: 2, restSec: 30, rest: '休30秒',
-            muscles: '胸小肌/肩前束', tags: ['胸小肌紧绷', '圆肩溜肩', '睡前复位'],
-            defaultWeight: '睡前复位', slot: 'media/shared/doorway_chest_stretch.mp4', mediaUrl: 'media/shared/doorway_chest_stretch.mp4',
-            cue: '小臂抵住门框或天梯呈 90°，身体缓缓前倾拉开胸小肌与肩前侧，每组匀速呼吸保持 30 秒。',
-            antiError: '开胸时保持沉肩不耸肩、微收下腹不塌腰前顶，避免过度用力拉扯肩前囊。'
-          },
-          {
-            id: 'standing_reset', badge: '复3', cat: 'reset',
-            name: '站姿口令：解膝→退盆→沉肋', equip: '徒手（刷牙/等电梯/久站自查）', sets: '每天3–5次 · 每次1分钟', setCount: 3, restSec: 30, rest: '休30秒',
-            muscles: '站姿本体感觉 / 骨盆中立', tags: ['锁膝站立', '骨盆前移', '小腹视觉前凸'],
-            defaultWeight: '随时自查', slot: 'media/liu/09_standing_posture_reset.mp4', mediaUrl: 'media/liu/09_standing_posture_reset.mp4',
-            cue: '刷牙、等电梯、久站时随时做三步口令自查：① 解膝：膝盖留 1% 微松不向后顶死；② 退盆：骨盆轻退回脚跟正上方；③ 沉肋：轻吐气让下肋骨自然下沉、微收下腹。',
-            antiError: '不是用力憋气吸肚皮，而是借轻吐气自然沉肋，让骨盆回到脚跟正上方，小腹视觉会立刻缩回去一截。'
-          },
-
-          {
-            id: 'bb_wu_shoulder_circles', badge: '8', cat: 'upper',
-            name: '站姿肩部绕环', equip: '徒手', sets: '1组×前后各10次', setCount: 1, restSec: 30, rest: '休30秒',
-            muscles: '三角肌 / 肩关节', tags: ['肩部活动', '热身', '不耸肩'],
-            defaultWeight: '徒手热身', slot: 'media/shared/arm_circles.mp4', mediaUrl: 'media/shared/arm_circles.mp4',
-            cue: '向前 10 次、向后 10 次。手臂伸直，幅度由小到大，不耸肩。',
-            antiError: '幅度由小到大，肩膀保持下沉，不要耸肩或甩动手臂。'
-          },
-          {
-            id: 'bb_wu_foam_tspine', badge: '9', cat: 'upper',
-            name: '泡沫轴胸椎伸展', equip: '泡沫轴', sets: '2组×6次', setCount: 2, restSec: 30, rest: '休30秒',
-            muscles: '胸椎 / 上背', tags: ['胸椎伸展', '热身', '上背打开'],
-            defaultWeight: '泡沫轴', slot: 'media/shared/foam_roller_thoracic_extension.mp4', mediaUrl: 'media/shared/foam_roller_thoracic_extension.mp4',
-            cue: '泡沫轴横放在上背，双手托头，缓慢向后伸展上背，腰不要跟着塌下去。',
-            antiError: '伸展发生在上背，腰不要跟着塌下去；动作缓慢，不要猛地向后甩。'
-          },
-          {
-            id: 'bb_wu_yt_raise', badge: '10', cat: 'upper',
-            name: '俯身徒手 Y-T 伸展', equip: '徒手', sets: '1组×Y和T各8次', setCount: 1, restSec: 30, rest: '休30秒',
-            muscles: '中下斜方肌 / 肩后束', tags: ['肩胛控制', '热身', '上背激活'],
-            defaultWeight: '徒手热身', slot: 'media/shared/bent_over_yt_raise.mp4', mediaUrl: 'media/shared/bent_over_yt_raise.mp4',
-            cue: '微微俯身，背部平直，手臂分别摆成 Y 和 T，拇指朝上，不要甩。Y 和 T 各 8 次。',
-            antiError: '背部保持平直，不要甩动手臂，也不要耸肩。'
-          },
-          {
-            id: 'bb_wu_scap_pushup', badge: '11', cat: 'upper',
-            name: '肩胛俯卧撑', equip: '徒手 / 瑜伽垫', sets: '2组×8次', setCount: 2, restSec: 45, rest: '休45秒',
-            muscles: '前锯肌 / 肩胛稳定肌群', tags: ['肩胛开合', '热身', '沉肩'],
-            defaultWeight: '徒手', slot: 'media/shared/scapular_push_up.mp4', mediaUrl: 'media/shared/scapular_push_up.mp4',
-            cue: '俯卧撑起始姿势，手肘保持伸直，只让肩胛打开再合拢，胸口不要大幅下降。',
-            antiError: '手肘保持伸直，这不是普通俯卧撑；胸口不要大幅下降，也不要塌腰。'
-          },
-          {
-            id: 'bb_wu_kneeling_open', badge: '12', cat: 'upper',
-            name: '跪姿开胸转体', equip: '徒手 / 瑜伽垫', sets: '1组×每侧6次', setCount: 1, restSec: 30, rest: '休30秒',
-            muscles: '胸椎 / 胸大肌 / 肩前侧', tags: ['开胸转体', '热身', '胸椎活动'],
-            defaultWeight: '徒手热身', slot: 'media/shared/thread_the_needle.mp4', mediaUrl: 'media/shared/thread_the_needle.mp4',
-            cue: '一手撑地，另一手从体下穿出再向上打开，眼睛看向上方的手，动作慢。每侧 6 次。',
-            antiError: '动作要慢，不要猛拧腰；眼睛跟随向上打开的手，肩膀不要耸起。'
-          },
-          {
-            id: 'bb_wu_db_er', badge: '13', cat: 'upper',
-            name: '哑铃轻重量肩外旋', equip: '轻哑铃', sets: '1组×每侧10次', setCount: 1, restSec: 30, rest: '休30秒',
-            muscles: '肩袖 / 冈下肌', tags: ['肩外旋', '热身', '肩袖激活'],
-            defaultWeight: '很轻的哑铃', slot: 'media/shared/dumbbell_external_rotation.mp4', mediaUrl: 'media/shared/dumbbell_external_rotation.mp4',
-            cue: '上臂贴住体侧，肘屈约 90 度，前臂向外打开再收回，重量要轻。每侧 10 次。',
-            antiError: '上臂贴住体侧不要离开，重量要轻，不要借身体晃动完成。'
-          },
-          {
-            id: 'lat_pulldown', badge: '14', cat: 'upper',
-            name: '沉肩高位下拉', equip: '高位下拉器+长拉杆', sets: '4组×8-12次', setCount: 4, restSec: 90, rest: '休90秒',
-            muscles: '背阔肌/中下斜方', tags: ['上背厚度', '高低肩齐平', '圆肩矫正'],
-            defaultWeight: '配重中档', slot: 'media/youhu/01_lat_pulldown.mp4', mediaUrl: 'media/youhu/01_lat_pulldown.mp4',
-            cue: '先主动沉肩，再将长拉杆匀速拉至锁骨上方停顿1秒，控制离心缓慢回放。',
-            antiError: '先沉肩再下拉，盯紧左右双肩齐平防右肩偏低；躯干仅微后倾，切忌靠腰大幅后仰借力。'
-          },
-          {
-            id: 'ladder_scap_depression', badge: '15', cat: 'upper',
-            name: '天梯肩胛下沉', equip: '墙面天梯的单杠', sets: '3组×8-10次', setCount: 3, restSec: 75, rest: '休60–90秒',
-            muscles: '背阔肌下部、下斜方肌', tags: ['沉肩', '圆肩矫正', '引体基础'],
-            defaultWeight: '自重', slot: '', mediaUrl: '',
-            cue: '先做成悬垂，手臂保持伸直。只把肩胛向下沉，让身体被轻轻提起一点，停顿 1 秒，再缓慢回到起始悬垂。',
-            antiError: '肘部不要弯曲，这不是引体向上。左右肩同时下沉，注意右肩不要偏低。'
-          },
-          {
-            id: 'ladder_dead_hang', badge: '16', cat: 'upper',
-            name: '天梯正握悬垂', equip: '墙面天梯的单杠', sets: '3–4组×20-40秒', setCount: 3, restSec: 90, rest: '休90秒',
-            muscles: '背阔肌、肩胛稳定肌群、握力', tags: ['肩背线条', '沉肩习惯'],
-            defaultWeight: '自重', slot: 'media/shared/dead_hang.mp4', mediaUrl: 'media/shared/dead_hang.mp4',
-            cue: '正握略宽于肩，双脚离地悬垂。肩膀不要完全松垮地挂着，保持轻微沉肩，身体不要前后摆。',
-            antiError: '不要耸肩。如果握力先撑不住，就缩短每组时间，不要改成甩动。'
-          },
-          {
-            id: 'seated_cable_row', badge: '17', cat: 'upper',
-            name: '坐姿绳索划船', equip: '拉索机低位，配直杆或 V 把', sets: '3–4组×10-12次', setCount: 3, restSec: 90, rest: '休90秒',
-            muscles: '中斜方肌、菱形肌、背阔肌', tags: ['上背厚度', '圆肩矫正'],
-            defaultWeight: '拉索中档', slot: 'media/shared/seated_cable_row.mp4', mediaUrl: 'media/shared/seated_cable_row.mp4',
-            cue: '坐直，膝盖微屈。先沉肩，再把把手拉到腹部，肩胛向后夹紧，停顿 1 秒，缓慢放回。',
-            antiError: '不要前后大幅摆动躯干。回放时肩膀可以自然前伸，但不要含胸塌腰。'
-          },
-          {
-            id: 'straight_arm_pulldown', badge: '18', cat: 'upper',
-            name: '直臂绳索下压', equip: '拉索机高位，配直杆或绳索', sets: '3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '背阔肌', tags: ['背部宽度', '背阔肌发力感'],
-            defaultWeight: '拉索轻中档', slot: 'media/shared/straight_arm_pulldown.mp4', mediaUrl: 'media/shared/straight_arm_pulldown.mp4',
-            cue: '手臂基本伸直，肘部只留一点弯曲。从肩前上方把杆压到大腿前侧，感觉腋下发力，再缓慢回到起始位置。',
-            antiError: '不要弯腰借力，也不要把动作做成三头下压。肩膀保持下沉，不要耸肩。'
-          },
-          {
-            id: 'db_lateral_raise', badge: '19', cat: 'upper',
-            name: '哑铃侧平举', equip: '一对较轻的哑铃', sets: '3–4组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '三角肌中束', tags: ['肩部侧面宽度', '肩型更圆'],
-            defaultWeight: '较轻哑铃', slot: 'media/shared/dumbbell_lateral_raise.mp4', mediaUrl: 'media/shared/dumbbell_lateral_raise.mp4',
-            cue: '身体直立，肘部微屈。把哑铃向两侧抬到与肩同高，停顿 1 秒，缓慢放下。',
-            antiError: '不要借甩腰把重量抛起来。不要耸肩。'
-          },
-          {
-            id: 'db_rear_fly', badge: '20', cat: 'upper',
-            name: '俯身哑铃反向飞鸟', equip: '一对轻哑铃，可坐在训练凳上俯身', sets: '3–4组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '三角肌后束、上背', tags: ['肩后束厚度', '圆肩矫正'],
-            defaultWeight: '轻哑铃', slot: 'media/shared/bent_over_dumbbell_reverse_fly.mp4', mediaUrl: 'media/shared/bent_over_dumbbell_reverse_fly.mp4',
-            cue: '俯身，背部平直，肘部微屈。把哑铃向两侧打开到与肩接近同高，顶端轻轻夹紧肩胛，再缓慢放下。',
-            antiError: '重量宜轻。不要靠甩动或挺腰完成，也不要做成耸肩。'
-          },
-          {
-            id: 'ladder_pullup', badge: '21', cat: 'upper',
-            name: '天梯正握引体向上', equip: '墙面天梯的单杠', sets: '3–4组×尽量完成5-8次', setCount: 3, restSec: 120, rest: '休120秒',
-            muscles: '背阔肌、大圆肌、肱二头肌', tags: ['背部宽度', '肩背线条'],
-            defaultWeight: '自重', slot: 'media/shared/pull_up.mp4', mediaUrl: 'media/shared/pull_up.mp4',
-            cue: '正握略宽于肩，先沉肩再把胸口拉向单杠，下巴过杠即可，下放时控制到手臂接近伸直。',
-            antiError: '不要甩腿借力。'
-          },
-          {
-            id: 'barbell_row', badge: '22', cat: 'upper',
-            name: '杠铃俯身划船', equip: '20kg杠铃+杠铃片', sets: '4组×8-10次', setCount: 4, restSec: 90, rest: '休90秒',
-            muscles: '中上背/背阔肌', tags: ['中上背强化', '肩胛后缩', '拉推比提升'],
-            defaultWeight: '20kg杆+片', slot: 'media/youhu/02_barbell_row.mp4', mediaUrl: 'media/youhu/02_barbell_row.mp4',
-            cue: '双脚与肩同宽微屈膝，屈髋约45°锁紧下背，将杠铃沿大腿前侧拉向下腹并夹紧肩胛。',
-            antiError: '屈髋锁紧下背，下巴微收目视斜下方绝不抬头；双手握距对称，杠铃起落保持水平。'
-          },
-          {
-            id: 'wide_elbow_row', badge: '23', cat: 'upper',
-            name: '俯身宽肘划船', equip: '杠铃或一对哑铃', sets: '3组×10-12次', setCount: 3, restSec: 90, rest: '休90秒',
-            muscles: '中下斜方肌、菱形肌', tags: ['上背厚度', '肩胛后缩'],
-            defaultWeight: '轻中重量', slot: 'media/shared/bent_over_wide_elbow_row.mp4', mediaUrl: 'media/shared/bent_over_wide_elbow_row.mp4',
-            cue: '俯身姿势同划船，但肘部向外打开约 45–70 度，把重量拉向胸口下缘，重点感受肩胛向中间收紧。',
-            antiError: '不要耸肩到耳朵。顶端是肩胛后收，不是把重量甩高。'
-          },
-          {
-            id: 'cable_one_arm_lateral', badge: '24', cat: 'upper',
-            name: '绳索单臂侧平举', equip: '拉索机低位，单手握把', sets: '每侧3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '三角肌中束', tags: ['肩部侧面宽度', '左右对称'],
-            defaultWeight: '拉索轻档', slot: 'media/shared/cable_single_arm_lateral_raise.mp4', mediaUrl: 'media/shared/cable_single_arm_lateral_raise.mp4',
-            cue: '侧身站，远离器械的手做动作。手臂微屈，把把手从体前外侧抬到肩高，缓慢回放。',
-            antiError: '身体不要侧倾借力。两侧同重同次。'
-          },
-          {
-            id: 'cable_rear_fly', badge: '25', cat: 'upper',
-            name: '俯身绳索反向飞鸟', equip: '拉索机', sets: '3组×12-15次', setCount: 3, restSec: 60, rest: '休60秒',
-            muscles: '三角肌后束', tags: ['肩后束', '圆肩矫正'],
-            defaultWeight: '拉索轻档', slot: 'media/shared/cable_reverse_fly.mp4', mediaUrl: 'media/shared/cable_reverse_fly.mp4',
-            cue: '手臂微屈，把把手向后外侧打开，感受肩后侧发力，缓慢回到起始位置。',
-            antiError: '不要用腰部后仰带动。回放时保持张力，不要让配重片猛地落下。'
-          },
-          ...CARDIO_EXERCISES
-        ],
-        modes: [
-          {
-            key: 'strength', label: '全身7动作', shortLabel: '全身7动作', sub: '周一三五', isAlt: false,
-            items: [
-              { exId: 'face_pull', role: '上肢王牌' },
-              { exId: 'single_arm_row', role: '高低肩' },
-              { exId: 'cable_pushdown', role: '紧大臂' },
-              { exId: 'dead_bug', role: '收小腹' },
-              { exId: 'glute_bridge', role: '回骨盆' },
-              { exId: 'hip_abduction', role: '假胯宽' },
-              { exId: 'goblet_squat', role: '塑力线' }
-            ]
-          },
-          {
-            key: 'cardio', label: '燃脂日', shortLabel: '燃脂日', sub: '10动作暴汗', isAlt: false, isCardio: true,
-            items: CARDIO_MODE_ITEMS
-          },
-
-          {
-            key: 'bodybuilding', label: '健美日', shortLabel: '健美日', sub: '肩背线条 · 不做到力竭', isAlt: false,
-            note: '每组结束还能再做 2 次，不做到力竭',
-            items: [
-              { exId: 'bb_wu_shoulder_circles', role: '热身' },
-              { exId: 'bb_wu_foam_tspine', role: '热身' },
-              { exId: 'bb_wu_yt_raise', role: '热身' },
-              { exId: 'bb_wu_scap_pushup', role: '热身' },
-              { exId: 'bb_wu_kneeling_open', role: '热身' },
-              { exId: 'bb_wu_db_er', role: '热身' },
-              { exId: 'lat_pulldown', role: '主项', setCount: 3, sets: '3组×8-12次', restSec: 90, rest: '休90秒' },
-              { exId: 'ladder_scap_depression', role: '主项', setCount: 3, sets: '3组×8-10次', restSec: 75, rest: '休60–90秒' },
-              { exId: 'ladder_dead_hang', role: '主项', setCount: 2, sets: '2组×20-40秒', restSec: 90, rest: '休90秒' },
-              { exId: 'seated_cable_row', role: '主项', setCount: 3, sets: '3组×10-12次', restSec: 90, rest: '休90秒' },
-              { exId: 'straight_arm_pulldown', role: '主项', setCount: 3, sets: '3组×12-15次', restSec: 60, rest: '休60秒' },
-              { exId: 'db_lateral_raise', role: '主项', setCount: 3, sets: '3组×12-15次', restSec: 60, rest: '休60秒' },
-              { exId: 'db_rear_fly', role: '主项', setCount: 3, sets: '3组×12-15次', restSec: 60, rest: '休60秒' }
-            ]
-          },
-          {
-            key: 'reset', label: '每日复位', shortLabel: '每日复位', sub: '每天1-2分', isAlt: true,
-            items: [
-              { exId: 'liu_wall_chin_tuck', role: '睡前复位' },
-              { exId: 'liu_doorway_chest', role: '睡前复位' },
-              { exId: 'standing_reset', role: '日常口令' }
-            ]
-          }
-        ],
-        postureTitle: '柳 · 专属体态纠偏核心清单',
-        postureBadge: '2026-12-19 评估',
-        postureItems: [
-          { title: '1. 锁膝 + 骨盆前移/前倾（小腹前凸）', tag: 'P1｜解膝退盆', desc: '日常久站遵循「解膝→退盆→沉肋」；训练用死虫式全程压实下腰激活腹横肌，卷尾骨臀桥先骨盆后倾再推髋。' },
-          { title: '2. 圆肩 + 头前引 + 早期富贵包（视觉溜肩）', tag: 'P2｜面拉外旋', desc: '拉索面拉宁轻勿重，沉肩不耸肩，终点手背比肘更靠后做「招财猫」外旋；每晚配天梯/门框开胸 30s×2 + 靠墙水平收下巴 5s×8。' },
-          { title: '3. 臀中肌薄弱 + 股骨内旋（假胯宽 / 极轻度 XO 腿）', tag: 'P3｜重塑力线', desc: '侧卧蚌式开合保证骨盆垂直不后倒（进阶拉索最低位挂脚踝向侧后方 30° 抬腿）；高脚杯深蹲下蹲时膝盖顺第 2、3 脚趾微撑，起身留 1% 微松不锁膝。' },
-          { title: '4. 轻度高低肩（右低左高 0.5–1cm）+ 大臂松软', tag: 'P4｜对称紧致', desc: '单臂哑铃划船沿弧线拉向肚脐/胯骨侧，防左手代偿，右侧沉肩可每组多做 2 次微调；绳索下压大臂锁死贴体侧，底端微掰停 1 秒。' }
-        ],
-        rhythmTitle: '柳 · 选重标准与见效节奏',
-        rhythmBadge: '每周 3 次',
-        rhythmBody: '每周 3 次（如周一/三/五），每次按顺序完成 7 个核心动作全程约 25–30 分钟。选重标准：做到第 12–15 次时目标部位明显发酸、最后 2 次略费力但不变形。动作标准下 2–3 周站姿轻松挺拔，4–6 周小腹前凸、溜肩圆肩和假胯宽会有肉眼可见改观。'
-      }
+    const CATEGORIES = {
+      chest:{label:'胸',badgeClass:'cat-blue',idxClass:'',dotClass:''},
+      back:{label:'背',badgeClass:'cat-sky',idxClass:'sky',dotClass:'sky'},
+      legs:{label:'腿',badgeClass:'cat-teal',idxClass:'teal',dotClass:'teal'},
+      glutes:{label:'臀',badgeClass:'cat-amber',idxClass:'amber',dotClass:'amber'},
+      shoulders:{label:'肩',badgeClass:'cat-sky',idxClass:'sky',dotClass:'sky'},
+      arms:{label:'手臂',badgeClass:'cat-blue',idxClass:'',dotClass:''},
+      core:{label:'核心',badgeClass:'cat-teal',idxClass:'teal',dotClass:'teal'},
+      cardio:{label:'有氧',badgeClass:'cat-amber',idxClass:'amber',dotClass:'amber'},
+      mobility:{label:'拉伸活动度',badgeClass:'cat-teal',idxClass:'teal',dotClass:'teal'}
     };
-
-    /* =========================================================================
-       2. 状态与 localStorage 持久化
-       ========================================================================= */
+    const ALL_EXERCISES = window.EXERCISES || [];
+    const CARDIO_EXERCISES = ALL_EXERCISES.filter(e=>e.cats.includes('cardio'));
+    const CARDIO_MODE_ITEMS = ['jump-rope','jumping-jack','high-knees-running','bodyweight-squat','mountain-climber','kettlebell-swing','burpee','push-up'].map(id=>({exId:id,role:'燃脂'}));
+    function planItems(ids){return ids.map(id=>({exId:id,role:'主项'}));}
+    const USERS = {
+      youhu:{id:'youhu',name:'有狐',sex:'male',workoutSub:'有狐 · 体态调整 / 燃脂 / 健美 / 力量',librarySub:'682 个动作 · 男模型 3D',settingsSub:'有狐 · 成员 / 打卡日历 / 体态要点',defaultRest:90,categories:CATEGORIES,exercises:ALL_EXERCISES,
+        modes:[
+          {key:'posture',label:'体态调整',shortLabel:'体态调整',sub:'上交叉 · 右肩齐平 · 拉推1.5:1',items:planItems(['seated-chin-tuck-neck-retraction','suspension-chest-stretch','lat-pulldown','barbell-bent-over-row','cable-rope-face-pulls','scapular-pull-up','dead-bug'])},
+          {key:'cardio',label:'燃脂',shortLabel:'燃脂',sub:'全身暴汗',isCardio:true,items:CARDIO_MODE_ITEMS},
+          {key:'bodybuilding',label:'健美',shortLabel:'健美',sub:'肩背线条 · 不力竭',items:planItems(['lat-pulldown','wide-grip-seated-cable-row','straight-arm-lat-pulldown','dumbbell-lateral-raise','dumbbell-laying-reverse-fly','cable-rope-pushdown','dumbbell-preacher-curl'])},
+          {key:'strength',label:'力量',shortLabel:'力量',sub:'大复合渐进超负荷',items:planItems(['barbell-squat','barbell-romanian-deadlift','dumbbell-incline-bench-press','barbell-bent-over-row','pull-ups'])},
+          {key:'home',label:'居家无器械',shortLabel:'居家无器械',sub:'徒手全身',items:planItems(['bodyweight-squat','push-up','glute-bridge','dead-bug','front-plank-on-elbows','jumping-jack'])}
+        ],
+        postureTitle:'有狐 · 体态纠偏清单',postureBadge:'拉推比 1.5:1',
+        postureItems:[{title:'头前引与轻度圆肩',tag:'收下巴+展胸',desc:'收下巴水平后移，面拉外旋，展胸拉伸胸小肌。'},{title:'右肩略低',tag:'双肩齐平',desc:'下拉划船盯双肩水平，单侧动作以弱侧为准。'},{title:'下腹脂肪',tag:'核心+燃脂',desc:'死虫压实下腰，燃脂日维持心率。'}],
+        rhythmTitle:'有狐 · 训练节奏',rhythmBadge:'可持续优先',rhythmBody:'每周3-4次，体态调整与健美/力量交替，燃脂穿插；动作不变形前提下渐进加重。'},
+      liu:{id:'liu',name:'柳',sex:'female',workoutSub:'柳 · 体态调整 / 燃脂 / 健美 / 紧致',librarySub:'682 个动作 · 女模型 3D',settingsSub:'柳 · 成员 / 打卡日历 / 体态要点',defaultRest:60,categories:CATEGORIES,exercises:ALL_EXERCISES,
+        modes:[
+          {key:'posture',label:'体态调整',shortLabel:'体态调整',sub:'圆肩头前引 · 骨盆回正 · 臀中肌',items:planItems(['seated-chin-tuck-neck-retraction','suspension-chest-stretch','cable-rope-face-pulls','dead-bug','glute-bridge','banded-clamshell','cable-hip-abduction'])},
+          {key:'cardio',label:'燃脂',shortLabel:'燃脂',sub:'全身暴汗',isCardio:true,items:CARDIO_MODE_ITEMS},
+          {key:'bodybuilding',label:'健美',shortLabel:'健美',sub:'增肌紧致 · 肩背臀',items:planItems(['lat-pulldown','cable-seated-single-arm-row','dumbbell-lateral-raise','cable-rope-pushdown','glute-bridge','cable-hip-abduction'])},
+          {key:'strength',label:'力量紧致',shortLabel:'力量紧致',sub:'臀腿核心',items:planItems(['bodyweight-squat','barbell-romanian-deadlift','glute-bridge','push-up','dead-bug'])},
+          {key:'home',label:'居家无器械',shortLabel:'居家无器械',sub:'徒手全身',items:planItems(['bodyweight-squat','glute-bridge','banded-clamshell','dead-bug','bird-dog','jumping-jack'])}
+        ],
+        postureTitle:'柳 · 体态纠偏清单',postureBadge:'骨盆回正优先',
+        postureItems:[{title:'头前引圆肩',tag:'收下巴+面拉',desc:'收下巴、展胸、面拉外旋。'},{title:'骨盆前移前倾与膝超伸',tag:'解膝退盆沉肋',desc:'站立微松膝，死虫压腰，臀桥先卷尾骨。'},{title:'假胯宽臀中肌弱',tag:'蚌式+髋外展',desc:'骨盆稳定，臀外侧发力不翻髋。'}],
+        rhythmTitle:'柳 · 训练节奏',rhythmBadge:'增肌紧致',rhythmBody:'每周3次，体态调整优先，健美与力量紧致交替，燃脂穿插。'}
+    };
+    const OLD_ID_MAP = {lat_pulldown:'lat-pulldown',barbell_row:'barbell-bent-over-row',face_pull:'cable-rope-face-pulls',incline_db_press:'dumbbell-incline-bench-press',tricep_pushdown:'cable-rope-pushdown',cable_pushdown:'cable-rope-pushdown',preacher_curl:'dumbbell-preacher-curl',barbell_rdl:'barbell-romanian-deadlift',dead_bug:'dead-bug',wall_chin_tuck:'seated-chin-tuck-neck-retraction',liu_wall_chin_tuck:'seated-chin-tuck-neck-retraction',doorway_chest_stretch:'suspension-chest-stretch',liu_doorway_chest:'suspension-chest-stretch',glute_bridge:'glute-bridge',hip_abduction:'cable-hip-abduction',goblet_squat:'bodyweight-squat',single_arm_row:'cable-seated-single-arm-row',db_lateral_raise:'dumbbell-lateral-raise',cable_one_arm_lateral:'cable-low-single-arm-lateral-raise',db_rear_fly:'dumbbell-laying-reverse-fly',cable_rear_fly:'dumbbell-laying-reverse-fly',ladder_dead_hang:'dead-hang',ladder_pullup:'pull-ups',ladder_scap_depression:'scapular-pull-up',seated_cable_row:'wide-grip-seated-cable-row',straight_arm_pulldown:'straight-arm-lat-pulldown',wide_elbow_row:'wide-grip-seated-cable-row',bb_wu_shoulder_circles:'arm-circles-front-back',bb_wu_foam_tspine:'thoracic-extension-over-foam-roller',bb_wu_scap_pushup:'scapular-pull-up',bb_wu_db_er:'cable-external-rotation',cardio_jump_rope:'jump-rope',cardio_jumping_jacks:'jumping-jack',cardio_high_knees:'high-knees-running',cardio_fast_squats:'bodyweight-squat',cardio_squat_press:'kettlebell-swing'};
+    function mapOldId(id){return OLD_ID_MAP[id]||id;}
     const STORAGE_KEYS = {
       ACTIVE_USER: 'couple_workout_v1_activeUser',
       MODES: 'couple_workout_v1_modes',
@@ -3533,7 +2887,7 @@
       workoutView: 'picker',
       activeSubpage: null,
       savedScrollY: 0,
-      modes: readJSON(STORAGE_KEYS.MODES, { youhu: 'A', liu: 'strength' }),
+      modes: readJSON(STORAGE_KEYS.MODES, { youhu: 'posture', liu: 'posture' }),
       sets: readJSON(STORAGE_KEYS.SETS, { youhu: {}, liu: {} }),
       weights: readJSON(STORAGE_KEYS.WEIGHTS, { youhu: {}, liu: {} }),
       checkins: readJSON(STORAGE_KEYS.CHECKINS, { youhu: [], liu: [] }),
@@ -3587,8 +2941,20 @@
       hiitInterval: null
     };
 
+
+    (function migrateOldIds(){
+      try{
+        ['youhu','liu'].forEach(u=>{
+          if(!USERS[u].modes.some(m=>m.key===state.modes[u])) state.modes[u]='posture';
+          const w={}; Object.entries(state.weights[u]||{}).forEach(([k,v])=>{w[mapOldId(k)]=v;}); state.weights[u]=w;
+          (state.checkins[u]||[]).forEach(c=>{ if(c.exId)c.exId=mapOldId(c.exId); if(Array.isArray(c.items))c.items.forEach(it=>{if(it.exId)it.exId=mapOldId(it.exId);}); if(Array.isArray(c.exercises))c.exercises.forEach(it=>{if(it.exId)it.exId=mapOldId(it.exId); if(it.id)it.id=mapOldId(it.id);}); });
+          (state.customPlans[u]||[]).forEach(pl=>{(pl.items||[]).forEach(it=>{if(it.exId)it.exId=mapOldId(it.exId);});});
+        });
+        Object.values(state.cardioPlans||{}).forEach(pl=>{((pl&&pl.items)||[]).forEach(it=>{if(it.exId)it.exId=mapOldId(it.exId);});});
+      }catch(e){}
+    })();
     function getUser() { return USERS[state.activeUser]; }
-    function getExById(user, id) { return user.exercises.find(e => e.id === id) || user.exercises[0]; }
+    function getExById(user, id) { const nid=mapOldId(id); return user.exercises.find(e => e.id === nid) || user.exercises[0]; }
     function clampHiitWork(v) {
       const n = parseInt(v, 10);
       if (!Number.isFinite(n)) return 40;
@@ -3975,14 +3341,14 @@
     }
     // 今日推荐：按上次主训练轮换；今日已练或连练>=3天建议休息。柳的每日复位不算主训练。
     function getTodayRecommendation(user, checkins, todayKey) {
-      const cycle = user.id === 'liu' ? ['strength', 'cardio', 'bodybuilding'] : ['A', 'B', 'cardio', 'bodybuilding'];
+      const cycle = ['posture','bodybuilding','cardio','strength'];
       const labelOf = key => { const m = user.modes.find(x => x.key === key); return m ? m.label : key; };
       const main = (checkins || []).filter(c => c && c.mode && c.mode !== 'reset')
         .map(c => ({ mode: c.mode, dateKey: getCheckinDateKey(c), ts: c.ts || 0 }))
         .sort((a, b) => (b.dateKey.localeCompare(a.dateKey)) || (b.ts - a.ts));
       if (!main.length) {
         return { modeKey: cycle[0], label: labelOf(cycle[0]), isRest: false, lastModeKey: null, daysAgo: null,
-          reason: user.id === 'liu' ? '还没有主训练记录，先从全身7动作开始，睡前再做每日复位。' : '还没有训练记录，先从训练日 A 开始建立节奏。' };
+          reason: user.id === 'liu' ? '还没有主训练记录，先从体态调整开始。' : '还没有训练记录，先从体态调整开始建立节奏。' };
       }
       const last = main[0];
       const daysAgo = Math.max(0, dateKeyDiffDays(last.dateKey, todayKey));
@@ -3992,11 +3358,11 @@
       const dateSet = new Set(trainedDates);
       while (dateSet.has(cursor)) { consecutive += 1; cursor = addDaysToDateKey(cursor, -1); }
       if (daysAgo === 0) {
-        return { modeKey: user.id === 'liu' ? 'reset' : null, label: '今日休息', isRest: true, lastModeKey: last.mode, daysAgo,
+        return { modeKey: null, label: '今日休息', isRest: true, lastModeKey: last.mode, daysAgo,
           reason: `今天已完成「${labelOf(last.mode)}」，恢复也是训练的一部分${user.id === 'liu' ? '；睡前可做每日复位' : ''}。` };
       }
       if (consecutive >= 3) {
-        return { modeKey: user.id === 'liu' ? 'reset' : null, label: '今日休息', isRest: true, lastModeKey: last.mode, daysAgo,
+        return { modeKey: null, label: '今日休息', isRest: true, lastModeKey: last.mode, daysAgo,
           reason: `已连续训练 ${consecutive} 天（上次「${labelOf(last.mode)}」是 ${daysAgo} 天前），今天休息恢复${user.id === 'liu' ? '，睡前做每日复位即可' : ''}。` };
       }
       const idx = cycle.indexOf(last.mode);
@@ -4269,14 +3635,14 @@
       let pattern;
       if (user.id === 'liu') {
         pattern = [
+          { modeKey: 'posture', tag: '主练' }, { modeKey: 'cardio', tag: '可选' },
+          { modeKey: 'bodybuilding', tag: '主练' }, { modeKey: null, tag: '休息' },
           { modeKey: 'strength', tag: '主练' }, { modeKey: 'cardio', tag: '可选' },
-          { modeKey: 'strength', tag: '主练' }, { modeKey: 'reset', tag: '休息复位' },
-          { modeKey: 'strength', tag: '主练' }, { modeKey: 'cardio', tag: '可选' },
-          { modeKey: 'reset', tag: '休息复位' }
+          { modeKey: null, tag: '休息' }
         ];
       } else {
-        const first = swapAB ? 'B' : 'A';
-        const second = swapAB ? 'A' : 'B';
+        const first = swapAB ? 'strength' : 'posture';
+        const second = swapAB ? 'posture' : 'bodybuilding';
         pattern = [
           { modeKey: first, tag: '主练' }, { modeKey: null, tag: '休息' },
           { modeKey: second, tag: '主练' }, { modeKey: null, tag: '休息' },
@@ -6036,61 +5402,26 @@
       }
     }
 
+    let stagePlayer=null;
     function renderMediaStage(user, ex) {
-      stopStageVideo();
       const cat = user.categories[ex.cat];
       const stage = document.getElementById('detailMediaStage');
       document.getElementById('stageDot').className = 'dot' + (cat.dotClass ? ' ' + cat.dotClass : '');
-      document.getElementById('stageHudLabel').textContent = `${user.name} · ${ex.badge} · ${cat.label}`;
-      const badge = document.getElementById('stageStatusBadge');
-      const content = document.getElementById('stageContent');
-
-      const clips = getExerciseClips(ex);
-      if (state.detailClipIdx >= clips.length) state.detailClipIdx = 0;
-      const activeClip = clips[state.detailClipIdx] || null;
-      const hasActiveUrl = !!(activeClip && activeClip.url);
-
-      if (hasActiveUrl) {
-        stage.classList.remove('is-empty');
-        stage.classList.toggle('has-clips', clips.length > 1);
-        badge.textContent = '全屏放大 ⤢';
-        badge.classList.remove('hidden');
-
-        if (isVideoUrl(activeClip.url)) {
-          content.innerHTML = `
-            <div class="video-viewport">
-              <video id="stageVideo" class="stage-video" src="${escapeHtml(activeClip.url)}" autoplay loop muted playsinline webkit-playsinline preload="metadata"></video>
-              <div id="stagePausedBadge" class="video-paused-badge hidden" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"/></svg>
-              </div>
-            </div>
-            <div id="stageControls" class="video-controls">${buildVideoControlsHTML('stage', true)}</div>
-          `;
-          const vEl = document.getElementById('stageVideo');
-          const pBadge = document.getElementById('stagePausedBadge');
-          const cEl = document.getElementById('stageControls');
-          bindVideoControls('stage', vEl, pBadge, cEl, () => openMediaLightbox());
-        } else {
-          content.innerHTML = `
-            <div class="video-viewport">
-              <img id="stageActiveImg" class="stage-media" src="${escapeHtml(activeClip.url)}" alt="${escapeHtml(ex.name)} - ${escapeHtml(activeClip.label)}" />
-            </div>
-          `;
-          const imgEl = document.getElementById('stageActiveImg');
-          if (imgEl) imgEl.addEventListener('click', () => openMediaLightbox());
-        }
-
-        renderClipBar(clips, user, ex);
-        return;
-      }
-
-      stage.classList.add('is-empty');
-      stage.classList.toggle('has-clips', clips.length > 1);
-      badge.classList.add('hidden');
-      content.innerHTML = renderStagePlaceholder(ex, activeClip);
-      renderClipBar(clips, user, ex);
+      document.getElementById('stageHudLabel').textContent = `${user.name} · ${ex.catLabels.join('/')} · ${user.sex==='male'?'男模型':'女模型'} 3D`;
+      const badge=document.getElementById('stageStatusBadge'); badge.textContent='拖动旋转'; badge.classList.remove('hidden');
+      const content=document.getElementById('stageContent');
+      const mistakes=(ex.mistakes||[]).map((m,i)=>`<button data-form="${i}" type="button">✗ ${escapeHtml(m.label)}</button>`).join('');
+      content.innerHTML=`<div class="stage3d-wrap"><canvas id="stage3d"></canvas><div class="stage3d-controls"><button id="p3Play" type="button">⏸ 暂停</button><button data-speed3="0.25" type="button">0.25×</button><button data-speed3="0.5" type="button">0.5×</button><button data-speed3="1" class="on" type="button">1×</button><button data-form="good" class="on" type="button">✓ 正确</button>${mistakes}</div></div>`;
+      document.getElementById('stageClipWrap').classList.add('hidden');
+      try{
+        stagePlayer=new window.ExercisePlayer(document.getElementById('stage3d'),{data:'data/ttf',background:1052692});
+        stagePlayer.load(ex.id,user.sex,ex.muscleShares).catch(()=>{content.innerHTML='<div class="stage-card">3D 加载失败，请重试</div>';});
+        const playBtn=document.getElementById('p3Play');
+        playBtn.onclick=()=>{ if(stagePlayer.playing){stagePlayer.pause();playBtn.textContent='▶ 播放';}else{stagePlayer.play();playBtn.textContent='⏸ 暂停';} };
+        content.querySelectorAll('[data-speed3]').forEach(b=>b.onclick=()=>{stagePlayer.speed=parseFloat(b.dataset.speed3);content.querySelectorAll('[data-speed3]').forEach(x=>x.classList.toggle('on',x===b));});
+        content.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>{ const v=b.dataset.form; if(v==='good')stagePlayer.compare(null,false); else stagePlayer.compare(ex.mistakes[+v],true); content.querySelectorAll('[data-form]').forEach(x=>x.classList.toggle('on',x===b)); });
+      }catch(e){ content.innerHTML='<div class="stage-card">3D 不可用</div>'; }
     }
-
     function renderMediaLightbox(handoff = null) {
       const user = getUser();
       const ex = getExById(user, state.detailExId);
@@ -6317,9 +5648,9 @@
       renderMediaStage(user, ex);
 
       const catBadge = document.getElementById('detailCatBadge');
-      catBadge.textContent = cat.label;
+      catBadge.textContent = ex.catLabels.join(' / ');
       catBadge.className = `cat-badge ${cat.badgeClass}`;
-      document.getElementById('detailTitle').textContent = `${ex.badge}. ${ex.name}`;
+      document.getElementById('detailTitle').textContent = ex.name;
       document.getElementById('detailEquip').textContent = ex.equip;
       const detailMode = getCurrentMode(user);
       const detailSlot = (state.detailSource === 'workout' && !detailMode.isCardio)
@@ -6917,56 +6248,34 @@
        7. TAB 2: 动作库
        ========================================================================= */
     function renderLibraryTab() {
-      const user = getUser();
-      const titleEl = document.getElementById('libPageTitle');
-      if (titleEl) titleEl.textContent = `${user.name} · 动作库`;
-      const wrap = document.getElementById('libraryListWrap');
-      const query = String(state.libraryQuery || '').trim().toLowerCase();
-      const clearBtn = document.getElementById('librarySearchClear');
-      if (clearBtn) clearBtn.classList.toggle('hidden', !query);
-      const searchInput = document.getElementById('librarySearchInput');
-      if (searchInput && searchInput.value !== String(state.libraryQuery || '')) searchInput.value = String(state.libraryQuery || '');
-      const matchEx = ex => {
-        if (!query) return true;
-        const catLabel = user.categories[ex.cat] ? user.categories[ex.cat].label : '';
-        const hay = [ex.name, ex.equip, ex.muscles, catLabel].concat(ex.tags || []).join(' ').toLowerCase();
-        return query.split(/\s+/).every(kw => hay.includes(kw));
-      };
-      const totalMatched = user.exercises.filter(matchEx).length;
-      if (query && totalMatched === 0) {
-        wrap.innerHTML = `<div class="lib-empty">没有找到与「${escapeHtml(state.libraryQuery)}」相关的动作<br>换个关键词试试，如动作名、部位或器械</div>`;
+      const user=getUser();
+      const titleEl=document.getElementById('libPageTitle'); if(titleEl)titleEl.textContent=`${user.name} · 动作库（682）`;
+      const wrap=document.getElementById('libraryListWrap');
+      const query=String(state.libraryQuery||'').trim().toLowerCase();
+      const clearBtn=document.getElementById('librarySearchClear'); if(clearBtn)clearBtn.classList.toggle('hidden',!query);
+      const searchInput=document.getElementById('librarySearchInput'); if(searchInput&&searchInput.value!==String(state.libraryQuery||''))searchInput.value=String(state.libraryQuery||'');
+      const matchEx=ex=>!query||[ex.name,ex.nameEn,ex.equip,ex.muscles,ex.catLabels.join(' ')].concat(ex.tags||[]).join(' ').toLowerCase().includes(query);
+      if(query){
+        const items=user.exercises.filter(matchEx).slice(0,200);
+        wrap.innerHTML=items.length?items.map(ex=>libItemHtml(ex)).join(''):`<div class="lib-empty">没有找到相关动作</div>`;
+      } else if(!state.libraryCat){
+        wrap.innerHTML='<div class="lib-cat-grid">'+Object.entries(user.categories).map(([k,cat])=>{
+          const n=user.exercises.filter(e=>e.cats.includes(k)).length;
+          return `<button class="lib-cat-card" data-lib-cat="${k}" type="button"><div class="lib-cat-name">${cat.label}</div><div class="lib-cat-count">${n} 个动作 ›</div></button>`;
+        }).join('')+'</div>';
+        wrap.querySelectorAll('[data-lib-cat]').forEach(b=>b.onclick=()=>{state.libraryCat=b.dataset.libCat;renderLibraryTab();window.scrollTo(0,0);});
         return;
+      } else {
+        const cat=user.categories[state.libraryCat];
+        const items=user.exercises.filter(e=>e.cats.includes(state.libraryCat));
+        wrap.innerHTML=`<button class="lib-item" id="libBackCat" type="button"><div class="lib-body"><div class="lib-name">‹ 返回部位分类</div><div class="lib-meta">${cat.label} · ${items.length} 个动作（复合动作多部位出现）</div></div></button>`+items.map(ex=>libItemHtml(ex)).join('');
+        const back=document.getElementById('libBackCat'); if(back)back.onclick=()=>{state.libraryCat=null;renderLibraryTab();};
       }
-      wrap.innerHTML = Object.keys(user.categories).map(catKey => {
-        const cat = user.categories[catKey];
-        const items = user.exercises.filter(e => e.cat === catKey && matchEx(e));
-        if (items.length === 0) return '';
-        return `
-          <section class="lib-group">
-            <div class="lib-group-head">
-              <span class="lib-group-title"><span class="dot ${cat.dotClass}"></span><span>${escapeHtml(cat.label)}</span></span>
-              <span class="lib-group-count">${items.length} 项</span>
-            </div>
-            ${items.map(ex => `
-              <button data-lib-ex="${ex.id}" class="lib-item" type="button">
-                <span class="lib-idx ${cat.idxClass}">${escapeHtml(ex.badge)}</span>
-                <div class="lib-body">
-                  <div class="lib-name">${escapeHtml(ex.name)}</div>
-                  <div class="lib-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)}</div>
-                  <div class="lib-tags">${ex.tags.slice(0, 3).map(t => `<span class="lib-tag">${escapeHtml(t)}</span>`).join('')}</div>
-                </div>
-                <span class="lib-arrow" aria-hidden="true">›</span>
-              </button>
-            `).join('')}
-          </section>
-        `;
-      }).join('');
-
-      wrap.querySelectorAll('[data-lib-ex]').forEach(btn => {
-        btn.addEventListener('click', () => openDetailPage(btn.dataset.libEx, 'library'));
-      });
+      wrap.querySelectorAll('[data-lib-ex]').forEach(btn=>btn.addEventListener('click',()=>openDetailPage(btn.dataset.libEx,'library')));
     }
-
+    function libItemHtml(ex){
+      return `<button data-lib-ex="${ex.id}" class="lib-item" type="button"><span class="lib-idx">${escapeHtml(ex.badge)}</span><div class="lib-body"><div class="lib-name">${escapeHtml(ex.name)}</div><div class="lib-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)} · ${escapeHtml(ex.catLabels.join('/'))}</div><div class="lib-tags">${ex.tags.slice(0,3).map(t=>`<span class="lib-tag">${escapeHtml(t)}</span>`).join('')}</div></div><span class="lib-arrow">›</span></button>`;
+    }
     /* =========================================================================
        8. TAB 3: 设置菜单 & 3 个整页子界面
        ========================================================================= */
@@ -8408,8 +7717,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.8.1';
-    const APP_VERSION_CODE = 11;
+    const APP_VERSION = '1.9.0';
+    const APP_VERSION_CODE = 12;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
