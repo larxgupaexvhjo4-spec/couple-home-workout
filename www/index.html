@@ -3550,25 +3550,26 @@
     /* ===== v1.9.4: 细分部位疲劳度与动态计划（自然训练口径） =====
        每组疲劳 = 肌群占比 × 类型系数(复合1.0/孤立0.7) × 强度系数(力竭近似1.2/常规1.0/留余力0.8)
        部位满格 = 10 组主练量；飞鸟胸占比80%且孤立 => 每组0.56，卧推每组1.0，不等同计算。
-       恢复时长按练后疲劳分档：<30%约24h / 30-60%约48h / 60-90%约72h / >90%约96h，
-       大肌群+12h、小肌群-12h；按小时线性衰减，跨夜睡眠额外恢复(每夜×0.82)。
+       恢复时长=肌群科学基准(腹/前臂36h、斜方/三角中后40h、二三头42h、股四头/小腿48h、臀54h、
+       背阔/上背/腘绳/三角前60h、胸/内收66h、下背84h)×疲劳缩放(<30%取50%/30-60%取75%/60-90%取100%/>90%取130%)；
+       腿练满约3天、腹肌练满约1.5天。按小时线性衰减，跨夜睡眠额外恢复(每夜×0.82)。
        状态：>=70%红避开 / 35-70%黄轻练 / <35%绿正常。有氧燃脂不计疲劳。 */
     const FATIGUE_FULL = 10;
-    const FATIGUE_CLASS = {
-      'chest-upper':'large','chest-mid':'large','chest-lower':'large','lats':'large','erectors':'large',
-      'glute-max':'large','quad-rectus':'large','quad-lateral':'large','quad-medial':'large','ham-biceps':'large','ham-semi':'large',
-      'midback':'mid','trap-upper':'mid','trap-mid':'mid','delt-front':'mid','delt-mid':'mid','delt-rear':'mid',
-      'glute-med':'mid','glute-min':'mid','adductors':'mid','hipflexor':'mid',
-      'abs-upper':'core','abs-lower':'core','obliques':'core','transverse':'core',
-      'trap-lower':'posture','rotator':'posture','neck':'posture'
+    // 各肌群科学基准恢复时长（练满60-90%疲劳时）：腹/前臂36h，斜方/三角中后40h，二三头42h，
+    // 股四头/小腿48h，臀54h，背阔/上背/腘绳/三角前60h，胸/内收66h，下背84h
+    const FATIGUE_BASE_H = {
+      'abs-upper':36,'abs-lower':36,'obliques':36,'transverse':36,'forearm-flex':36,'forearm-ext':36,
+      'trap-upper':40,'trap-mid':40,'trap-lower':40,'delt-mid':40,'delt-rear':40,'rotator':40,'neck':36,
+      'biceps-long':42,'biceps-short':42,'brachialis':42,'triceps-long':42,'triceps-lateral':42,'triceps-medial':42,
+      'quad-rectus':48,'quad-lateral':48,'quad-medial':48,'gastroc':48,'soleus':48,'tibialis':42,
+      'glute-max':54,'glute-med':54,'glute-min':54,'hipflexor':42,
+      'lats':60,'midback':60,'ham-biceps':60,'ham-semi':60,'delt-front':60,
+      'chest-upper':66,'chest-mid':66,'chest-lower':66,'adductors':66,'erectors':84
     };
-    function fatigueClassOf(g) { return FATIGUE_CLASS[g] || 'small'; }
     function fatigueRecoveryHours(pct, group) {
-      let h = pct < 30 ? 24 : (pct < 60 ? 48 : (pct <= 90 ? 72 : 96));
-      const cls = fatigueClassOf(group);
-      if (cls === 'large') h += 12;
-      else if (cls === 'small' || cls === 'core' || cls === 'posture') h -= 12;
-      return Math.max(12, h);
+      const base = FATIGUE_BASE_H[group] || 48;
+      const scale = pct < 30 ? 0.5 : (pct < 60 ? 0.75 : (pct <= 90 ? 1.0 : 1.3));
+      return Math.round(base * scale);
     }
     function coarseToFineGroups(ex, coarse) {
       const t = (ex.name + ' ' + ex.nameEn + ' ' + (ex.tags || []).join(' ')).toLowerCase();
