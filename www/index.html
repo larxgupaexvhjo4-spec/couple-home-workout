@@ -2422,7 +2422,7 @@
           <button id="memberOptYouhu" class="member-option" type="button">
             <div>
               <div class="member-opt-name">有狐</div>
-              <div class="member-opt-desc">682 动作男模型3D · 体态/燃脂/健美/力量</div>
+              <div class="member-opt-desc">682 动作男模型3D · 体态/三分/燃脂/健美AB</div>
             </div>
             <span id="memberBadgeYouhu" class="member-badge">选择</span>
           </button>
@@ -2430,7 +2430,7 @@
           <button id="memberOptLiu" class="member-option" type="button">
             <div>
               <div class="member-opt-name">柳</div>
-              <div class="member-opt-desc">682 动作女模型3D · 体态/燃脂/健美/紧致</div>
+              <div class="member-opt-desc">682 动作女模型3D · 体态/三分/燃脂/健美AB</div>
             </div>
             <span id="memberBadgeLiu" class="member-badge">选择</span>
           </button>
@@ -2607,7 +2607,7 @@
         <button id="obPickYouhu" class="ob-card" type="button">
           <div>
             <div class="ob-card-name">有狐</div>
-            <div class="ob-card-desc">682 动作男模型3D · 体态/燃脂/健美/力量</div>
+            <div class="ob-card-desc">682 动作男模型3D · 体态/三分/燃脂/健美AB</div>
           </div>
           <span class="ob-arrow">›</span>
         </button>
@@ -2615,7 +2615,7 @@
         <button id="obPickLiu" class="ob-card" type="button">
           <div>
             <div class="ob-card-name">柳</div>
-            <div class="ob-card-desc">682 动作女模型3D · 体态/燃脂/健美/紧致</div>
+            <div class="ob-card-desc">682 动作女模型3D · 体态/三分/燃脂/健美AB</div>
           </div>
           <span class="ob-arrow">›</span>
         </button>
@@ -2779,25 +2779,30 @@
     const CARDIO_EXERCISES = ALL_EXERCISES.filter(e=>e.cats.includes('cardio'));
     const CARDIO_MODE_ITEMS = ['jump-rope','jumping-jack','high-knees-running','bodyweight-squat','mountain-climber','kettlebell-swing','burpee','push-up'].map(id=>({exId:id,role:'燃脂'}));
     function planItems(ids){return ids.map(id=>({exId:id,role:'主项'}));}
+    function planDay(warm,main){return warm.map(id=>({exId:id,role:'热身'})).concat(main.map(id=>({exId:id,role:'主项'})));}
     const USERS = {
-      youhu:{id:'youhu',name:'有狐',sex:'male',workoutSub:'有狐 · 体态调整 / 燃脂 / 健美 / 力量',librarySub:'682 个动作 · 男模型 3D',settingsSub:'有狐 · 成员 / 打卡日历 / 体态要点',defaultRest:90,categories:CATEGORIES,exercises:ALL_EXERCISES,
+      youhu:{id:'youhu',name:'有狐',sex:'male',workoutSub:'有狐 · 体态/三分/燃脂/健美AB',librarySub:'682 个动作 · 男模型 3D',settingsSub:'有狐 · 成员 / 打卡日历 / 体态要点',defaultRest:90,categories:CATEGORIES,exercises:ALL_EXERCISES,
         modes:[
-          {key:'posture',label:'体态调整',shortLabel:'体态调整',sub:'上交叉 · 右肩齐平 · 拉推1.5:1',items:planItems(['seated-chin-tuck-neck-retraction','suspension-chest-stretch','lat-pulldown','barbell-bent-over-row','cable-rope-face-pulls','scapular-pull-up','dead-bug'])},
-          {key:'cardio',label:'燃脂',shortLabel:'燃脂',sub:'全身暴汗',isCardio:true,items:CARDIO_MODE_ITEMS},
-          {key:'bodybuilding',label:'健美',shortLabel:'健美',sub:'肩背线条 · 不力竭',items:planItems(['lat-pulldown','wide-grip-seated-cable-row','straight-arm-lat-pulldown','dumbbell-lateral-raise','dumbbell-laying-reverse-fly','cable-rope-pushdown','dumbbell-preacher-curl'])},
-          {key:'strength',label:'力量',shortLabel:'力量',sub:'大复合渐进超负荷',items:planItems(['barbell-squat','barbell-romanian-deadlift','dumbbell-incline-bench-press','barbell-bent-over-row','pull-ups'])},
-          {key:'home',label:'居家无器械',shortLabel:'居家无器械',sub:'徒手全身',items:planItems(['bodyweight-squat','push-up','glute-bridge','dead-bug','front-plank-on-elbows','jumping-jack'])}
+          {key:'posture',label:'体态调整',shortLabel:'体态调整',sub:'上交叉 · 右肩齐平 · 拉推1.5:1',items:planDay(['arm-circles-front-back','thoracic-extension-over-foam-roller','seated-chin-tuck-neck-retraction'],['lat-pulldown','wide-grip-seated-cable-row','cable-rope-face-pulls','scapular-pull-up','suspension-chest-stretch','dead-bug'])},
+          {key:'splitA',label:'三分A·推',shortLabel:'三分A·推',sub:'胸肩三头 · 面拉收尾护肩',items:planDay(['arm-circles-front-back','band-external-rotation','suspension-chest-stretch'],['barbell-bench-press','dumbbell-incline-bench-press','barbell-overhead-press','dumbbell-lateral-raise','cable-rope-pushdown','cable-rope-face-pulls'])},
+          {key:'splitB',label:'三分B·拉',shortLabel:'三分B·拉',sub:'背二头 · 双肩齐平',items:planDay(['dead-hang','scapular-pull-up','thoracic-extension-over-foam-roller'],['pull-ups','barbell-bent-over-row','lat-pulldown','wide-grip-seated-cable-row','cable-rope-face-pulls','dumbbell-preacher-curl'])},
+          {key:'splitC',label:'三分C·腿臀',shortLabel:'三分C·腿臀',sub:'深蹲硬拉 · 核心收尾',items:planDay(['worlds-greatest-stretch','bodyweight-squat','glute-bridge'],['barbell-squat','barbell-romanian-deadlift','dumbbell-bulgarian-split-squat','barbell-hip-thrust','dead-bug'])},
+          {key:'cardio',label:'燃脂',shortLabel:'燃脂',sub:'全身暴汗',isCardio:true,items:planDay(['jumping-jack','arm-circles-front-back'],[]).concat(CARDIO_MODE_ITEMS)},
+          {key:'bodybuilding',label:'健美A·肩背',shortLabel:'健美A',sub:'肩背线条 · 不力竭',items:planDay(['arm-circles-front-back','band-external-rotation','scapular-pull-up'],['lat-pulldown','straight-arm-lat-pulldown','dumbbell-lateral-raise','dumbbell-laying-reverse-fly','cable-rope-face-pulls','cable-rope-pushdown'])},
+          {key:'bodybuildingB',label:'健美B·胸臂',shortLabel:'健美B',sub:'胸臂围度 · 展胸收尾',items:planDay(['arm-circles-front-back','suspension-chest-stretch','push-up'],['dumbbell-incline-bench-press','barbell-bench-press','dumbbell-lateral-raise','ez-bar-curl','dumbbell-hammer-curl','cable-rope-pushdown'])}
         ],
         postureTitle:'有狐 · 体态纠偏清单',postureBadge:'拉推比 1.5:1',
         postureItems:[{title:'头前引与轻度圆肩',tag:'收下巴+展胸',desc:'收下巴水平后移，面拉外旋，展胸拉伸胸小肌。'},{title:'右肩略低',tag:'双肩齐平',desc:'下拉划船盯双肩水平，单侧动作以弱侧为准。'},{title:'下腹脂肪',tag:'核心+燃脂',desc:'死虫压实下腰，燃脂日维持心率。'}],
         rhythmTitle:'有狐 · 训练节奏',rhythmBadge:'可持续优先',rhythmBody:'每周3-4次，体态调整与健美/力量交替，燃脂穿插；动作不变形前提下渐进加重。'},
-      liu:{id:'liu',name:'柳',sex:'female',workoutSub:'柳 · 体态调整 / 燃脂 / 健美 / 紧致',librarySub:'682 个动作 · 女模型 3D',settingsSub:'柳 · 成员 / 打卡日历 / 体态要点',defaultRest:60,categories:CATEGORIES,exercises:ALL_EXERCISES,
+      liu:{id:'liu',name:'柳',sex:'female',workoutSub:'柳 · 体态/三分/燃脂/健美AB',librarySub:'682 个动作 · 女模型 3D',settingsSub:'柳 · 成员 / 打卡日历 / 体态要点',defaultRest:60,categories:CATEGORIES,exercises:ALL_EXERCISES,
         modes:[
-          {key:'posture',label:'体态调整',shortLabel:'体态调整',sub:'圆肩头前引 · 骨盆回正 · 臀中肌',items:planItems(['seated-chin-tuck-neck-retraction','suspension-chest-stretch','cable-rope-face-pulls','dead-bug','glute-bridge','banded-clamshell','cable-hip-abduction'])},
-          {key:'cardio',label:'燃脂',shortLabel:'燃脂',sub:'全身暴汗',isCardio:true,items:CARDIO_MODE_ITEMS},
-          {key:'bodybuilding',label:'健美',shortLabel:'健美',sub:'增肌紧致 · 肩背臀',items:planItems(['lat-pulldown','cable-seated-single-arm-row','dumbbell-lateral-raise','cable-rope-pushdown','glute-bridge','cable-hip-abduction'])},
-          {key:'strength',label:'力量紧致',shortLabel:'力量紧致',sub:'臀腿核心',items:planItems(['bodyweight-squat','barbell-romanian-deadlift','glute-bridge','push-up','dead-bug'])},
-          {key:'home',label:'居家无器械',shortLabel:'居家无器械',sub:'徒手全身',items:planItems(['bodyweight-squat','glute-bridge','banded-clamshell','dead-bug','bird-dog','jumping-jack'])}
+          {key:'posture',label:'体态调整',shortLabel:'体态调整',sub:'圆肩头前引 · 骨盆回正 · 臀中肌',items:planDay(['seated-chin-tuck-neck-retraction','thoracic-extension-over-foam-roller','banded-clamshell'],['suspension-chest-stretch','cable-rope-face-pulls','dead-bug','glute-bridge','cable-hip-abduction','bird-dog'])},
+          {key:'splitA',label:'三分A·推',shortLabel:'三分A·推',sub:'胸肩三头 · 展胸面拉护肩',items:planDay(['arm-circles-front-back','band-external-rotation','suspension-chest-stretch'],['dumbbell-incline-bench-press','push-up','dumbbell-lateral-raise','cable-rope-pushdown','cable-rope-face-pulls'])},
+          {key:'splitB',label:'三分B·拉',shortLabel:'三分B·拉',sub:'背部紧致 · 收下巴',items:planDay(['seated-chin-tuck-neck-retraction','scapular-pull-up','thoracic-extension-over-foam-roller'],['lat-pulldown','cable-seated-single-arm-row','wide-grip-seated-cable-row','cable-rope-face-pulls','dumbbell-hammer-curl'])},
+          {key:'splitC',label:'三分C·臀腿',shortLabel:'三分C·臀腿',sub:'臀中肌优先 · 骨盆稳定',items:planDay(['banded-clamshell','glute-bridge','worlds-greatest-stretch'],['dumbbell-goblet-squat','barbell-romanian-deadlift','barbell-hip-thrust','cable-hip-abduction','dead-bug'])},
+          {key:'cardio',label:'燃脂',shortLabel:'燃脂',sub:'全身暴汗',isCardio:true,items:planDay(['jumping-jack','arm-circles-front-back'],[]).concat(CARDIO_MODE_ITEMS)},
+          {key:'bodybuilding',label:'健美A·肩背臀',shortLabel:'健美A',sub:'增肌紧致 · 肩背臀',items:planDay(['arm-circles-front-back','banded-clamshell','scapular-pull-up'],['lat-pulldown','cable-seated-single-arm-row','dumbbell-lateral-raise','glute-bridge','cable-hip-abduction'])},
+          {key:'bodybuildingB',label:'健美B·臀臂',shortLabel:'健美B',sub:'臀臂线条 · 核心收尾',items:planDay(['glute-bridge','banded-clamshell','arm-circles-front-back'],['barbell-hip-thrust','frog-pump','cable-kickback','cable-rope-pushdown','dumbbell-hammer-curl','dead-bug'])}
         ],
         postureTitle:'柳 · 体态纠偏清单',postureBadge:'骨盆回正优先',
         postureItems:[{title:'头前引圆肩',tag:'收下巴+面拉',desc:'收下巴、展胸、面拉外旋。'},{title:'骨盆前移前倾与膝超伸',tag:'解膝退盆沉肋',desc:'站立微松膝，死虫压腰，臀桥先卷尾骨。'},{title:'假胯宽臀中肌弱',tag:'蚌式+髋外展',desc:'骨盆稳定，臀外侧发力不翻髋。'}],
@@ -3341,7 +3346,7 @@
     }
     // 今日推荐：按上次主训练轮换；今日已练或连练>=3天建议休息。柳的每日复位不算主训练。
     function getTodayRecommendation(user, checkins, todayKey) {
-      const cycle = ['posture','bodybuilding','cardio','strength'];
+      const cycle = ['posture','splitA','splitB','splitC','cardio','bodybuilding','bodybuildingB'];
       const labelOf = key => { const m = user.modes.find(x => x.key === key); return m ? m.label : key; };
       const main = (checkins || []).filter(c => c && c.mode && c.mode !== 'reset')
         .map(c => ({ mode: c.mode, dateKey: getCheckinDateKey(c), ts: c.ts || 0 }))
@@ -3636,17 +3641,17 @@
       if (user.id === 'liu') {
         pattern = [
           { modeKey: 'posture', tag: '主练' }, { modeKey: 'cardio', tag: '可选' },
-          { modeKey: 'bodybuilding', tag: '主练' }, { modeKey: null, tag: '休息' },
-          { modeKey: 'strength', tag: '主练' }, { modeKey: 'cardio', tag: '可选' },
+          { modeKey: 'splitA', tag: '主练' }, { modeKey: null, tag: '休息' },
+          { modeKey: 'splitC', tag: '主练' }, { modeKey: 'cardio', tag: '可选' },
           { modeKey: null, tag: '休息' }
         ];
       } else {
-        const first = swapAB ? 'strength' : 'posture';
-        const second = swapAB ? 'posture' : 'bodybuilding';
+        const first = swapAB ? 'splitA' : 'posture';
+        const second = swapAB ? 'splitB' : 'splitC';
         pattern = [
           { modeKey: first, tag: '主练' }, { modeKey: null, tag: '休息' },
           { modeKey: second, tag: '主练' }, { modeKey: null, tag: '休息' },
-          { modeKey: 'cardio', tag: '燃脂' }, { modeKey: 'bodybuilding', tag: '可选' },
+          { modeKey: 'cardio', tag: '燃脂' }, { modeKey: swapAB ? 'bodybuildingB' : 'bodybuilding', tag: '可选' },
           { modeKey: null, tag: '休息' }
         ];
       }
@@ -7717,8 +7722,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.9.0';
-    const APP_VERSION_CODE = 12;
+    const APP_VERSION = '1.9.1';
+    const APP_VERSION_CODE = 13;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
