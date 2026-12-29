@@ -1,19 +1,19 @@
 {
-  "version": "1.9.1",
-  "versionCode": 13,
+  "version": "1.9.2",
+  "versionCode": 14,
   "publishedAt": "2026-12-29T20:30:00.000Z",
   "forceUpdate": false,
   "notes": [
-    "682动作说明逐个重写一针见血，错误姿势按钮全部中文",
-    "姿势核对：面拉等说明纠正，179条数据疑似已标注清单",
-    "训练计划重排：体态调整+三分A推B拉C腿臀+燃脂+健美A/B，每日热身打头，动作只选现有器材"
+    "682动作逐一审查、姿势不对的挨个修正动画本体（绳索面拉等）",
+    "动作帧数30fps提高到60fps，播放更流畅",
+    "男女双模型同步修正，错误姿势对比同步"
   ],
-  "apkUrl": "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.1/CoupleHomeWorkout-v1.9.1.apk",
+  "apkUrl": "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.2/CoupleHomeWorkout-v1.9.2.apk",
   "apkUrls": [
-    "https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.1/CoupleHomeWorkout-v1.9.1.apk",
-    "https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.1/CoupleHomeWorkout-v1.9.1.apk",
-    "https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.1/CoupleHomeWorkout-v1.9.1.apk",
-    "https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.1/CoupleHomeWorkout-v1.9.1.apk",
-    "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.1/CoupleHomeWorkout-v1.9.1.apk"
+    "https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.2/CoupleHomeWorkout-v1.9.2.apk",
+    "https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.2/CoupleHomeWorkout-v1.9.2.apk",
+    "https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.2/CoupleHomeWorkout-v1.9.2.apk",
+    "https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.2/CoupleHomeWorkout-v1.9.2.apk",
+    "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.2/CoupleHomeWorkout-v1.9.2.apk"
   ]
 }
