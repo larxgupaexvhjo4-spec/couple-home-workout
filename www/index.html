@@ -2016,6 +2016,28 @@
     .model-ex-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:13px;background:var(--bg-soft);border:1px solid var(--border);min-width:0}
     .share-track{flex:1;min-width:40px;height:7px;border-radius:999px;background:var(--bg-elev);overflow:hidden}
     .share-fill{display:block;height:100%;background:var(--primary);border-radius:999px}
+    /* v1.9.6 50肌群/生理期 */
+    .body3d-hint{font-size:12px;color:var(--text-2);line-height:1.6;padding:2px 2px 0}
+    .model-info{background:var(--bg-soft);border:1px solid var(--border);border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.7;color:var(--text-1);overflow-wrap:anywhere}
+    .lib-note{font-size:12.5px;line-height:1.65;color:var(--text-2);background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;padding:10px 12px;overflow-wrap:anywhere}
+    .cal-day.is-period{background:#dc2626;border-color:#b91c1c;color:#fff;font-weight:800}
+    .cal-day.is-period .cal-dot{background:#fff}
+    .cal-day.is-period.is-today{border-color:#7f1d1d;box-shadow:inset 0 0 0 2px #fff}
+    .cal-day.is-period.is-selected{background:#991b1b;border-color:#7f1d1d;box-shadow:0 4px 10px rgba(220,38,38,.35)}
+    .cal-period-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:10px 12px}
+    html[data-theme="dark"] .cal-period-bar{background:#450a0a;border-color:#7f1d1d}
+    .cal-period-bar .cp-text{flex:1;min-width:180px;font-size:12.5px;line-height:1.6;color:var(--text-1)}
+    .cal-period-btn{padding:9px 14px;border-radius:999px;background:#dc2626;color:#fff;font-size:12.5px;font-weight:800;white-space:nowrap;flex-shrink:0;border:1px solid #b91c1c}
+    .cal-period-btn.off{background:var(--bg-card);color:#dc2626}
+    .mode-picker-card.is-menstrual{border-color:#fca5a5}
+    .mode-picker-card.is-menstrual .mp-enter{background:#fef2f2;border-color:#fecaca;color:#dc2626}
+    .today-rec.is-menstrual{background:linear-gradient(135deg,#fef2f2,var(--bg-card));border-color:#fca5a5}
+    html[data-theme="dark"] .today-rec.is-menstrual{background:linear-gradient(135deg,#450a0a,var(--bg-card))}
+    .today-rec.is-menstrual .today-rec-kicker{color:#dc2626}
+    .today-rec.is-menstrual .today-rec-btn{background:#dc2626}
+    .week-day.is-period{border-color:#fca5a5;background:#fef2f2}
+    html[data-theme="dark"] .week-day.is-period{background:#450a0a}
+    .week-tag.period{background:#dc2626;color:#fff}
     /* 编排滑动分类 */
     .ed-cat-scroll{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .ed-cat-scroll::-webkit-scrollbar{display:none}
@@ -2235,6 +2257,7 @@
           <span class="cal-wd">四</span><span class="cal-wd">五</span><span class="cal-wd">六</span><span class="cal-wd">日</span>
         </div>
         <div id="calGrid" class="cal-grid"></div>
+        <div id="calPeriodBar"></div>
       </section>
 
       <section class="card">
@@ -2282,6 +2305,7 @@
     <!-- TAB: 恢复 -->
     <main id="tab-recovery" class="tab-panel hidden">
       <div class="body3d-wrap"><canvas id="recCanvas"></canvas></div>
+      <p class="body3d-hint">升级版 50 肌群人体（左右合并）：拖动旋转、双指缩放，点任意肌肉看该肌群疲劳与动作；不操作时自动慢速旋转。</p>
       <div class="rec-legend">
         <span><span class="rec-dot" style="background:#dc2626"></span>红 · 疲劳避开</span>
         <span><span class="rec-dot" style="background:#f59e0b"></span>黄 · 恢复中轻练</span>
@@ -2711,7 +2735,9 @@
       </div></div>
       <div class="subpage-body">
         <div class="body3d-wrap"><canvas id="modelCanvas"></canvas></div>
+        <p class="body3d-hint">升级版 50 肌群人体（左右合并）：点任意肌肉，下方按发力从高到低出动作，点动作进详情。</p>
         <div id="modelFineChips" class="fine-chips"></div>
+        <div id="modelInfo" class="model-info"></div>
         <div id="modelExHead" class="card-title"></div>
         <div id="modelExList" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
@@ -2776,7 +2802,7 @@
         </div>
       </div>
       <button class="sidebar-item" data-side-page="calendar" type="button"><span class="si-icon" style="background:var(--primary-soft)">📅</span>打卡日历<span class="si-right" id="sideCalVal"></span></button>
-      <button class="sidebar-item" data-side-page="bodymodel" type="button"><span class="si-icon" style="background:var(--teal-soft)">🧍</span>人体模型<span class="si-right">39 肌群</span></button>
+      <button class="sidebar-item" data-side-page="bodymodel" type="button"><span class="si-icon" style="background:var(--teal-soft)">🧍</span>人体模型<span class="si-right" id="sideModelVal">50 肌群</span></button>
       <button class="sidebar-item" data-side-page="plans" type="button"><span class="si-icon" style="background:var(--amber-soft)">🗂️</span>自定义计划<span class="si-right" id="sidePlansVal"></span></button>
       <button class="sidebar-item" data-side-page="editdays" type="button"><span class="si-icon" style="background:var(--sky-soft)">✏️</span>编辑训练日</button>
       <button class="sidebar-item" data-side-page="badges" type="button"><span class="si-icon" style="background:var(--amber-soft)">🏅</span>我的徽章<span class="si-right" id="sideBadgeVal"></span></button>
@@ -2899,8 +2925,10 @@
   </div>
 
   <script src="data/exercises.js"></script>
+  <script src="data/muscle50.js"></script>
   <script src="data/body-regions.js"></script>
   <script src="js/player.js"></script>
+  <script src="js/muscle50-engine.js"></script>
   <script>
     /* 铁律：全应用禁长按选字，仅打字输入框可复制。捕获阶段拦截渲染内容的
        selectstart/contextmenu（只 preventDefault，不 stopPropagation，
@@ -3002,7 +3030,8 @@
           {key:'splitC',label:'三分C·臀腿',shortLabel:'三分C·臀腿',sub:'臀中肌优先 · 骨盆稳定',items:planDay(['banded-clamshell','glute-bridge','worlds-greatest-stretch'],['dumbbell-goblet-squat','barbell-romanian-deadlift','barbell-hip-thrust','cable-hip-abduction','dead-bug'])},
           {key:'cardio',label:'燃脂',shortLabel:'燃脂',sub:'全身暴汗',isCardio:true,items:planDay(['jumping-jack','arm-circles-front-back'],[]).concat(CARDIO_MODE_ITEMS)},
           {key:'bodybuilding',label:'健美A·肩背臀',shortLabel:'健美A',sub:'增肌紧致 · 肩背臀',items:planDay(['arm-circles-front-back','banded-clamshell','scapular-pull-up'],['lat-pulldown','cable-seated-single-arm-row','dumbbell-lateral-raise','glute-bridge','cable-hip-abduction'])},
-          {key:'bodybuildingB',label:'健美B·臀臂',shortLabel:'健美B',sub:'臀臂线条 · 核心收尾',items:planDay(['glute-bridge','banded-clamshell','arm-circles-front-back'],['barbell-hip-thrust','frog-pump','cable-kickback','cable-rope-pushdown','dumbbell-hammer-curl','dead-bug'])}
+          {key:'bodybuildingB',label:'健美B·臀臂',shortLabel:'健美B',sub:'臀臂线条 · 核心收尾',items:planDay(['glute-bridge','banded-clamshell','arm-circles-front-back'],['barbell-hip-thrust','frog-pump','cable-kickback','cable-rope-pushdown','dumbbell-hammer-curl','dead-bug'])},
+          {key:'menstrual',label:'生理期轻练',shortLabel:'生理期',sub:'293 动作库编排 · 降强度不力竭',isMenstrual:true,note:'生理期不是必须停练：研究显示规律运动总体安全、还可能减轻经痛，状态好可按原计划；不适时用这套轻练，负荷约平时的 40–60%、RPE 4–6、留 4 次以上余力，不憋气不力竭。腹痛明显加重、头晕恶心或出血异常增多时停练，持续异常就医。本编排可点「编辑动作」从 293 个生理期动作里自选。',items:[{exId:'cat-camel',role:'活动度',setCount:2},{exId:'thoracic-extension-over-foam-roller',role:'活动度',setCount:2},{exId:'dead-bug',role:'温和核心',setCount:2},{exId:'glute-bridge',role:'臀部轻力量',setCount:2},{exId:'banded-clamshell',role:'臀中肌',setCount:2},{exId:'cable-rope-face-pulls',role:'上背轻力量',setCount:2},{exId:'lat-pulldown',role:'背部轻力量',setCount:2},{exId:'incline-push-up',role:'推轻力量',setCount:2}]}
         ],
         postureTitle:'柳 · 体态纠偏清单',postureBadge:'骨盆回正优先',
         postureItems:[{title:'头前引圆肩',tag:'收下巴+面拉',desc:'收下巴、展胸、面拉外旋。'},{title:'骨盆前移前倾与膝超伸',tag:'解膝退盆沉肋',desc:'站立微松膝，死虫压腰，臀桥先卷尾骨。'},{title:'假胯宽臀中肌弱',tag:'蚌式+髋外展',desc:'骨盆稳定，臀外侧发力不翻髋。'}],
@@ -3023,7 +3052,8 @@
       HIIT_SETTINGS: 'couple_workout_v1_hiitSettings',
       PREFS: 'couple_workout_v1_prefs',
       SESSION_STARTS: 'couple_workout_v1_sessionStarts',
-      UNLOCKED_BADGES: 'couple_workout_v1_unlockedBadges'
+      UNLOCKED_BADGES: 'couple_workout_v1_unlockedBadges',
+      PERIOD_DAYS: 'couple_workout_v1_periodDays'
     };
     const INITIAL_CUSTOM_HIIT_PRESETS = [
       { work: 40, rest: 20 }
@@ -3113,6 +3143,7 @@
       hiitSettings: readJSON(STORAGE_KEYS.HIIT_SETTINGS, {}),
       prefs: Object.assign({ soundEnabled: true, vibrationEnabled: true, reminderEnabled: false, reminderDismissed: {}, theme: 'light', avatars: {} }, readJSON(STORAGE_KEYS.PREFS, {})),
       unlockedBadges: sanitizeUnlockedBadges(readJSON(STORAGE_KEYS.UNLOCKED_BADGES, {})),
+      periodDays: sanitizePeriodDays(readJSON(STORAGE_KEYS.PERIOD_DAYS, [])),
       wsKind: null,
       wsItems: [],
       wsIdx: 0,
@@ -3520,28 +3551,29 @@
       return thumbPlayer.canvas.toDataURL('image/jpeg', 0.72);
     }
 
-    /* ===== v1.9.3: 分类方法（专业细分/现有/单一复合/器械/高收益全面） ===== */
+    /* ===== v1.9.6: 分类方法（细分50 / 大部位9+核心有氧拉伸 / 生理期293 / 孤立复合 / 器械 / 精选） =====
+       682 动作逐个审查的 50 肌群发力份额在 data/muscle50.js（左右合并，不分左右）；
+       细分库按份额>=35% 多分类出现；大部位=9 肌肉大部位+核心+有氧+拉伸活动度共 12 组。 */
+    const MUSCLE50 = window.MUSCLE50 || { regions: [], shares: {}, menstrual: { categories: [], items: {} } };
+    const REGIONS50 = MUSCLE50.regions || [];
+    const REGION_BY_ID = {};
+    const REGION_BY_KEY = {};
+    REGIONS50.forEach(r => { REGION_BY_ID[r.id] = r; REGION_BY_KEY[r.key] = r; });
+    const REGION_GROUP_ORDER = ['胸部', '背部', '颈部', '肩部', '手臂', '腹核', '臀髋', '大腿', '小腿'];
+    const PRO_GROUPS = REGIONS50.slice()
+      .sort((a, b) => (REGION_GROUP_ORDER.indexOf(a.group) - REGION_GROUP_ORDER.indexOf(b.group)) || (a.id - b.id))
+      .map(r => [r.key, r.name]);
     const LIB_METHODS = [
-      { key: 'pro', label: '细分肌群' },
+      { key: 'pro', label: '细分肌群50' },
       { key: 'base', label: '大部位' },
+      { key: 'menstrual', label: '生理期动作' },
       { key: 'type', label: '孤立 / 复合' },
       { key: 'equip', label: '按器械' },
       { key: 'top', label: '精选高收益' }
     ];
-    const PRO_GROUPS = [
-      ['chest-upper','胸肌上束'],['chest-mid','胸肌中束'],['chest-lower','胸肌下束'],
-      ['lats','背阔肌'],['midback','中背·菱形肌'],['trap-upper','斜方肌上束'],['trap-mid','斜方肌中束'],['trap-lower','斜方肌下束'],
-      ['delt-front','三角肌前束'],['delt-mid','三角肌中束'],['delt-rear','三角肌后束'],['rotator','肩袖肌群'],
-      ['biceps-long','肱二头肌长头'],['biceps-short','肱二头肌短头'],['brachialis','肱肌'],
-      ['triceps-long','肱三头肌长头'],['triceps-lateral','肱三头肌外侧头'],['triceps-medial','肱三头肌内侧头'],
-      ['forearm-flex','前臂屈肌'],['forearm-ext','前臂伸肌'],
-      ['abs-upper','腹直肌上部'],['abs-lower','腹直肌下部'],['obliques','腹斜肌'],['transverse','腹横肌·深层核心'],
-      ['erectors','竖脊肌'],['hipflexor','髋屈肌'],
-      ['glute-max','臀大肌'],['glute-med','臀中肌'],['glute-min','臀小肌'],
-      ['quad-rectus','股直肌'],['quad-lateral','股外侧肌'],['quad-medial','股内侧肌'],
-      ['ham-biceps','股二头肌'],['ham-semi','半腱肌·半膜肌'],['adductors','内收肌群'],
-      ['gastroc','腓肠肌'],['soleus','比目鱼肌'],['tibialis','胫骨前肌'],['neck','颈部肌群']
-    ];
+    function libMethodsFor(user) {
+      return user && user.id === 'liu' ? LIB_METHODS : LIB_METHODS.filter(m => m.key !== 'menstrual');
+    }
     function exMuscleMap(ex) {
       const map = {};
       String(ex.muscles || '').split(' / ').forEach(part => {
@@ -3550,80 +3582,63 @@
       });
       return map;
     }
+    const _shareMapCache = new Map();
+    function exShareMap50(ex) {
+      let m = _shareMapCache.get(ex.id);
+      if (!m) {
+        m = {};
+        (MUSCLE50.shares[ex.id] || []).forEach(([rid, share]) => {
+          const r = REGION_BY_ID[rid];
+          if (r) m[r.key] = share;
+        });
+        _shareMapCache.set(ex.id, m);
+      }
+      return m;
+    }
     function proGroupsOf(ex) {
-      const mm = exMuscleMap(ex);
-      const t = (ex.name + ' ' + ex.nameEn + ' ' + (ex.tags || []).join(' ')).toLowerCase();
-      const has = (...ks) => ks.some(k => t.includes(k));
-      const g = new Set();
-      const share = k => mm[k] || 0;
-      if (share('胸肌') >= 0.35 || ex.cat === 'chest') {
-        if (has('上斜','incline')) g.add('chest-upper');
-        else if (has('下斜','decline','双杠臂屈伸','dips')) g.add('chest-lower');
-        else { g.add('chest-mid'); if (has('飞鸟','fly','夹胸')) g.add('chest-upper'); }
-        if (has('上斜','incline')) g.add('chest-mid');
+      const m = exShareMap50(ex);
+      const g = new Set(Object.keys(m).filter(k => m[k] >= 0.35));
+      if (!g.size) {
+        const top = Object.entries(m).sort((a, b) => b[1] - a[1])[0];
+        if (top) g.add(top[0]);
       }
-      if (share('背阔肌') >= 0.35 || has('下拉','引体','pull-up','pulldown','直臂')) g.add('lats');
-      if (share('上背') >= 0.35 || has('划船','row')) g.add('midback');
-      if (share('斜方肌') >= 0.3 || has('耸肩','shrug','面拉','face pull')) {
-        if (has('耸肩','shrug','农夫','farmer')) g.add('trap-upper');
-        if (has('划船','row','面拉','face pull','反向飞鸟','reverse fly')) g.add('trap-mid');
-        if (has('面拉','face pull','y字','y-raise','沉肩','scapular')) g.add('trap-lower');
-        if (!g.has('trap-upper') && !g.has('trap-mid') && !g.has('trap-lower')) g.add('trap-mid');
-      }
-      if (share('三角肌前束') >= 0.35) g.add('delt-front');
-      if (share('三角肌中束') >= 0.35 || has('侧平举','lateral raise')) g.add('delt-mid');
-      if (share('三角肌后束') >= 0.35 || has('反向飞鸟','reverse fly','面拉','face pull')) g.add('delt-rear');
-      if (has('外旋','内旋','external rotation','internal rotation','面拉','face pull','肩袖')) g.add('rotator');
-      if (share('肱二头肌') >= 0.35 || has('弯举','curl')) {
-        if (has('上斜','incline','拖拽','drag')) g.add('biceps-long');
-        else if (has('牧师','preacher','集中','concentration','蜘蛛','spider')) g.add('biceps-short');
-        else { g.add('biceps-long'); g.add('biceps-short'); }
-      }
-      if (has('锤式','hammer','反握弯举','reverse curl','zottman')) g.add('brachialis');
-      if (share('肱三头肌') >= 0.35 || has('下压','pushdown','臂屈伸','extension','窄距','close-grip','close grip')) {
-        if (has('过头','overhead','仰卧','skull','法式','french')) g.add('triceps-long');
-        else if (has('反握','reverse','窄距','close')) g.add('triceps-medial');
-        else if (has('下压','pushdown','绳索','kickback','后踢')) g.add('triceps-lateral');
-        else { g.add('triceps-lateral'); g.add('triceps-medial'); }
-        if (has('下压','pushdown')) g.add('triceps-lateral');
-      }
-      if (share('前臂') >= 0.3 || has('腕','wrist','握力','grip','农夫','farmer')) {
-        if (has('反腕','reverse wrist','伸腕','反握弯举','reverse curl','zottman')) g.add('forearm-ext'); else g.add('forearm-flex');
-        if (has('农夫','farmer','悬吊','dead hang')) g.add('forearm-flex');
-      }
-      if (share('核心') >= 0.35 || ex.cat === 'core') {
-        if (has('卷腹','crunch','仰卧起坐','sit-up','sit up')) g.add('abs-upper');
-        if (has('举腿','抬腿','leg raise','反向卷腹','reverse crunch','悬垂','hanging','收腹','剪刀腿','scissor','登山','mountain climber','空心','hollow')) g.add('abs-lower');
-        if (has('平板','plank','死虫','dead bug','真空','vacuum','鸟狗','bird dog','抗旋','pallof')) g.add('transverse');
-        if (!g.has('abs-upper') && !g.has('abs-lower') && !g.has('transverse')) g.add('abs-upper');
-      }
-      if (share('腹斜肌') >= 0.3 || has('侧平板','转体','twist','俄罗斯','russian','侧屈','side bend','伐木','woodchop')) g.add('obliques');
-      if (share('下背') >= 0.3 || has('背屈伸','back extension','罗马椅','硬拉','deadlift','早安','good morning')) g.add('erectors');
-      if (share('髋屈肌') >= 0.3) g.add('hipflexor');
-      if (share('臀大肌') >= 0.35) g.add('glute-max');
-      if (share('外展肌') >= 0.3 || has('髋外展','abduction','蚌式','clamshell','消防栓','fire hydrant','侧卧抬腿')) { g.add('glute-med'); g.add('glute-min'); }
-      if (has('单腿','single-leg','single leg','保加利亚','bulgarian') && share('臀大肌') >= 0.3) g.add('glute-med');
-      if (share('股四头肌') >= 0.35) {
-        if (has('腿屈伸','leg extension','西西','sissy','反向北欧','reverse nordic')) g.add('quad-rectus');
-        if (has('窄距','narrow','哈克','hack')) g.add('quad-lateral');
-        if (has('宽距','wide','相扑','sumo','内收')) g.add('quad-medial');
-        if (!g.has('quad-rectus') && !g.has('quad-lateral') && !g.has('quad-medial')) { g.add('quad-rectus'); g.add('quad-lateral'); g.add('quad-medial'); }
-        else { g.add('quad-lateral'); g.add('quad-medial'); }
-      }
-      if (share('腘绳肌') >= 0.35 || has('腿弯举','leg curl','北欧','nordic')) {
-        if (has('外旋')) g.add('ham-biceps');
-        else if (has('内旋')) g.add('ham-semi');
-        else { g.add('ham-biceps'); g.add('ham-semi'); }
-      }
-      if (share('内收肌') >= 0.3 || has('内收','adduction','哥本哈根','copenhagen')) g.add('adductors');
-      if (share('小腿') >= 0.3 || has('提踵','calf raise')) {
-        if (has('坐姿','seated')) g.add('soleus'); else g.add('gastroc');
-        if (has('站姿','standing','驴式','donkey')) g.add('gastroc');
-      }
-      if (share('胫骨前肌') >= 0.3 || has('胫骨','tibialis','勾脚')) g.add('tibialis');
-      if (share('颈部') >= 0.3 || has('颈','neck','收下巴','chin tuck')) g.add('neck');
       return g;
     }
+    const BASE_GROUPS = [
+      ['chest', '胸'], ['back', '背'], ['shoulders', '肩'],
+      ['biceps', '肱二头'], ['triceps', '肱三头'],
+      ['quads', '股四头'], ['hamstrings', '腘绳肌'], ['glutes', '臀'], ['calves', '小腿'],
+      ['core', '核心'], ['cardio', '有氧'], ['mobility', '拉伸活动度']
+    ];
+    const REGION_BASE = {
+      'chest-upper': 'chest', 'chest-mid': 'chest', 'chest-lower': 'chest', 'serratus': 'chest',
+      'lats': 'back', 'rhomboids': 'back', 'trap-upper': 'back', 'trap-mid': 'back', 'trap-lower': 'back',
+      'teres-major': 'back', 'erectors': 'back', 'neck-scm': 'back', 'neck-extensors': 'back',
+      'delt-front': 'shoulders', 'delt-mid': 'shoulders', 'delt-rear': 'shoulders', 'rotator': 'shoulders',
+      'biceps-long': 'biceps', 'biceps-short': 'biceps', 'brachialis': 'biceps', 'brachioradialis': 'biceps',
+      'forearm-flex': 'biceps', 'forearm-ext': 'biceps',
+      'triceps-long': 'triceps', 'triceps-lateral': 'triceps', 'triceps-medial': 'triceps',
+      'quad-rectus': 'quads', 'quad-lateral': 'quads', 'quad-medial': 'quads', 'sartorius': 'quads',
+      'adductors': 'quads', 'gracilis': 'quads', 'pectineus': 'quads',
+      'ham-biceps': 'hamstrings', 'ham-semi': 'hamstrings',
+      'glute-max': 'glutes', 'glute-med': 'glutes', 'glute-min': 'glutes', 'tfl': 'glutes', 'hipflexor': 'glutes',
+      'gastroc-medial': 'calves', 'gastroc-lateral': 'calves', 'soleus': 'calves', 'tibialis': 'calves', 'peroneus': 'calves',
+      'abs-upper': 'core', 'abs-lower': 'core', 'obliques': 'core', 'transverse': 'core', 'quadratus-lumborum': 'core'
+    };
+    function baseGroupsOf(ex) {
+      const m = exShareMap50(ex);
+      const g = new Set();
+      Object.entries(m).forEach(([k, share]) => { if (share >= 0.6 && REGION_BASE[k]) g.add(REGION_BASE[k]); });
+      const top = Object.entries(m).sort((a, b) => b[1] - a[1])[0];
+      if (top && REGION_BASE[top[0]]) g.add(REGION_BASE[top[0]]);
+      if ((ex.cats || []).includes('cardio')) g.add('cardio');
+      if ((ex.cats || []).includes('mobility')) g.add('mobility');
+      if (ex.cat === 'core') g.add('core');
+      return g;
+    }
+    const MENSTRUAL = MUSCLE50.menstrual || { categories: [], items: {} };
+    const MENSTRUAL_ID_SET = new Set(Object.keys(MENSTRUAL.items || {}));
+    function isMenstrualEx(ex) { return MENSTRUAL_ID_SET.has(ex.id); }
     function isCompoundEx(ex) {
       const mm = exMuscleMap(ex);
       const strong = Object.values(mm).filter(v => v >= 0.35).length;
@@ -3632,10 +3647,10 @@
       return strong >= 3 || (ex.cats || []).length >= 3;
     }
     const EQUIP_GROUPS = [
-      ['barbell','杠铃'],['dumbbell','哑铃'],['cable','绳索 / 龙门架'],['kettlebell','壶铃'],
-      ['band','弹力带'],['suspension','悬吊带'],['bar','单杠 / 双杠'],['smith','史密斯机'],
-      ['machine','固定器械'],['bodyweight','自重 / 徒手'],['mat','垫子 / 瑞士球 / 泡沫轴'],
-      ['cardio-eq','有氧器械'],['other-eq','其他器械']
+      ['barbell', '杠铃'], ['dumbbell', '哑铃'], ['cable', '绳索 / 龙门架'], ['kettlebell', '壶铃'],
+      ['band', '弹力带'], ['suspension', '悬吊带'], ['bar', '单杠 / 双杠'], ['smith', '史密斯机'],
+      ['machine', '固定器械'], ['bodyweight', '自重 / 徒手'], ['mat', '垫子 / 瑞士球 / 泡沫轴'],
+      ['cardio-eq', '有氧器械'], ['other-eq', '其他器械']
     ];
     function equipGroupsOf(ex) {
       const e = String(ex.equip || '');
@@ -3655,7 +3670,7 @@
       if (!g.size) g.add('other-eq');
       return g;
     }
-    const TOP_BOOST = ['barbell-squat','barbell-deadlift','barbell-romanian-deadlift','barbell-bench-press','barbell-overhead-press','barbell-bent-over-row','pull-ups','lat-pulldown','dumbbell-incline-bench-press','cable-rope-face-pulls','barbell-hip-thrust','dumbbell-bulgarian-split-squat','push-up','dead-bug','glute-bridge','dumbbell-lateral-raise','wide-grip-seated-cable-row','kettlebell-swing','burpee','jump-rope','bodyweight-squat','cable-hip-abduction','dumbbell-goblet-squat','ez-bar-curl','cable-rope-pushdown','plank','mountain-climber','jumping-jack'];
+    const TOP_BOOST = ['barbell-squat', 'barbell-deadlift', 'barbell-romanian-deadlift', 'barbell-bench-press', 'barbell-overhead-press', 'barbell-bent-over-row', 'pull-ups', 'lat-pulldown', 'dumbbell-incline-bench-press', 'cable-rope-face-pulls', 'barbell-hip-thrust', 'dumbbell-bulgarian-split-squat', 'push-up', 'dead-bug', 'glute-bridge', 'dumbbell-lateral-raise', 'wide-grip-seated-cable-row', 'kettlebell-swing', 'burpee', 'jump-rope', 'bodyweight-squat', 'cable-hip-abduction', 'dumbbell-goblet-squat', 'ez-bar-curl', 'cable-rope-pushdown', 'plank', 'mountain-climber', 'jumping-jack'];
     function topScore(ex) {
       const mm = exMuscleMap(ex);
       let sc = Object.values(mm).reduce((a, b) => a + b, 0) * 10;
@@ -3667,14 +3682,23 @@
     }
     function getLibraryGroups(user, method) {
       const exs = user.exercises;
-      if (method === 'base') {
-        return Object.entries(user.categories).map(([k, cat]) => ({
-          key: k, label: cat.label, items: exs.filter(e => e.cats.includes(k))
+      if (method === 'menstrual') {
+        if (user.id !== 'liu') return [];
+        const byId = new Map(exs.map(e => [e.id, e]));
+        return (MENSTRUAL.categories || []).map(c => ({
+          key: 'men-' + c.key, label: c.label,
+          items: c.ids.map(id => byId.get(id)).filter(Boolean)
         })).filter(g => g.items.length);
+      }
+      if (method === 'base') {
+        const map = new Map(BASE_GROUPS.map(([k, label]) => [k, { key: k, label, items: [] }]));
+        exs.forEach(ex => baseGroupsOf(ex).forEach(k => { if (map.has(k)) map.get(k).items.push(ex); }));
+        return [...map.values()].filter(g => g.items.length);
       }
       if (method === 'pro') {
         const map = new Map(PRO_GROUPS.map(([k, label]) => [k, { key: k, label, items: [] }]));
         exs.forEach(ex => proGroupsOf(ex).forEach(k => { if (map.has(k)) map.get(k).items.push(ex); }));
+        map.forEach(g => g.items.sort((a, b) => (exShareMap50(b)[g.key] || 0) - (exShareMap50(a)[g.key] || 0)));
         return [...map.values()].filter(g => g.items.length);
       }
       if (method === 'type') {
@@ -3688,105 +3712,39 @@
         exs.forEach(ex => equipGroupsOf(ex).forEach(k => { if (map.has(k)) map.get(k).items.push(ex); }));
         return [...map.values()].filter(g => g.items.length);
       }
-      // 高收益全面：按现有部位精选
-      return Object.entries(user.categories).map(([k, cat]) => ({
-        key: 'top-' + k, label: cat.label + ' · 精选高收益',
-        items: exs.filter(e => e.cats.includes(k)).sort((a, b) => topScore(b) - topScore(a)).slice(0, 12)
-      })).filter(g => g.items.length);
+      // 精选高收益：按 12 大部位精选
+      const map = new Map(BASE_GROUPS.map(([k, label]) => [k, { key: 'top-' + k, label: label + ' · 精选高收益', items: [] }]));
+      exs.forEach(ex => baseGroupsOf(ex).forEach(k => { if (map.has(k)) map.get(k).items.push(ex); }));
+      return [...map.values()].map(g => ({ ...g, items: g.items.sort((a, b) => topScore(b) - topScore(a)).slice(0, 12) }))
+        .filter(g => g.items.length);
     }
     function matchExerciseQuery(ex, query) {
       if (!query) return true;
-      return [ex.name, ex.nameEn, ex.equip, ex.muscles, (ex.catLabels || []).join(' ')].concat(ex.tags || []).join(' ').toLowerCase().includes(query);
+      const regionNames = Object.entries(exShareMap50(ex)).filter(([, sh]) => sh >= 0.35)
+        .map(([k]) => (REGION_BY_KEY[k] || {}).name || k).join(' ');
+      const menLabel = isMenstrualEx(ex) ? '生理期 经期' : '';
+      return [ex.name, ex.nameEn, ex.equip, ex.muscles, regionNames, menLabel, (ex.catLabels || []).join(' ')]
+        .concat(ex.tags || []).join(' ').toLowerCase().includes(query);
     }
 
 
-    /* ===== v1.9.4: 细分部位疲劳度与动态计划（自然训练口径） =====
-       每组疲劳 = 肌群占比 × 类型系数(复合1.0/孤立0.7) × 强度系数(力竭近似1.2/常规1.0/留余力0.8)
-       部位满格 = 10 组主练量；飞鸟胸占比80%且孤立 => 每组0.56，卧推每组1.0，不等同计算。
-       恢复时长=肌群科学基准(腹/前臂36h、斜方/三角中后40h、二三头42h、股四头/小腿48h、臀54h、
-       背阔/上背/腘绳/三角前60h、胸/内收66h、下背84h)×疲劳缩放(<30%取50%/30-60%取75%/60-90%取100%/>90%取130%)；
-       腿练满约3天、腹肌练满约1.5天。按小时线性衰减，跨夜睡眠额外恢复(每夜×0.82)。
-       状态：>=70%红避开 / 35-70%黄轻练 / <35%绿正常。有氧燃脂不计疲劳。 */
+    /* ===== v1.9.6: 50 肌群疲劳度与动态计划（左右合并，自然训练口径） =====
+       每组疲劳 = 50 肌群发力份额 × 类型系数(复合1.0/孤立0.7) × 强度系数(力竭近似1.2/常规1.0/拉伸0.8)；
+       生理期轻练打卡再 ×0.6。部位满格 = 10 组主练量。
+       恢复时长 = 各肌群基准(腹/前臂/颈36h、斜方/三角中后/肩袖40h、二三头/髋屈/小腿外侧42h、
+       前锯/股四头/腓肠比目鱼48h、臀54h、背阔/菱形/大圆/腘绳/三角前60h、胸/内收66h、腰方72h、竖脊84h)
+       × 疲劳缩放(<30%取50%/30-60%取75%/60-90%取100%/>90%取130%)；按小时线性衰减，跨夜睡眠额外恢复(每夜×0.82)。
+       状态：>=70%红避开 / 35-70%黄轻练 / <35%绿正常。有氧燃脂不计疲劳。左右不分、合并计算。 */
     const FATIGUE_FULL = 10;
-    // 各肌群科学基准恢复时长（练满60-90%疲劳时）：腹/前臂36h，斜方/三角中后40h，二三头42h，
-    // 股四头/小腿48h，臀54h，背阔/上背/腘绳/三角前60h，胸/内收66h，下背84h
-    const FATIGUE_BASE_H = {
-      'abs-upper':36,'abs-lower':36,'obliques':36,'transverse':36,'forearm-flex':36,'forearm-ext':36,
-      'trap-upper':40,'trap-mid':40,'trap-lower':40,'delt-mid':40,'delt-rear':40,'rotator':40,'neck':36,
-      'biceps-long':42,'biceps-short':42,'brachialis':42,'triceps-long':42,'triceps-lateral':42,'triceps-medial':42,
-      'quad-rectus':48,'quad-lateral':48,'quad-medial':48,'gastroc':48,'soleus':48,'tibialis':42,
-      'glute-max':54,'glute-med':54,'glute-min':54,'hipflexor':42,
-      'lats':60,'midback':60,'ham-biceps':60,'ham-semi':60,'delt-front':60,
-      'chest-upper':66,'chest-mid':66,'chest-lower':66,'adductors':66,'erectors':84
-    };
+    const FATIGUE_BASE_H = {};
+    REGIONS50.forEach(r => { FATIGUE_BASE_H[r.key] = r.baseH || 48; });
     function fatigueRecoveryHours(pct, group) {
       const base = FATIGUE_BASE_H[group] || 48;
       const scale = pct < 30 ? 0.5 : (pct < 60 ? 0.75 : (pct <= 90 ? 1.0 : 1.3));
       return Math.round(base * scale);
     }
-    function coarseToFineGroups(ex, coarse) {
-      const t = (ex.name + ' ' + ex.nameEn + ' ' + (ex.tags || []).join(' ')).toLowerCase();
-      const has = (...ks) => ks.some(k => t.includes(k));
-      switch (coarse) {
-        case '胸肌':
-          if (has('上斜','incline')) return [['chest-upper',1],['chest-mid',0.55],['chest-lower',0.3]];
-          if (has('下斜','decline','双杠臂屈伸','dips')) return [['chest-lower',1],['chest-mid',0.6],['chest-upper',0.3]];
-          return [['chest-mid',1],['chest-upper',0.55],['chest-lower',0.45]];
-        case '背阔肌': return [['lats',1]];
-        case '上背': return [['midback',1],['trap-mid',0.6]];
-        case '斜方肌':
-          if (has('耸肩','shrug','农夫','farmer')) return [['trap-upper',1],['trap-mid',0.4]];
-          if (has('面拉','face pull','y字','y-raise','沉肩','scapular')) return [['trap-mid',0.8],['trap-lower',1],['trap-upper',0.3]];
-          return [['trap-mid',1],['trap-upper',0.5],['trap-lower',0.5]];
-        case '三角肌前束': return [['delt-front',1]];
-        case '三角肌中束': return [['delt-mid',1]];
-        case '三角肌后束': return [['delt-rear',1],['rotator',0.45]];
-        case '肱二头肌':
-          if (has('上斜','incline','拖拽','drag')) return [['biceps-long',1],['biceps-short',0.55],['brachialis',0.5]];
-          if (has('牧师','preacher','集中','concentration','蜘蛛','spider')) return [['biceps-short',1],['biceps-long',0.55],['brachialis',0.5]];
-          if (has('锤式','hammer')) return [['brachialis',1],['biceps-long',0.6],['biceps-short',0.6]];
-          return [['biceps-long',0.9],['biceps-short',0.9],['brachialis',0.55]];
-        case '肱三头肌':
-          if (has('过头','overhead','仰卧','skull','法式','french')) return [['triceps-long',1],['triceps-medial',0.55],['triceps-lateral',0.45]];
-          if (has('下压','pushdown','绳索','kickback','后踢')) return [['triceps-lateral',1],['triceps-medial',0.6],['triceps-long',0.45]];
-          if (has('窄距','close','反握','reverse')) return [['triceps-medial',1],['triceps-lateral',0.65],['triceps-long',0.5]];
-          return [['triceps-lateral',0.85],['triceps-medial',0.85],['triceps-long',0.6]];
-        case '前臂':
-          return has('反腕','reverse wrist','伸腕','反握弯举','reverse curl','zottman')
-            ? [['forearm-ext',1],['forearm-flex',0.4]] : [['forearm-flex',1],['forearm-ext',0.35]];
-        case '核心':
-          if (has('举腿','抬腿','leg raise','反向卷腹','reverse crunch','悬垂','hanging','收腹','剪刀腿','scissor','登山','mountain climber','空心','hollow'))
-            return [['abs-lower',1],['abs-upper',0.55],['transverse',0.6],['hipflexor',0.45]];
-          if (has('平板','plank','死虫','dead bug','真空','vacuum','鸟狗','bird dog','抗旋','pallof'))
-            return [['transverse',1],['abs-upper',0.55],['abs-lower',0.55]];
-          return [['abs-upper',1],['abs-lower',0.55],['transverse',0.5]];
-        case '腹斜肌': return [['obliques',1]];
-        case '下背': return [['erectors',1]];
-        case '髋屈肌': return [['hipflexor',1]];
-        case '臀大肌':
-          return has('单腿','single-leg','single leg','保加利亚','bulgarian')
-            ? [['glute-max',1],['glute-med',0.6]] : [['glute-max',1],['glute-med',0.3]];
-        case '外展肌': return [['glute-med',1],['glute-min',0.8]];
-        case '股四头肌': return [['quad-rectus',0.9],['quad-lateral',0.95],['quad-medial',0.9]];
-        case '腘绳肌': return [['ham-biceps',0.95],['ham-semi',0.95]];
-        case '内收肌': return [['adductors',1]];
-        case '小腿':
-          return has('坐姿','seated') ? [['soleus',1],['gastroc',0.45]] : [['gastroc',1],['soleus',0.6]];
-        case '胫骨前肌': return [['tibialis',1]];
-        case '颈部': return [['neck',1]];
-        default: return [];
-      }
-    }
     function exFatigueShares(ex) {
-      const out = {};
-      const mm = exMuscleMap(ex);
-      Object.entries(mm).forEach(([coarse, share]) => {
-        coarseToFineGroups(ex, coarse).forEach(([g, mult]) => {
-          const v = share * mult;
-          if (!out[g] || v > out[g]) out[g] = v;
-        });
-      });
-      return out;
+      return { ...exShareMap50(ex) };
     }
     function fatigueIntensity(user, ex, item) {
       if (ex.cat === 'mobility') return 0.8;
@@ -3814,7 +3772,7 @@
           const ex = user.exercises.find(e => e.id === item.exId);
           if (!ex || ex.cat === 'cardio') return;
           const typeCoef = isCompoundEx(ex) ? 1.0 : 0.7;
-          const inten = fatigueIntensity(user, ex, item);
+          const inten = fatigueIntensity(user, ex, item) * (c.mode === 'menstrual' ? 0.6 : 1);
           const shares = exFatigueShares(ex);
           Object.entries(shares).forEach(([g, share]) => {
             const units = item.sets * share * typeCoef * inten;
@@ -3870,7 +3828,7 @@
           if (share >= 0.55) load[g] = (load[g] || 0) + sets * share;
         });
       });
-      return Object.entries(load).filter(([, v]) => v >= 2).map(([g]) => g);
+      return Object.entries(load).filter(([, v]) => v >= 2).sort((a, b) => b[1] - a[1]).map(([g]) => g);
     }
     function renderFatigueBars(user) {
       const el = document.getElementById('weekFatigue');
@@ -4102,9 +4060,16 @@
     }
     // 今日推荐：按上次主训练轮换；今日已练或连练>=3天建议休息。柳的每日复位不算主训练。
     function getTodayRecommendation(user, checkins, todayKey) {
+      if (user.id === 'liu' && isPeriodDay(todayKey)) {
+        const trainedToday = (checkins || []).some(c => c && getCheckinDateKey(c) === todayKey && c.mode !== 'reset');
+        return { modeKey: 'menstrual', label: '生理期轻练', isRest: false, isMenstrual: true, lastModeKey: null, daysAgo: null,
+          reason: trainedToday
+            ? '今天已标记生理期且已打卡；还想动就做这套轻练活动度，不必加量。状态好也可按原计划，难受就休息。'
+            : '今天已标记生理期，推荐改走生理期轻练：拉伸活动度+温和核心+轻力量，负荷约平时 40–60%、不力竭。状态好可按原计划，腹痛加重/头晕/出血异常增多就停练休息。' };
+      }
       const cycle = ['posture','splitA','splitB','splitC','cardio','bodybuilding','bodybuildingB'];
       const labelOf = key => { const m = user.modes.find(x => x.key === key); return m ? m.label : key; };
-      const main = (checkins || []).filter(c => c && c.mode && c.mode !== 'reset')
+      const main = (checkins || []).filter(c => c && c.mode && c.mode !== 'reset' && c.mode !== 'menstrual')
         .map(c => ({ mode: c.mode, dateKey: getCheckinDateKey(c), ts: c.ts || 0 }))
         .sort((a, b) => (b.dateKey.localeCompare(a.dateKey)) || (b.ts - a.ts));
       if (!main.length) {
@@ -4196,6 +4161,16 @@
         (ex.cats || []).forEach(k => { catCover[k] = (catCover[k] || 0) + it.sets; });
         proGroupsOf(ex).forEach(g => proCover.add(g));
       });
+      const baseCover = {};
+      BASE_GROUPS.forEach(([k]) => { baseCover[k] = 0; });
+      agg.list.forEach(it => {
+        const ex = user.exercises.find(e => e.id === it.exId);
+        if (ex) baseGroupsOf(ex).forEach(k => { baseCover[k] += it.sets; });
+      });
+      const baseVals = BASE_GROUPS.map(([k]) => baseCover[k] || 0);
+      const baseMin = Math.min(...baseVals);
+      const baseMax = Math.max(...baseVals);
+      const baseCovered = baseVals.filter(v => v >= 5).length;
       const catsCovered = Object.keys(user.categories).filter(k => (catCover[k] || 0) >= 5).length;
       const catsTotal = Object.keys(user.categories).length;
       const postureSessions = all.filter(c => c && c.mode === 'posture').length;
@@ -4205,7 +4180,7 @@
         { id: 'streak_14', icon: '🔥', title: '双周连练', desc: '连续打卡 14 天', unlocked: streak.bestStreak >= 14, progress: `${Math.min(streak.bestStreak, 14)}/14 天` },
         { id: 'weeks_4', icon: '📆', title: '月月有练', desc: '连续 4 周每周至少练 2 天', unlocked: bestWeeks >= 4, progress: `${Math.min(bestWeeks, 4)}/4 周` },
         { id: 'weeks_12', icon: '🏅', title: '季度铁律', desc: '连续 12 周每周至少练 2 天', unlocked: bestWeeks >= 12, progress: `${Math.min(bestWeeks, 12)}/12 周` },
-        { id: 'cats_all', icon: '🧩', title: '部位全覆盖', desc: '每个大部位累计都达到 5 组', unlocked: catsCovered >= catsTotal, progress: `${catsCovered}/${catsTotal} 部位` },
+        { id: 'cats_all', icon: '🧩', title: '部位全覆盖', desc: '9 个部位每个累计都达到 5 组', unlocked: catsCovered >= catsTotal, progress: `${catsCovered}/${catsTotal} 部位` },
         { id: 'pro_20', icon: '🔬', title: '细分探索者', desc: '练到 20 个细分肌群', unlocked: proCover.size >= 20, progress: `${Math.min(proCover.size, 20)}/20 肌群` },
         { id: 'pro_all', icon: '🗺️', title: '肌群全图', desc: '练遍全部细分肌群', unlocked: proCover.size >= PRO_GROUPS.length, progress: `${proCover.size}/${PRO_GROUPS.length} 肌群` },
         { id: 'pr_10', icon: '🚀', title: '十度登顶', desc: '累计刷新 PR 10 次', unlocked: prCount >= 10, progress: `${Math.min(prCount, 10)}/10 次` },
@@ -4214,6 +4189,13 @@
         { id: 'posture_30', icon: '🌿', title: '体态养成', desc: '完成体态调整 30 次', unlocked: postureSessions >= 30, progress: `${Math.min(postureSessions, 30)}/30 次` },
         { id: 'sets_2000', icon: '🏔️', title: '两千组高山', desc: '总累计完成 2000 组', unlocked: agg.totalSets >= 2000, progress: `${Math.min(agg.totalSets, 2000)}/2000 组` },
         { id: 'ex_200', icon: '⚔️', title: '两百组专精', desc: '单动作累计满 200 组', unlocked: maxExSets >= 200, progress: `${Math.min(maxExSets, 200)}/200 组` }
+      );
+      // v1.9.6 徽章新增（单人）：打卡 25/50、12 大部位全覆盖、弱项补齐
+      defs.push(
+        { id: 'checkin_25', icon: '🎖️', title: '二十五次坚持', desc: '累计打卡 25 次', unlocked: all.length >= 25, progress: `${Math.min(all.length, 25)}/25 次` },
+        { id: 'checkin_50', icon: '🏵️', title: '五十次打卡', desc: '累计打卡 50 次', unlocked: all.length >= 50, progress: `${Math.min(all.length, 50)}/50 次` },
+        { id: 'cats12_all', icon: '🌐', title: '十二部位全覆盖', desc: '12 个大部位（9 肌肉部位+核心/有氧/拉伸）每个累计都达到 5 组', unlocked: baseCovered >= 12, progress: `${baseCovered}/12 部位` },
+        { id: 'weak_catchup', icon: '🌱', title: '弱项补齐', desc: '最弱大部位累计 20 组且不低于最强部位的 50%', unlocked: baseMin >= 20 && baseMax > 0 && baseMin >= baseMax * 0.5, progress: `最弱部位 ${Math.min(baseMin, 20)}/20 组` }
       );
       return defs;
     }
@@ -4320,6 +4302,25 @@
         return out;
       };
       return { youhu: clean(src.youhu), liu: clean(src.liu) };
+    }
+    /* v1.9.6 柳生理期标记：仅柳，日期键数组，整体红色标记；旧备份无此字段时为空 */
+    function sanitizePeriodDays(raw) {
+      if (!Array.isArray(raw)) return [];
+      const out = [];
+      raw.forEach(k => {
+        if (typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && !out.includes(k)) out.push(k);
+      });
+      return out.sort().slice(-400);
+    }
+    function isPeriodDay(dateKey) {
+      return Array.isArray(state.periodDays) && state.periodDays.includes(dateKey);
+    }
+    function togglePeriodDay(dateKey) {
+      const set = new Set(sanitizePeriodDays(state.periodDays));
+      if (set.has(dateKey)) set.delete(dateKey); else set.add(dateKey);
+      state.periodDays = Array.from(set).sort();
+      writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
+      return set.has(dateKey);
     }
     function parseRepRange(setsLabel) {
       const s = String(setsLabel || '');
@@ -4458,11 +4459,22 @@
           note: ''
         };
       });
+      // v1.9.6 生理期日期：柳标记的日期推荐改走生理期轻练（已打卡日不改）
+      if (user.id === 'liu') {
+        days.forEach(d => {
+          if (!d.done && isPeriodDay(d.dateKey)) {
+            d.modeKey = 'menstrual'; d.label = '生理期轻练'; d.tag = '生理期'; d.isRest = false; d.isPeriod = true;
+            d.note = '已标记生理期：轻练降强度，状态好可按原计划';
+          } else if (isPeriodDay(d.dateKey)) {
+            d.isPeriod = true;
+          }
+        });
+      }
       // v1.9.4 动态调整：按过去几天已练的细分疲劳避开未恢复部位
       const labels = Object.fromEntries(PRO_GROUPS);
       for (let i = 0; i < days.length; i++) {
         const d = days[i];
-        if (d.done || d.dateKey < todayKey || !d.modeKey || d.modeKey === 'cardio' || d.modeKey === 'reset') continue;
+        if (d.done || d.dateKey < todayKey || !d.modeKey || d.modeKey === 'cardio' || d.modeKey === 'reset' || d.modeKey === 'menstrual') continue;
         const mode = user.modes.find(m => m.key === d.modeKey);
         if (!mode) continue;
         const p = d.dateKey.split('-').map(n => parseInt(n,10));
@@ -4470,7 +4482,7 @@
         const fat = computeFatigue(user, atMs);
         const reds = modeMainFatigueGroups(user, mode).filter(g => { const f = fat.get(g); return f && f.status === 'red'; });
         if (!reds.length) continue;
-        const redNames = reds.map(g => labels[g] || g).join('、');
+        const redNames = reds.slice(0, 3).map(g => labels[g] || g).join('、') + (reds.length > 3 ? `等 ${reds.length} 处` : '');
         if (getPlanOverride(user.id, d.modeKey)) {
           d.note = `⚠ ${redNames}未恢复（手动计划未自动调整）`;
           continue;
@@ -5907,7 +5919,7 @@
           showToast('已暂停燃脂间歇计时');
         }
       }
-      if (leavingPage === 'bodymodel') disposeBodyPlayer('model');
+      if (leavingPage === 'bodymodel') stopBody50('model');
       // 详情返回来源页
       if (leavingPage === 'detail' && !opts.forceToTab && ['library','bodymodel','calendar'].includes(detailSrc)) {
         if (detailSrc === 'library') {
@@ -6485,7 +6497,8 @@
       document.getElementById('btnDetailBack').textContent =
         state.detailSource === 'library' ? '‹ 返回动作库'
         : (state.detailSource === 'bodymodel' ? '‹ 返回人体模型'
-        : (state.detailSource === 'calendar' ? '‹ 返回打卡日历' : '‹ 返回今日开练'));
+        : (state.detailSource === 'calendar' ? '‹ 返回打卡日历'
+        : (state.detailSource === 'recovery' ? '‹ 返回恢复' : '‹ 返回今日开练')));
       document.getElementById('detailHeaderTitle').textContent = ex.name;
       updateDetailRestButton();
       document.getElementById('detailStepper').classList.toggle('hidden', state.detailSource !== 'library');
@@ -6506,7 +6519,10 @@
         ? getItemSetsLabel({ ...detailSlot, setCount: getModeSetCount(detailMode, detailSlot, ex) }, ex)
         : getItemSetsLabel(null, ex);
       document.getElementById('detailRest').textContent = getItemRestLabel(detailSlot, ex);
-      document.getElementById('detailMuscles').textContent = ex.muscles;
+      const top50 = Object.entries(exShareMap50(ex)).filter(([, sh]) => sh >= 0.35).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      document.getElementById('detailMuscles').textContent = top50.length
+        ? top50.map(([k, sh]) => `${(REGION_BY_KEY[k] || {}).name || k} ${Math.round(sh * 100)}%`).join(' / ')
+        : ex.muscles;
       document.getElementById('detailTags').innerHTML = ex.tags.map(t => `<span class="target-tag">${escapeHtml(t)}</span>`).join('');
       document.getElementById('detailCue').textContent = ex.cue;
       document.getElementById('detailAntiError').textContent = ex.antiError;
@@ -6516,6 +6532,8 @@
     }
 
     function openDetailPage(exId, source, opts = {}) {
+      if (source === 'recovery') stopBody50('recovery');
+      if (source === 'bodymodel') stopBody50('model');
       if (!document.getElementById('mediaLightbox').classList.contains('hidden')) closeMediaLightbox();
       state.detailExId = exId;
       state.detailSource = source;
@@ -6584,9 +6602,10 @@
         const rec = getTodayRecommendation(user, state.checkins[user.id] || [], toDateKey(nowD.getFullYear(), nowD.getMonth(), nowD.getDate()));
         recEl.classList.remove('hidden');
         recEl.classList.toggle('is-rest', !!rec.isRest);
+        recEl.classList.toggle('is-menstrual', !!rec.isMenstrual);
         recEl.innerHTML = `
           <div class="today-rec-main">
-            <div class="today-rec-kicker">今日推荐</div>
+            <div class="today-rec-kicker">${rec.isMenstrual ? '今日推荐 · 生理期' : '今日推荐'}</div>
             <div class="today-rec-title">${escapeHtml(rec.label)}</div>
             <div class="today-rec-reason">${escapeHtml(rec.reason)}</div>
           </div>
@@ -6608,7 +6627,7 @@
       if (!listEl) return;
       const modes = getAllModes(user);
       listEl.innerHTML = modes.map(m => {
-        const variantCls = m.isCardio ? 'is-cardio' : (m.isAlt ? 'is-alt' : (m.isCustom ? 'is-custom' : ''));
+        const variantCls = m.isMenstrual ? 'is-menstrual' : (m.isCardio ? 'is-cardio' : (m.isAlt ? 'is-alt' : (m.isCustom ? 'is-custom' : '')));
         const fillVariant = m.isCardio ? 'cardio' : (m.isAlt ? 'alt' : '');
         const subText = m.isCardio ? `${getCardioPlan(user.id).length} 动作自由编排 · 语音跟练` : m.sub;
         const { done, total } = getModeProgress(user, m);
@@ -6908,10 +6927,12 @@
       saveCardioPlan(user.id, next);
     }
     function editorDefaultSetCount(ex) {
+      if (state.editorKind === 'mode' && state.editingModeKey === 'menstrual') return 2;
       return state.editorKind === 'cardio' ? 3 : (ex.setCount || 3);
     }
     function renderCardioEditorPage() {
       const user = getUser();
+      if (user.id !== 'liu' && state.editorMethod === 'menstrual') { state.editorMethod = 'pro'; state.editorCat = null; }
       const { isCustom, isMode, mode, maxSlots, minSlots, plan } = getEditorPlanState(user);
       const customPlan = isCustom ? getCustomPlanById(user.id, state.editingCustomPlanId) : null;
       const planLabel = isCustom ? (customPlan ? customPlan.name : '自定义计划')
@@ -7003,7 +7024,7 @@
           <span class="ed-add-pill">+ 添加</span>
         </button>`;
       const methodRowHtml = '<div class="ed-cat-scroll" role="tablist" aria-label="分类方法">' +
-        LIB_METHODS.map(m => `<button class="ed-cat-chip${state.editorMethod === m.key ? ' on' : ''}" data-ed-method="${m.key}" type="button">${m.label}</button>`).join('') + '</div>';
+        libMethodsFor(user).map(m => `<button class="ed-cat-chip${state.editorMethod === m.key ? ' on' : ''}" data-ed-method="${m.key}" type="button">${m.label}</button>`).join('') + '</div>';
       if (query) {
         const items = user.exercises.filter(ex => matchExerciseQuery(ex, query)).slice(0, 100);
         poolEl.innerHTML = methodRowHtml + (items.length
@@ -7139,10 +7160,11 @@
        ========================================================================= */
     function renderLibraryTab() {
       const user = getUser();
+      if (user.id !== 'liu' && state.libraryMethod === 'menstrual') { state.libraryMethod = 'pro'; state.libraryCat = null; }
       updateHeader();
       const methodRow = document.getElementById('libMethodRow');
       if (methodRow) {
-        methodRow.innerHTML = LIB_METHODS.map(m =>
+        methodRow.innerHTML = libMethodsFor(user).map(m =>
           `<button class="lib-method-btn${state.libraryMethod === m.key ? ' on' : ''}" data-lib-method="${m.key}" type="button">${m.label}</button>`).join('');
         methodRow.querySelectorAll('[data-lib-method]').forEach(b => b.onclick = () => {
           state.libraryMethod = b.dataset.libMethod;
@@ -7162,7 +7184,10 @@
         wrap.innerHTML = items.length ? items.map(ex => libItemHtml(ex)).join('') : `<div class="lib-empty">没有找到相关动作</div>`;
       } else if (!state.libraryCat) {
         const groups = getLibraryGroups(user, state.libraryMethod);
-        wrap.innerHTML = '<div class="lib-cat-grid">' + groups.map(g =>
+        const menNote = state.libraryMethod === 'menstrual'
+          ? '<div class="lib-note">柳生理期动作库共 293 个（682 个逐个筛过）：拉伸活动度、温和核心、轻力量与低冲击有氧。经期运动总体安全、规律运动还可能减轻经痛，不必一律停练；这份清单是偏保守的舒适向筛选，不适时优先从这里选，负荷约平时 40–60%、RPE 4–6、不力竭不憋气。状态好可按原计划；腹痛加重、头晕恶心或出血异常增多时停练，持续异常就医。</div>'
+          : '';
+        wrap.innerHTML = menNote + '<div class="lib-cat-grid">' + groups.map(g =>
           `<button class="lib-cat-card" data-lib-cat="${escapeHtml(g.key)}" type="button"><div class="lib-cat-name">${escapeHtml(g.label)}</div><div class="lib-cat-count">${g.items.length} 个动作 ›</div></button>`
         ).join('') + '</div>';
         wrap.querySelectorAll('[data-lib-cat]').forEach(b => b.onclick = () => {
@@ -7184,7 +7209,7 @@
       wrap.querySelectorAll('[data-lib-ex]').forEach(btn => btn.addEventListener('click', () => openDetailPage(btn.dataset.libEx, 'library')));
     }
     function libItemHtml(ex) {
-      return `<button data-lib-ex="${ex.id}" class="lib-item" type="button">${thumbHtml(ex)}<div class="lib-body"><div class="lib-name">${escapeHtml(ex.name)}</div><div class="lib-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)} · ${escapeHtml(ex.catLabels.join('/'))}</div><div class="lib-tags">${ex.tags.slice(0, 3).map(t => `<span class="lib-tag">${escapeHtml(t)}</span>`).join('')}</div></div><span class="lib-arrow">›</span></button>`;
+      return `<button data-lib-ex="${ex.id}" class="lib-item" type="button">${thumbHtml(ex)}<div class="lib-body"><div class="lib-name">${escapeHtml(ex.name)}</div><div class="lib-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)} · ${escapeHtml(ex.catLabels.join('/'))}</div><div class="lib-tags">${(getUser().id === 'liu' && isMenstrualEx(ex)) ? '<span class="lib-tag" style="color:#dc2626;background:#fef2f2">生理期可练</span>' : ''}${ex.tags.slice(0, 3).map(t => `<span class="lib-tag">${escapeHtml(t)}</span>`).join('')}</div></div><span class="lib-arrow">›</span></button>`;
     }
     /* =========================================================================
        8. TAB 3: 设置菜单 & 3 个整页子界面
@@ -7287,7 +7312,8 @@
           planOverrides: state.planOverrides,
           hiitSettings: state.hiitSettings,
           prefs: state.prefs,
-          unlockedBadges: state.unlockedBadges
+          unlockedBadges: state.unlockedBadges,
+          periodDays: sanitizePeriodDays(state.periodDays)
         }
       };
       return JSON.stringify(payload, null, 2);
@@ -7419,6 +7445,8 @@
       if (d.prefs && typeof d.prefs === 'object') state.prefs = normalized.prefs;
       writeJSON(STORAGE_KEYS.PREFS, state.prefs);
       // 旧备份若含已移除模块字段直接忽略；unlockedBadges 可选，缺失时按打卡历史回溯解锁
+      state.periodDays = sanitizePeriodDays(d.periodDays);
+      writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
       state.unlockedBadges = normalized.unlockedBadges;
       writeJSON(STORAGE_KEYS.UNLOCKED_BADGES, state.unlockedBadges);
       ensureUserBuckets('youhu');
@@ -7474,175 +7502,186 @@
       window.scrollTo(0, 0);
     }
 
-    /* ===== v1.9.5: 3D 人体（恢复疲劳着色 / 人体模型点肌群） =====
-       候选0 TalktoFit 男女模型 360° 可缩放、不点击自动慢速旋转；
-       22 粗肌群面片映射 39 细分肌群；浅色背景红黄绿不变、其余灰加深，深色背景不改。 */
-    const COARSE_TO_FINE = {
-      'Quads':['quad-rectus','quad-lateral','quad-medial'],
-      'Glutes':['glute-max','glute-med','glute-min'],
-      'Adductors':['adductors'],
-      'Hamstrings':['ham-biceps','ham-semi'],
-      'Lower Back':['erectors'],
-      'Core':['abs-upper','abs-lower','transverse'],
-      'Upper Back':['midback'],
-      'Forearms':['forearm-flex','forearm-ext'],
-      'Traps':['trap-upper','trap-mid','trap-lower'],
-      'Front Delts':['delt-front'],
-      'Triceps':['triceps-long','triceps-lateral','triceps-medial'],
-      'Side Delts':['delt-mid'],
-      'Hip Flexors':['hipflexor'],
-      'Biceps':['biceps-long','biceps-short','brachialis'],
-      'Calves':['gastroc','soleus'],
-      'Abductors':['glute-med','glute-min'],
-      'Obliques':['obliques'],
-      'Rear Delts':['delt-rear','rotator'],
-      'Tibialis':['tibialis'],
-      'Chest':['chest-upper','chest-mid','chest-lower'],
-      'Lats':['lats'],
-      'Neck':['neck']
-    };
-    const bodyPlayers = { recovery: null, model: null };
-    const bodyRegionMaskCache = {};
-    function bodyRegionMask(sex) {
-      if (bodyRegionMaskCache[sex]) return bodyRegionMaskCache[sex];
-      const b64 = (window.BODY_REGIONS || {})[sex] || '';
-      const bin = atob(b64);
-      const buf = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-      const mask = new Uint32Array(buf.buffer);
-      bodyRegionMaskCache[sex] = mask;
-      return mask;
+    /* ===== v1.9.6: 升级版 50 肌群人体（恢复红黄绿 / 人体模型点选出动作） =====
+       男女几何懒加载（data/muscle50-male.js / muscle50-female.js），引擎 js/muscle50-engine.js；
+       左右合并：状态纹理 side:0 双侧同色，点选只认肌群不分左右。
+       恢复页 heat 模式 50 区全选着色（红>=70避开/黄35-70轻练/绿<35已恢复），
+       当前查看肌群走 hover 通道高亮；人体模型页 fiber 模式单选高亮。 */
+    const body50Views = { recovery: null, model: null };
+    const _model50Loading = {};
+    function loadModel50(sex) {
+      if (window.MUSCLE50_MODELS && window.MUSCLE50_MODELS[sex]) return Promise.resolve(window.MUSCLE50_MODELS[sex]);
+      if (_model50Loading[sex]) return _model50Loading[sex];
+      _model50Loading[sex] = new Promise(resolve => {
+        const sc = document.createElement('script');
+        sc.src = 'data/muscle50-' + sex + '.js';
+        sc.onload = () => resolve((window.MUSCLE50_MODELS || {})[sex] || null);
+        sc.onerror = () => resolve(null);
+        document.head.appendChild(sc);
+      });
+      return _model50Loading[sex];
     }
-    function coarseFatiguePct(fat, coarse) {
-      const fines = COARSE_TO_FINE[coarse] || [];
-      let mx = 0;
-      fines.forEach(g => { const f = fat.get(g); if (f && f.pct > mx) mx = f.pct; });
-      return mx;
-    }
-    function disposeBodyPlayer(kind) {
-      const bp = bodyPlayers[kind];
-      if (bp) {
-        if (bp.idleTimer) clearTimeout(bp.idleTimer);
-        try { bp.player.dispose(); } catch (e) {}
-        bodyPlayers[kind] = null;
+    function stopBody50(kind) {
+      const v = body50Views[kind];
+      if (v) {
+        if (v.raf) cancelAnimationFrame(v.raf);
+        if (v.idleTimer) clearTimeout(v.idleTimer);
+        if (v.cleanup) v.cleanup();
+        try { v.engine.dispose(); } catch (e) {}
+        body50Views[kind] = null;
       }
     }
-    // colors: {coarseName: [r,g,b,strength]}；未覆盖部位灰色（浅色加深/深色原样）
-    function paintBodyPlayer(bp, colors, selectedCoarse) {
-      const player = bp.player;
-      if (!player.loaded) return;
-      const dark = document.documentElement.dataset.theme === 'dark';
-      const gray = dark ? [0.80, 0.80, 0.83] : [0.42, 0.46, 0.52];
-      const names = (window.BODY_REGIONS || {}).names || [];
-      const mask = bodyRegionMask(bp.sex);
-      const skin = player.loaded.skin;
-      const geo = player.loaded.body;
-      const paintAttr = geo.getAttribute('paint');
-      let colorAttr = geo.getAttribute('paintColor');
-      if (!colorAttr) {
-        const Ctor = paintAttr.constructor;
-        colorAttr = new Ctor(new Float32Array(paintAttr.count * 3), 3);
-        geo.setAttribute('paintColor', colorAttr);
-        const mesh = player.loaded.group.children[0];
-        if (mesh && mesh.material) {
-          mesh.material.onBeforeCompile = sh => {
-            sh.vertexShader = sh.vertexShader
-              .replace('#include <common>', '#include <common>\nattribute float paint;\nattribute vec3 paintColor;\nvarying float vPaint;\nvarying vec3 vPaintColor;')
-              .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaint = paint;\nvPaintColor = paintColor;');
-            sh.fragmentShader = sh.fragmentShader
-              .replace('#include <common>', '#include <common>\nvarying float vPaint;\nvarying vec3 vPaintColor;')
-              .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vPaintColor, vPaint);');
-          };
-          mesh.material.needsUpdate = true;
-        }
-      }
-      const weld = skin.weld;
-      for (let u = 0; u < weld.length; u++) {
-        const m = mask[weld[u]] || 0;
-        let best = null;
-        for (let i = 0; i < names.length; i++) {
-          if (!(m & (1 << i))) continue;
-          const c = colors[names[i]];
-          if (!c) continue;
-          if (!best || c[3] > best[3] || (selectedCoarse === names[i])) best = c;
-        }
-        if (best) {
-          colorAttr.setXYZ(u, best[0], best[1], best[2]);
-          paintAttr.setX(u, Math.min(1, best[3]));
-        } else {
-          colorAttr.setXYZ(u, gray[0], gray[1], gray[2]);
-          paintAttr.setX(u, dark ? 0.55 : 0.72);
-        }
-      }
-      colorAttr.needsUpdate = true;
-      paintAttr.needsUpdate = true;
-      player.wake();
-    }
-    async function mountBodyPlayer(kind, canvasId, onPickCoarse) {
+    // kind: 'recovery'|'model'; getState(): {selected:[{id,side,level}], hover:{id,side}|null, modeIdx}
+    async function mountBody50(kind, canvasId, onPickRegion, getState) {
       const user = getUser();
       const canvas = document.getElementById(canvasId);
-      if (!canvas || !window.ExercisePlayer) return null;
-      const existing = bodyPlayers[kind];
-      if (existing && existing.sex === user.sex && existing.canvas === canvas && existing.player.loaded) {
-        existing.onPickCoarse = onPickCoarse;
+      if (!canvas || !window.__MM_ENGINE__) return null;
+      const existing = body50Views[kind];
+      if (existing && existing.sex === user.sex && existing.canvas === canvas) {
+        existing.onPickRegion = onPickRegion;
+        existing.getState = getState;
+        existing.refreshState();
         return existing;
       }
-      disposeBodyPlayer(kind);
-      const dark = document.documentElement.dataset.theme === 'dark';
-      const player = new window.ExercisePlayer(canvas, {
-        data: 'data/ttf',
-        background: dark ? 0x101014 : 0xeef2f6,
-        onMuscle: (region, tri) => {
-          const bp = bodyPlayers[kind];
-          if (!bp || !bp.onPickCoarse || tri === undefined || !player.loaded) return;
-          const tris = player.loaded.skin.triangles;
-          const mask = bodyRegionMask(bp.sex);
-          const names = (window.BODY_REGIONS || {}).names || [];
-          const votes = {};
-          for (let k = 0; k < 3; k++) {
-            const m = mask[tris[tri * 3 + k]] || 0;
-            for (let i = 0; i < names.length; i++) if (m & (1 << i)) votes[names[i]] = (votes[names[i]] || 0) + 1;
-          }
-          const coarse = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
-          if (coarse) bp.onPickCoarse(coarse[0]);
+      stopBody50(kind);
+      const model = await loadModel50(user.sex);
+      // 加载期间用户可能已切页/切成员：以当前页面为准，过期挂载直接放弃
+      if (!model || getUser().sex !== user.sex || !document.getElementById(canvasId)) return null;
+      if (kind === 'recovery' && state.activeTab !== 'recovery') return null;
+      if (kind === 'model' && state.activeSubpage !== 'bodymodel') return null;
+      const engine = window.__MM_ENGINE__.createEngine(canvas, REGIONS50, { [user.sex]: model });
+      if (!engine) return null;
+      const view = {
+        engine, sex: user.sex, canvas, onPickRegion, getState,
+        cam: { yaw: 0.35, pitch: 0.04, zoom: 1, panX: 0, panY: 0, pivotY: null },
+        raf: 0, idleTimer: null, lastInteract: 0, hasSel: false, cleanup: null,
+        refreshState() {
+          const st = this.getState();
+          this.hasSel = this.engine.uploadStateTexture(st.selected || [], st.hover || null);
+          this.modeIdx = st.modeIdx;
         }
-      });
-      const bp = { player, sex: user.sex, canvas, onPickCoarse, idleTimer: null };
-      bodyPlayers[kind] = bp;
-      try {
-        await player.load('bodyweight-squat', user.sex, []);
-      } catch (e) { return bp; }
-      if (bodyPlayers[kind] !== bp) return bp;
-      player.speed = 0;
-      player.seek(0);
-      player.play();
-      player.controls.autoRotate = true;
-      player.controls.autoRotateSpeed = 1.1;
-      try {
-        player.look(player.view({ center: [0, user.sex === 'female' ? 0.85 : 0.9, 0], from: [0.38, 0.14, 1], height: 2.05, width: 0.85 }));
-      } catch (e) {}
-      const rearm = () => {
-        if (bp.idleTimer) clearTimeout(bp.idleTimer);
-        bp.idleTimer = setTimeout(() => { player.controls.autoRotate = true; player.wake(); }, 3000);
       };
-      canvas.addEventListener('pointerup', rearm);
-      canvas.addEventListener('wheel', rearm, { passive: true });
-      player.wake();
-      return bp;
+      body50Views[kind] = view;
+      view.refreshState();
+      const resize = () => {
+        const r = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.round(r.width * dpr));
+        const h = Math.max(1, Math.round(r.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w; canvas.height = h;
+          engine.markPickDirty();
+        }
+      };
+      resize();
+      // 手势：单指旋转（带轻惯性）、双指缩放+平移、轻点选肌群；3 秒不操作自动慢速旋转
+      const pointers = new Map();
+      let downAt = 0, downX = 0, downY = 0, moved = 0, velYaw = 0, lastT = 0, pinchDist = 0;
+      const interact = () => { view.lastInteract = Date.now(); };
+      const onDown = e => {
+        canvas.setPointerCapture && e.pointerId !== undefined && canvas.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) { downAt = Date.now(); downX = e.clientX; downY = e.clientY; moved = 0; velYaw = 0; }
+        if (pointers.size === 2) {
+          const pts = [...pointers.values()];
+          pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+        interact();
+      };
+      const onMove = e => {
+        if (!pointers.has(e.pointerId)) return;
+        const prev = pointers.get(e.pointerId);
+        const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        moved += Math.abs(dx) + Math.abs(dy);
+        if (pointers.size === 1) {
+          view.cam.yaw += dx * 0.008;
+          view.cam.pitch = Math.max(-1.1, Math.min(1.1, view.cam.pitch + dy * 0.005));
+          velYaw = dx * 0.008;
+        } else if (pointers.size === 2) {
+          const pts = [...pointers.values()];
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (pinchDist > 0 && dist > 0) {
+            view.cam.zoom = Math.max(0.7, Math.min(3.2, view.cam.zoom * dist / pinchDist));
+          }
+          pinchDist = dist;
+          view.cam.panX += dx * 0.0012;
+          view.cam.panY -= dy * 0.0012;
+        }
+        interact();
+      };
+      const onUp = e => {
+        const wasSingle = pointers.size === 1;
+        pointers.delete(e.pointerId);
+        interact();
+        if (wasSingle && Date.now() - downAt < 360 && moved < 9 &&
+            Math.hypot(e.clientX - downX, e.clientY - downY) < 9) {
+          const hit = engine.pickAt(view.sex, view.cam, e.clientX, e.clientY);
+          if (hit && hit.id >= 1 && hit.id <= 50 && view.onPickRegion) {
+            const region = REGION_BY_ID[hit.id];
+            if (region) view.onPickRegion(region.key);
+          }
+        }
+      };
+      const onWheel = e => {
+        e.preventDefault();
+        view.cam.zoom = Math.max(0.7, Math.min(3.2, view.cam.zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+        interact();
+      };
+      canvas.addEventListener('pointerdown', onDown);
+      canvas.addEventListener('pointermove', onMove);
+      canvas.addEventListener('pointerup', onUp);
+      canvas.addEventListener('pointercancel', onUp);
+      canvas.addEventListener('wheel', onWheel, { passive: false });
+      view.cleanup = () => {
+        canvas.removeEventListener('pointerdown', onDown);
+        canvas.removeEventListener('pointermove', onMove);
+        canvas.removeEventListener('pointerup', onUp);
+        canvas.removeEventListener('pointercancel', onUp);
+        canvas.removeEventListener('wheel', onWheel);
+      };
+      const loop = t => {
+        if (body50Views[kind] !== view) return;
+        resize();
+        if (pointers.size === 0) {
+          if (Math.abs(velYaw) > 0.0004) { view.cam.yaw += velYaw; velYaw *= 0.94; }
+          else if (Date.now() - view.lastInteract > 3000) view.cam.yaw += 0.0035;
+        }
+        engine.renderMain(view.sex, view.cam, {
+          hasSel: view.hasSel,
+          modeIdx: view.modeIdx || 0,
+          showLines: true,
+          dark: document.documentElement.dataset.theme === 'dark',
+          time: t / 1000
+        });
+        view.raf = requestAnimationFrame(loop);
+      };
+      view.raf = requestAnimationFrame(loop);
+      return view;
     }
-    function fatigueColors(fat, selectedCoarse) {
-      const colors = {};
-      Object.keys(COARSE_TO_FINE).forEach(coarse => {
-        const pct = coarseFatiguePct(fat, coarse);
-        const rgb = pct >= 70 ? [0.86, 0.15, 0.15] : (pct >= 35 ? [0.96, 0.62, 0.04] : [0.20, 0.78, 0.36]);
-        colors[coarse] = [...rgb, coarse === selectedCoarse ? 1 : 0.88];
-      });
-      return colors;
+    function regionExercises(key, minShare) {
+      const user = getUser();
+      return user.exercises
+        .map(ex => ({ ex, share: exShareMap50(ex)[key] || 0 }))
+        .filter(it => it.share >= (minShare || 0.3))
+        .sort((a, b) => b.share - a.share);
+    }
+    function modelExRowsHtml(items, attr) {
+      return items.length ? items.map(({ ex, share }) => `
+        <button class="model-ex-row" ${attr}="${ex.id}" type="button">
+          ${thumbHtml(ex, true)}
+          <span style="min-width:0;flex:1;">
+            <span class="editor-name" style="display:block;">${escapeHtml(ex.name)}</span>
+            <span class="editor-sub" style="display:block;">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)}</span>
+          </span>
+          <span class="share-track"><span class="share-fill" style="width:${Math.round(share * 100)}%"></span></span>
+          <span class="mono" style="font-size:12.5px;font-weight:800;color:var(--primary);white-space:nowrap;">${Math.round(share * 100)}%</span>
+        </button>`).join('')
+        : '<div class="lib-empty">暂无对应动作</div>';
     }
 
-    /* ===== v1.9.5: 恢复页 3D 人体 ===== */
+    /* ===== v1.9.6: 恢复页 50 肌群红黄绿 ===== */
     let recSelectedGroup = null;
-    let recSelectedCoarse = null;
     function renderRecoveryPage() {
       const user = getUser();
       const fat = computeFatigue(user);
@@ -7661,9 +7700,16 @@
       const baseH = FATIGUE_BASE_H[sel.group] || 48;
       const advice = sel.status === 'red' ? '疲劳未恢复，今天避开针对该肌群的训练' : (sel.status === 'yellow' ? '恢复中，可轻练（减组数/减重量），别练到力竭' : '已恢复，可正常训练');
       const recAt = sel.status === 'green' ? '已恢复' : formatRecoverAt(fatigueRecoverAt(user, sel.group));
+      const selRegion = REGION_BY_KEY[sel.group] || {};
+      const selItems = regionExercises(sel.group, 0.35).slice(0, 8);
       document.getElementById('recDetail').innerHTML =
         `<strong>${escapeHtml(sel.label)}</strong> · 疲劳 ${sel.pct}% · 已恢复约 ${recoveredPct}%<br/>` +
-        `基准恢复期约 ${baseH} 小时（练满口径，按疲劳缩放）· 预计恢复时刻：${recAt}<br/>${advice}`;
+        `基准恢复期约 ${baseH} 小时（练满口径，按疲劳缩放）· 预计恢复时刻：${recAt}<br/>${advice}` +
+        (selRegion.action ? `<br/>功能：${escapeHtml(selRegion.action)}` : '') +
+        `<div class="mini-label" style="margin-top:8px;">练${escapeHtml(sel.label)}的动作（发力从高到低，点进详情）</div>` +
+        `<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">${modelExRowsHtml(selItems, 'data-rec-ex')}</div>`;
+      document.querySelectorAll('[data-rec-ex]').forEach(b => b.addEventListener('click', () =>
+        openDetailPage(b.dataset.recEx, 'recovery')));
       const listEl = document.getElementById('recList');
       listEl.innerHTML = all.map(v => `
         <button class="rec-row${v.group === recSelectedGroup ? ' sel' : ''}" type="button" data-rec-row="${v.group}">
@@ -7674,62 +7720,60 @@
       listEl.querySelectorAll('[data-rec-row]').forEach(el => {
         el.addEventListener('click', () => { recSelectedGroup = el.dataset.recRow; renderRecoveryPage(); });
       });
-      mountBodyPlayer('recovery', 'recCanvas', coarse => {
-        recSelectedCoarse = coarse;
-        const fines = COARSE_TO_FINE[coarse] || [];
-        recSelectedGroup = fines.slice().sort((a, b) => ((fat.get(b) || {}).pct || 0) - ((fat.get(a) || {}).pct || 0))[0] || recSelectedGroup;
+      const levelOf = pct => pct >= 70 ? 1 : (pct >= 35 ? 2 : 3);
+      mountBody50('recovery', 'recCanvas', key => {
+        recSelectedGroup = key;
         renderRecoveryPage();
-      }).then(bp => { if (bp) paintBodyPlayer(bp, fatigueColors(fat, recSelectedCoarse), recSelectedCoarse); });
+      }, () => ({
+        modeIdx: 3,
+        selected: REGIONS50.map(r => {
+          const f = fat.get(r.key);
+          return { id: r.id, side: 0, level: levelOf(f ? f.pct : 0) };
+        }),
+        hover: (REGION_BY_KEY[recSelectedGroup] || {}).id
+          ? { id: REGION_BY_KEY[recSelectedGroup].id, side: 0 } : null
+      }));
+      observeThumbs(document.getElementById('recDetail'));
     }
 
-    /* ===== v1.9.5: 人体模型（点肌群出动作，发力高到低） ===== */
-    let modelSelectedCoarse = 'Chest';
+    /* ===== v1.9.6: 人体模型（点 50 肌群出动作，发力高到低） ===== */
     let modelSelectedFine = 'chest-mid';
     function renderBodyModelPage() {
       const user = getUser();
       const labels = Object.fromEntries(PRO_GROUPS);
-      const fines = COARSE_TO_FINE[modelSelectedCoarse] || [];
-      if (!fines.includes(modelSelectedFine)) modelSelectedFine = fines[0];
+      if (!labels[modelSelectedFine]) modelSelectedFine = 'chest-mid';
+      const selRegion = REGION_BY_KEY[modelSelectedFine] || {};
       const chipsEl = document.getElementById('modelFineChips');
-      chipsEl.innerHTML = fines.map(g =>
-        `<button class="fine-chip${g === modelSelectedFine ? ' on' : ''}" data-model-fine="${g}" type="button">${escapeHtml(labels[g] || g)}</button>`).join('');
+      chipsEl.innerHTML = PRO_GROUPS.map(([g, label]) =>
+        `<button class="fine-chip${g === modelSelectedFine ? ' on' : ''}" data-model-fine="${g}" type="button">${escapeHtml(label)}</button>`).join('');
       chipsEl.querySelectorAll('[data-model-fine]').forEach(b => b.addEventListener('click', () => {
         modelSelectedFine = b.dataset.modelFine;
         renderBodyModelPage();
       }));
-      const items = user.exercises
-        .map(ex => ({ ex, share: exFatigueShares(ex)[modelSelectedFine] || 0 }))
-        .filter(it => it.share >= 0.3)
-        .sort((a, b) => b.share - a.share);
+      const infoEl = document.getElementById('modelInfo');
+      if (infoEl) {
+        infoEl.innerHTML = `<strong>${escapeHtml(selRegion.name || modelSelectedFine)}</strong>` +
+          (selRegion.group ? ` · ${escapeHtml(selRegion.group)}` : '') +
+          (selRegion.desc ? `<br/>${escapeHtml(selRegion.desc)}` : '') +
+          (selRegion.origin ? `<br/>起点：${escapeHtml(selRegion.origin)} · 止点：${escapeHtml(selRegion.insertion || '')}` : '') +
+          (selRegion.action ? `<br/>功能：${escapeHtml(selRegion.action)}` : '');
+      }
+      const items = regionExercises(modelSelectedFine, 0.3);
       document.getElementById('modelExHead').textContent =
         `${labels[modelSelectedFine] || modelSelectedFine} · ${items.length} 个动作（发力从高到低）`;
       const listEl = document.getElementById('modelExList');
-      listEl.innerHTML = items.length ? items.map(({ ex, share }) => `
-        <button class="model-ex-row" data-model-ex="${ex.id}" type="button">
-          ${thumbHtml(ex, true)}
-          <span style="min-width:0;flex:1;">
-            <span class="editor-name" style="display:block;">${escapeHtml(ex.name)}</span>
-            <span class="editor-sub" style="display:block;">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)}</span>
-          </span>
-          <span class="share-track"><span class="share-fill" style="width:${Math.round(share * 100)}%"></span></span>
-          <span class="mono" style="font-size:12.5px;font-weight:800;color:var(--primary);white-space:nowrap;">${Math.round(share * 100)}%</span>
-        </button>`).join('')
-        : '<div class="lib-empty">暂无对应动作</div>';
+      listEl.innerHTML = modelExRowsHtml(items, 'data-model-ex');
       observeThumbs(listEl);
       listEl.querySelectorAll('[data-model-ex]').forEach(b => b.addEventListener('click', () =>
         openDetailPage(b.dataset.modelEx, 'bodymodel')));
-      mountBodyPlayer('model', 'modelCanvas', coarse => {
-        modelSelectedCoarse = coarse;
-        modelSelectedFine = (COARSE_TO_FINE[coarse] || [])[0];
+      mountBody50('model', 'modelCanvas', key => {
+        modelSelectedFine = key;
         renderBodyModelPage();
-      }).then(bp => {
-        if (!bp) return;
-        const colors = {};
-        Object.keys(COARSE_TO_FINE).forEach(c => {
-          colors[c] = c === modelSelectedCoarse ? [0.86, 0.15, 0.15, 1] : [0.55, 0.60, 0.66, 0.45];
-        });
-        paintBodyPlayer(bp, colors, modelSelectedCoarse);
-      });
+      }, () => ({
+        modeIdx: 0,
+        selected: selRegion.id ? [{ id: selRegion.id, side: 0, level: 0 }] : [],
+        hover: null
+      }));
     }
 
     /* ===== v1.9.5: 侧边栏 / 头像 / 外观 ===== */
@@ -7742,15 +7786,7 @@
       const db = document.getElementById('themeDarkBtn');
       if (lb) lb.classList.toggle('on', theme === 'light');
       if (db) db.classList.toggle('on', theme === 'dark');
-      // 3D 背景跟随深浅
-      ['recovery', 'model'].forEach(kind => {
-        const bp = bodyPlayers[kind];
-        if (bp && bp.player.loaded) {
-          bp.player.setColors(0xff5a2e, theme === 'dark' ? 0x101014 : 0xeef2f6);
-          if (kind === 'recovery' && state.activeTab === 'recovery') renderRecoveryPage();
-          if (kind === 'model' && state.activeSubpage === 'bodymodel') renderBodyModelPage();
-        }
-      });
+      // 50 肌群人体引擎每帧读 data-theme，深浅切换自动跟随，无需重绘
     }
     function setTheme(theme) {
       state.prefs.theme = theme;
@@ -7776,6 +7812,8 @@
       renderAvatar();
       applyTheme();
       const ms = computeMilestones(user);
+      const modelVal = document.getElementById('sideModelVal');
+      if (modelVal) modelVal.textContent = `${PRO_GROUPS.length} 肌群`;
       const badgeVal = document.getElementById('sideBadgeVal');
       if (badgeVal) badgeVal.textContent = `${ms.filter(m => m.unlocked).length}/${ms.length}`;
       const plansVal = document.getElementById('sidePlansVal');
@@ -7798,7 +7836,7 @@
     }
     function openSidebarPage(pageId) {
       closeSidebar();
-      disposeBodyPlayer('recovery');
+      stopBody50('recovery');
       state.fromSidebar = pageId;
       if (pageId === 'calendar') renderCalendarPage();
       else if (pageId === 'bodymodel') renderBodyModelPage();
@@ -7901,11 +7939,11 @@
       const badge = document.getElementById('weekPlanBadge');
       if (badge) badge.textContent = `本周已打卡 ${doneCnt} 天`;
       listEl.innerHTML = plan.map(d => `
-        <button class="week-day${d.isToday ? ' is-today' : ''}${d.done ? ' is-done' : ''}" type="button" data-week-mode="${escapeHtml(d.modeKey || '')}" data-week-label="${escapeHtml(d.label)}">
+        <button class="week-day${d.isToday ? ' is-today' : ''}${d.done ? ' is-done' : ''}${d.isPeriod ? ' is-period' : ''}" type="button" data-week-mode="${escapeHtml(d.modeKey || '')}" data-week-label="${escapeHtml(d.label)}">
           <span class="week-wd">${d.weekdayLabel}</span>
           <span class="week-date mono">${escapeHtml(d.dateKey.slice(5))}</span>
           <span class="week-mode">${escapeHtml(d.done && d.doneLabel ? d.doneLabel : d.label)}${d.note ? `<br/><span class="week-note">${escapeHtml(d.note)}</span>` : ''}</span>
-          ${d.done ? '<span class="week-tag done">✓ 已打卡</span>' : (d.isToday ? '<span class="week-tag today">今天</span>' : `<span class="week-tag">${escapeHtml(d.tag)}</span>`)}
+          ${d.isPeriod && !d.done ? '<span class="week-tag period">生理期</span>' : (d.done ? '<span class="week-tag done">✓ 已打卡</span>' : (d.isToday ? '<span class="week-tag today">今天</span>' : `<span class="week-tag">${escapeHtml(d.tag)}</span>`))}
         </button>`).join('');
       listEl.querySelectorAll('[data-week-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -8205,7 +8243,7 @@
 
       // 图例
       document.getElementById('calLegend').innerHTML = user.id === 'liu'
-        ? `<span class="cal-legend-item"><span class="dot"></span>力量训练</span><span class="cal-legend-item"><span class="dot amber"></span>燃脂日</span><span class="cal-legend-item"><span class="dot teal"></span>每日复位</span>`
+        ? `<span class="cal-legend-item"><span class="dot"></span>力量训练</span><span class="cal-legend-item"><span class="dot amber"></span>燃脂日</span><span class="cal-legend-item"><span class="dot teal"></span>每日复位</span><span class="cal-legend-item"><span class="dot" style="background:#dc2626"></span>生理期（整格红）</span>`
         : `<span class="cal-legend-item"><span class="dot"></span>力量训练</span><span class="cal-legend-item"><span class="dot amber"></span>燃脂日</span>`;
 
       // 日历网格（周一为每周第一天）
@@ -8224,6 +8262,7 @@
           'cal-day',
           key === todayKey ? 'is-today' : '',
           recs.length > 0 ? 'has-record' : '',
+          (user.id === 'liu' && isPeriodDay(key)) ? 'is-period' : '',
           key === state.calSelectedDate ? 'is-selected' : ''
         ].filter(Boolean).join(' ');
         const dotsHtml = [
@@ -8242,6 +8281,24 @@
           renderCalendarPage();
         });
       });
+
+      // 柳生理期标记：选中日期一键标/取消，整格红色；标记当天首页推荐自动改生理期轻练
+      const periodBar = document.getElementById('calPeriodBar');
+      if (periodBar) {
+        if (user.id !== 'liu') {
+          periodBar.innerHTML = '';
+        } else {
+          const selIsPeriod = isPeriodDay(state.calSelectedDate);
+          const sp = state.calSelectedDate.split('-');
+          periodBar.innerHTML = `<div class="cal-period-bar"><span class="cp-text"><strong>生理期</strong>：${parseInt(sp[1], 10)}月${parseInt(sp[2], 10)}日${selIsPeriod ? '已标记（整格红色），当天推荐为生理期轻练' : '未标记'}。点选任意日期后可标记/取消。</span><button id="btnTogglePeriod" class="cal-period-btn${selIsPeriod ? ' off' : ''}" type="button">${selIsPeriod ? '取消生理期标记' : '标记为生理期'}</button></div>`;
+          const pBtn = document.getElementById('btnTogglePeriod');
+          if (pBtn) pBtn.addEventListener('click', () => {
+            const on = togglePeriodDay(state.calSelectedDate);
+            renderCalendarPage();
+            showToast(on ? '已标记生理期，当天推荐改走生理期轻练' : '已取消生理期标记');
+          });
+        }
+      }
 
       // 选中日期的明细
       const parts = state.calSelectedDate.split('-');
@@ -8591,7 +8648,7 @@
     function switchTab(tabId) {
       stopStageVideo();
       stopWarmStretchTimer();
-      if (state.activeTab === 'recovery' && tabId !== 'recovery') disposeBodyPlayer('recovery');
+      if (state.activeTab === 'recovery' && tabId !== 'recovery') stopBody50('recovery');
       if (state.activeSubpage) closeSubpage({ forceToTab: true });
       closeSidebar();
       if (tabId === 'workout' && state.activeTab === 'workout' && state.workoutView === 'session') {
@@ -9113,8 +9170,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.9.5';
-    const APP_VERSION_CODE = 17;
+    const APP_VERSION = '1.9.6';
+    const APP_VERSION_CODE = 18;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 

@@ -10,13 +10,14 @@
 5. **全应用禁长按选字（铁律）**：渲染内容（卡片、菜单、按钮、标签、弹窗、日历、动作库、设置等）长按一律不许选字、不许弹出系统复制/分享/全选菜单；**只有正在打字的输入框**（`input`/`textarea`/`contenteditable`）可以长按选字复制。靠 `www/index.html` 顶部全局 CSS（`user-select:none` + 输入框例外）与脚本开头 `selectstart`/`contextmenu` 守卫实现，**严禁删除或弱化**；新增界面/功能必须遵守，验收时逐页长按检查。
 
 ## 2. 项目快照
-- **应用名 / 版本**：`健身` · `v1.9.4`（`versionCode: 15`）｜**包名**：`com.youhu.coupleworkout`
+- **应用名 / 版本**：`健身` · `v1.9.6`（`versionCode: 18`）｜**包名**：`com.youhu.coupleworkout`
 - **技术栈**：原生 HTML/CSS/JS 单页离线应用 + Capacitor 6 Android + 离线 MP4 视频
 - **在线试玩**：`https://larxgupaexvhjo4-spec.github.io/couple-home-workout/www/`
 - **GitHub 仓**：`https://github.com/larxgupaexvhjo4-spec/couple-home-workout`
 
 ## 3. `www/index.html` 精准模块坐标表（基准 `v1.5.0`，行号已漂移，优先用锚点搜索）
 
+> v1.9.6 锚点：50 肌群数据 `www/data/muscle50.js`（682 份额左右合并+柳生理期293）、男女几何 `www/data/muscle50-{male,female}.js` 懒加载、引擎 `www/js/muscle50-engine.js`；`PRO_GROUPS`/`BASE_GROUPS`(12)/`exShareMap50`/`baseGroupsOf`/`mountBody50`/`isPeriodDay`/`togglePeriodDay`；校验 `node scripts/validate-v196.js`。
 > v1.8.0 锚点：`getOverloadAdvice`/`getWeekPlan`/`shouldShowReminder`、`computeMilestones`+`syncUnlockedBadges`（20 徽章）、`renderWeekPlan`/`renderReminderBanner`/`openWarmStretch`、存储键 `UNLOCKED_BADGES`、提醒开关在 `prefs.reminderEnabled`。**身体数据与训练分享图用户明确不要，已于 v1.9.0 整模块删除，勿再加回。**
 
 | 行号范围 | 模块 | 定位锚点（可直接搜索） |
