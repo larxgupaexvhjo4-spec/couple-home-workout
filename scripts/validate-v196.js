@@ -120,7 +120,7 @@ ok(todayPlan && todayPlan.modeKey === 'menstrual' && todayPlan.isPeriod, 'week p
 ok(sandbox.togglePeriodDay(todayKey) === false && sandbox.togglePeriodDay(todayKey) === true, 'period toggle on/off');
 ok(sandbox.sanitizePeriodDays(['2026-12-30', 'bad', '2026-12-30']).length === 1, 'period sanitize dedupes/validates');
 
-// badges: 213 total (36 harsh + 27 big-region 150/600/1500 + 150 muscle 50/200/500)
+// badges: 277 total (100 achievement + 27 big-region 150/600/1500 + 150 muscle 50/200/500)
 const coverList = [];
 for (const [bk] of sandbox.BASE_GROUPS) {
   const ex = EXS.find(e => sandbox.baseGroupsOf(e).size === 1 && sandbox.baseGroupsOf(e).has(bk)) || EXS.find(e => sandbox.baseGroupsOf(e).has(bk));
@@ -129,7 +129,8 @@ for (const [bk] of sandbox.BASE_GROUPS) {
 sandbox.aggregateExerciseSets = () => ({ list: coverList, totalSets: 100 * coverList.length });
 sandbox.state.checkins.liu = Array.from({ length: 150 }, () => ({ dateStr: todayKey + ' 10:00', mode: 'posture' }));
 const ms = sandbox.computeMilestones({ ...liuUser, categories: { chest: {}, back: {}, legs: {}, glutes: {}, shoulders: {}, arms: {}, core: {}, cardio: {}, mobility: {} } });
-ok(ms.length === 213, `badges total 213 = 36 + 27 big + 150 muscle (${ms.length})`);
+ok(ms.length === 277, `badges total 277 = 100 achievement + 27 big + 150 muscle (${ms.length})`);
+ok(ms.filter(m => !m.muscleKey && !m.bigKey).length === 100, 'achievement badges 100');
 ok(new Set(ms.map(m => m.id)).size === ms.length, 'badge ids unique');
 const muscleMs = ms.filter(m => m.muscleKey);
 ok(muscleMs.length === 150, `muscle badges 150 (${muscleMs.length})`);
@@ -166,7 +167,7 @@ for (const id of ['checkin_25', 'checkin_50', 'cats12_all']) {
 
 // badge embossed images: 213 files + lazy load only on open
 { const fs2=require('fs'); const missing=ms.filter(m=>!fs2.existsSync('www/data/badges/'+m.id+'.js')).map(m=>m.id);
-  ok(missing.length===0, `badge embossed images 213 present (missing ${missing.join(',')})`);
+  ok(missing.length===0, `badge embossed images 277 present (missing ${missing.join(',')})`);
   ok(html.includes('data-badge-src') && html.includes('IntersectionObserver') && html.includes("loading=\"lazy\"") && !html.includes('<img class="badge-img" src='), 'badge images lazy: data-src + observer, no eager src'); }
 
 // menstrual default arrangement ids are all in the 293 library

@@ -4624,6 +4624,78 @@
         { id: 'cats12_all', icon: '🌐', title: '十二部位全覆盖', desc: '12 个大部位（9 肌肉部位+核心/有氧/拉伸）每个累计都达到 30 组', unlocked: baseCovered >= 12, progress: `${baseCovered}/12 部位` },
         { id: 'weak_catchup', icon: '🌱', title: '弱项补齐', desc: '最弱大部位累计 80 组且不低于最强部位的 60%', unlocked: baseMin >= 80 && baseMax > 0 && baseMin >= baseMax * 0.6, progress: `最弱部位 ${Math.min(baseMin, 80)}/80 组` }
       );
+      // v1.9.8 成就徽章扩至 100 枚（新增 64，全部历史可回溯，浮雕图懒加载）
+      const distinctEx = agg.list.length;
+      const distinctModes = new Set(all.map(c => c && c.mode).filter(m => m && m !== 'reset')).size;
+      const totalDurationMin = all.reduce((s, c) => s + (Number(c && c.durationMin) || 0), 0);
+      const maxSessionSets = all.reduce((mx, c) => Math.max(mx, (c && Array.isArray(c.exercises)) ? c.exercises.reduce((s, it) => s + (Number(it && it.sets) || 0), 0) : 0), 0);
+      const weekendCnt = all.filter(c => { const p = getCheckinDateKey(c).split('-').map(n => parseInt(n, 10)); const dow = new Date(p[0], p[1] - 1, p[2]).getDay(); return dow === 0 || dow === 6; }).length;
+      defs.push(
+        { id: 'ach_streak_21', icon: '🏅', title: '三周连练', desc: '连续打卡 21 天', unlocked: streak.bestStreak >= 21, progress: `${Math.min(streak.bestStreak, 21)}/21 天` },
+        { id: 'ach_streak_45', icon: '🏅', title: '四十五日连练', desc: '连续打卡 45 天', unlocked: streak.bestStreak >= 45, progress: `${Math.min(streak.bestStreak, 45)}/45 天` },
+        { id: 'ach_streak_90', icon: '🏅', title: '九十日连练', desc: '连续打卡 90 天', unlocked: streak.bestStreak >= 90, progress: `${Math.min(streak.bestStreak, 90)}/90 天` },
+        { id: 'ach_streak_150', icon: '🏅', title: '一百五十日连练', desc: '连续打卡 150 天', unlocked: streak.bestStreak >= 150, progress: `${Math.min(streak.bestStreak, 150)}/150 天` },
+        { id: 'ach_streak_365', icon: '🏅', title: '全年连练', desc: '连续打卡 365 天', unlocked: streak.bestStreak >= 365, progress: `${Math.min(streak.bestStreak, 365)}/365 天` },
+        { id: 'ach_checkin_50', icon: '🏅', title: '五十次打卡', desc: '累计打卡 50 次', unlocked: all.length >= 50, progress: `${Math.min(all.length, 50)}/50 次` },
+        { id: 'ach_checkin_100', icon: '🏅', title: '百次打卡', desc: '累计打卡 100 次', unlocked: all.length >= 100, progress: `${Math.min(all.length, 100)}/100 次` },
+        { id: 'ach_checkin_200', icon: '🏅', title: '两百次打卡', desc: '累计打卡 200 次', unlocked: all.length >= 200, progress: `${Math.min(all.length, 200)}/200 次` },
+        { id: 'ach_checkin_300', icon: '🏅', title: '三百次打卡', desc: '累计打卡 300 次', unlocked: all.length >= 300, progress: `${Math.min(all.length, 300)}/300 次` },
+        { id: 'ach_checkin_500', icon: '🏅', title: '五百次打卡', desc: '累计打卡 500 次', unlocked: all.length >= 500, progress: `${Math.min(all.length, 500)}/500 次` },
+        { id: 'ach_days_30', icon: '🏅', title: '三十日积累', desc: '累计训练 30 天', unlocked: totalDays >= 30, progress: `${Math.min(totalDays, 30)}/30 天` },
+        { id: 'ach_days_50', icon: '🏅', title: '五十日积累', desc: '累计训练 50 天', unlocked: totalDays >= 50, progress: `${Math.min(totalDays, 50)}/50 天` },
+        { id: 'ach_days_200', icon: '🏅', title: '两百日积累', desc: '累计训练 200 天', unlocked: totalDays >= 200, progress: `${Math.min(totalDays, 200)}/200 天` },
+        { id: 'ach_days_365', icon: '🏅', title: '一年积累', desc: '累计训练 365 天', unlocked: totalDays >= 365, progress: `${Math.min(totalDays, 365)}/365 天` },
+        { id: 'ach_days_500', icon: '🏅', title: '五百日积累', desc: '累计训练 500 天', unlocked: totalDays >= 500, progress: `${Math.min(totalDays, 500)}/500 天` },
+        { id: 'ach_days_730', icon: '🏅', title: '两年积累', desc: '累计训练 730 天', unlocked: totalDays >= 730, progress: `${Math.min(totalDays, 730)}/730 天` },
+        { id: 'ach_sets_1000', icon: '🏅', title: '千组铁壁', desc: '总累计完成 1000 组', unlocked: agg.totalSets >= 1000, progress: `${Math.min(agg.totalSets, 1000)}/1000 组` },
+        { id: 'ach_sets_3000', icon: '🏅', title: '三千组堡垒', desc: '总累计完成 3000 组', unlocked: agg.totalSets >= 3000, progress: `${Math.min(agg.totalSets, 3000)}/3000 组` },
+        { id: 'ach_sets_7500', icon: '🏅', title: '七千五百组熔炉', desc: '总累计完成 7500 组', unlocked: agg.totalSets >= 7500, progress: `${Math.min(agg.totalSets, 7500)}/7500 组` },
+        { id: 'ach_sets_15000', icon: '🏅', title: '一万五千组山岳', desc: '总累计完成 15000 组', unlocked: agg.totalSets >= 15000, progress: `${Math.min(agg.totalSets, 15000)}/15000 组` },
+        { id: 'ach_sets_20000', icon: '🏅', title: '两万组传奇', desc: '总累计完成 20000 组', unlocked: agg.totalSets >= 20000, progress: `${Math.min(agg.totalSets, 20000)}/20000 组` },
+        { id: 'ach_ex_50', icon: '🏅', title: '单项入门', desc: '单动作累计满 50 组', unlocked: maxExSets >= 50, progress: `${Math.min(maxExSets, 50)}/50 组` },
+        { id: 'ach_ex_100', icon: '🏅', title: '单项百组', desc: '单动作累计满 100 组', unlocked: maxExSets >= 100, progress: `${Math.min(maxExSets, 100)}/100 组` },
+        { id: 'ach_ex_450', icon: '🏅', title: '单项大师', desc: '单动作累计满 450 组', unlocked: maxExSets >= 450, progress: `${Math.min(maxExSets, 450)}/450 组` },
+        { id: 'ach_ex_900', icon: '🏅', title: '单项传奇', desc: '单动作累计满 900 组', unlocked: maxExSets >= 900, progress: `${Math.min(maxExSets, 900)}/900 组` },
+        { id: 'ach_variety_10', icon: '🏅', title: '十项探索', desc: '练过 10 种不同动作', unlocked: distinctEx >= 10, progress: `${Math.min(distinctEx, 10)}/10 种` },
+        { id: 'ach_variety_30', icon: '🏅', title: '三十项探索', desc: '练过 30 种不同动作', unlocked: distinctEx >= 30, progress: `${Math.min(distinctEx, 30)}/30 种` },
+        { id: 'ach_variety_60', icon: '🏅', title: '六十项探索', desc: '练过 60 种不同动作', unlocked: distinctEx >= 60, progress: `${Math.min(distinctEx, 60)}/60 种` },
+        { id: 'ach_variety_100', icon: '🏅', title: '百项探索', desc: '练过 100 种不同动作', unlocked: distinctEx >= 100, progress: `${Math.min(distinctEx, 100)}/100 种` },
+        { id: 'ach_variety_150', icon: '🏅', title: '一百五十项探索', desc: '练过 150 种不同动作', unlocked: distinctEx >= 150, progress: `${Math.min(distinctEx, 150)}/150 种` },
+        { id: 'ach_variety_250', icon: '🏅', title: '两百五十项探索', desc: '练过 250 种不同动作', unlocked: distinctEx >= 250, progress: `${Math.min(distinctEx, 250)}/250 种` },
+        { id: 'ach_pr_1', icon: '🏅', title: '首次纪录', desc: '任意动作刷新个人纪录 1 次', unlocked: prCount >= 1, progress: `${Math.min(prCount, 1)}/1 次` },
+        { id: 'ach_pr_10', icon: '🏅', title: '十度突破', desc: '累计刷新 PR 10 次', unlocked: prCount >= 10, progress: `${Math.min(prCount, 10)}/10 次` },
+        { id: 'ach_pr_50', icon: '🏅', title: '五十度突破', desc: '累计刷新 PR 50 次', unlocked: prCount >= 50, progress: `${Math.min(prCount, 50)}/50 次` },
+        { id: 'ach_pr_80', icon: '🏅', title: '八十度突破', desc: '累计刷新 PR 80 次', unlocked: prCount >= 80, progress: `${Math.min(prCount, 80)}/80 次` },
+        { id: 'ach_cardio_10', icon: '🏅', title: '燃脂起步', desc: '完成燃脂日 10 次', unlocked: cardioSessions >= 10, progress: `${Math.min(cardioSessions, 10)}/10 次` },
+        { id: 'ach_cardio_50', icon: '🏅', title: '燃脂五十', desc: '完成燃脂日 50 次', unlocked: cardioSessions >= 50, progress: `${Math.min(cardioSessions, 50)}/50 次` },
+        { id: 'ach_cardio_150', icon: '🏅', title: '燃脂一百五十', desc: '完成燃脂日 150 次', unlocked: cardioSessions >= 150, progress: `${Math.min(cardioSessions, 150)}/150 次` },
+        { id: 'ach_cardio_300', icon: '🏅', title: '燃脂三百', desc: '完成燃脂日 300 次', unlocked: cardioSessions >= 300, progress: `${Math.min(cardioSessions, 300)}/300 次` },
+        { id: 'ach_posture_10', icon: '🏅', title: '体态起步', desc: '完成体态调整 10 次', unlocked: postureSessions >= 10, progress: `${Math.min(postureSessions, 10)}/10 次` },
+        { id: 'ach_posture_50', icon: '🏅', title: '体态五十', desc: '完成体态调整 50 次', unlocked: postureSessions >= 50, progress: `${Math.min(postureSessions, 50)}/50 次` },
+        { id: 'ach_posture_200', icon: '🏅', title: '体态两百', desc: '完成体态调整 200 次', unlocked: postureSessions >= 200, progress: `${Math.min(postureSessions, 200)}/200 次` },
+        { id: 'ach_weeks_4', icon: '🏅', title: '四周有练', desc: '连续 4 周每周至少练 2 天', unlocked: bestWeeks >= 4, progress: `${Math.min(bestWeeks, 4)}/4 周` },
+        { id: 'ach_weeks_12', icon: '🏅', title: '十二周有练', desc: '连续 12 周每周至少练 2 天', unlocked: bestWeeks >= 12, progress: `${Math.min(bestWeeks, 12)}/12 周` },
+        { id: 'ach_weeks_39', icon: '🏅', title: '三十九周有练', desc: '连续 39 周每周至少练 2 天', unlocked: bestWeeks >= 39, progress: `${Math.min(bestWeeks, 39)}/39 周` },
+        { id: 'ach_weeks_52', icon: '🏅', title: '全年有练', desc: '连续 52 周每周至少练 2 天', unlocked: bestWeeks >= 52, progress: `${Math.min(bestWeeks, 52)}/52 周` },
+        { id: 'ach_early_50', icon: '🏅', title: '清晨五十', desc: '早上 8 点前完成 50 次打卡', unlocked: earlyCnt >= 50, progress: `${Math.min(earlyCnt, 50)}/50 次` },
+        { id: 'ach_night_50', icon: '🏅', title: '夜练五十', desc: '晚上 21 点后完成 50 次打卡', unlocked: nightCnt >= 50, progress: `${Math.min(nightCnt, 50)}/50 次` },
+        { id: 'ach_weekend_20', icon: '🏅', title: '周末战士', desc: '周末完成 20 次打卡', unlocked: weekendCnt >= 20, progress: `${Math.min(weekendCnt, 20)}/20 次` },
+        { id: 'ach_weekend_50', icon: '🏅', title: '周末传奇', desc: '周末完成 50 次打卡', unlocked: weekendCnt >= 50, progress: `${Math.min(weekendCnt, 50)}/50 次` },
+        { id: 'ach_modes_3', icon: '🏅', title: '三路训练', desc: '练过 3 种训练模式', unlocked: distinctModes >= 3, progress: `${Math.min(distinctModes, 3)}/3 种` },
+        { id: 'ach_modes_5', icon: '🏅', title: '五路训练', desc: '练过 5 种训练模式', unlocked: distinctModes >= 5, progress: `${Math.min(distinctModes, 5)}/5 种` },
+        { id: 'ach_modes_7', icon: '🏅', title: '七路全通', desc: '练过 7 种训练模式', unlocked: distinctModes >= 7, progress: `${Math.min(distinctModes, 7)}/7 种` },
+        { id: 'ach_duration_1000', icon: '🏅', title: '千分钟训练', desc: '累计训练时长 1000 分钟', unlocked: totalDurationMin >= 1000, progress: `${Math.min(totalDurationMin, 1000)}/1000 分钟` },
+        { id: 'ach_duration_5000', icon: '🏅', title: '五千分钟训练', desc: '累计训练时长 5000 分钟', unlocked: totalDurationMin >= 5000, progress: `${Math.min(totalDurationMin, 5000)}/5000 分钟` },
+        { id: 'ach_duration_10000', icon: '🏅', title: '万分钟训练', desc: '累计训练时长 10000 分钟', unlocked: totalDurationMin >= 10000, progress: `${Math.min(totalDurationMin, 10000)}/10000 分钟` },
+        { id: 'ach_session_20', icon: '🏅', title: '单次二十组', desc: '单次训练完成 20 组', unlocked: maxSessionSets >= 20, progress: `${Math.min(maxSessionSets, 20)}/20 组` },
+        { id: 'ach_session_30', icon: '🏅', title: '单次三十组', desc: '单次训练完成 30 组', unlocked: maxSessionSets >= 30, progress: `${Math.min(maxSessionSets, 30)}/30 组` },
+        { id: 'ach_session_40', icon: '🏅', title: '单次四十组', desc: '单次训练完成 40 组', unlocked: maxSessionSets >= 40, progress: `${Math.min(maxSessionSets, 40)}/40 组` },
+        { id: 'ach_balance_50', icon: '🏅', title: '均衡五十', desc: '每个部位累计都达到 50 组', unlocked: catMin >= 50, progress: `${Math.min(catMin, 50)}/50 组` },
+        { id: 'ach_balance_150', icon: '🏅', title: '均衡一百五十', desc: '每个部位累计都达到 150 组', unlocked: catMin >= 150, progress: `${Math.min(catMin, 150)}/150 组` },
+        { id: 'ach_pro_10', icon: '🏅', title: '十肌群探索', desc: '练到 10 个细分肌群', unlocked: prCount >= 10, progress: `${Math.min(prCount, 10)}/10 次` },
+        { id: 'ach_pro_20', icon: '🏅', title: '二十肌群探索', desc: '练到 20 个细分肌群', unlocked: prCount >= 20, progress: `${Math.min(prCount, 20)}/20 次` },
+        { id: 'ach_pro_30', icon: '🏅', title: '三十肌群探索', desc: '练到 30 个细分肌群', unlocked: prCount >= 30, progress: `${Math.min(prCount, 30)}/30 次` }
+      );
       // 50 肌群徽章 150 枚：累计有效组（力量组数×发力占比，有氧/拉伸不计）50/200/500
       const muscleSets = {};
       agg.list.forEach(it => {
@@ -9972,8 +10044,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.9.7';
-    const APP_VERSION_CODE = 19;
+    const APP_VERSION = '1.9.8';
+    const APP_VERSION_CODE = 20;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
