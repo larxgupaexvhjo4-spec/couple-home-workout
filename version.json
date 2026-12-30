@@ -1,21 +1,22 @@
 {
-  "version": "1.9.4",
-  "versionCode": 16,
-  "publishedAt": "2026-12-30T00:46:54.000Z",
+  "version": "1.9.5",
+  "versionCode": 17,
+  "publishedAt": "2026-12-30T04:10:09.000Z",
   "forceUpdate": false,
   "notes": [
-    "侧滑返回修复：动作库分类列表回分类、详情回列表，不再跳设置",
-    "徽章：去掉双人徽章，新增14枚单人徽章（累计天数/连续周/部位覆盖/细分打卡/PR/燃脂/体态坚持）",
-    "细分部位疲劳度：占比×复合孤立×强度；恢复按肌群科学基准时长×疲劳缩放，腿练满约3天腹肌约1.5天",
-    "本周计划按疲劳动态调整避开未恢复部位，计划页疲劳条与预计恢复时刻，详情显示肌群状态",
-    "新增「恢复」页：正反面人体图（男女跟随档案）显示各肌群疲劳/恢复百分比，点肌群看预计恢复时刻"
+    "底栏一排三项：今日开练 / 恢复 / 动作库；左上头像打开侧边栏，头像可更换",
+    "侧边栏：打卡日历、人体模型、自定义计划、编辑训练日、徽章、设置、外观深浅切换；选人移入设置",
+    "恢复页换 3D 人体：男女模型 360° 拖动、双指缩放、不点击自动慢速旋转，红黄绿疲劳着色，背景跟随深浅模式",
+    "人体模型：点肌肉选 39 个细分肌群，对应动作按发力从高到低排序，点动作进详情",
+    "顶部统一、打卡日历顶部缩小（月份上月/下月不变）、编排添加动作滑动分类选择",
+    "分类改名：细分肌群 / 大部位 / 孤立复合 / 按器械 / 精选高收益"
   ],
-  "apkUrl": "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.4/CoupleHomeWorkout-v1.9.4.apk",
+  "apkUrl": "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.5/CoupleHomeWorkout-v1.9.5.apk",
   "apkUrls": [
-    "https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.4/CoupleHomeWorkout-v1.9.4.apk",
-    "https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.4/CoupleHomeWorkout-v1.9.4.apk",
-    "https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.4/CoupleHomeWorkout-v1.9.4.apk",
-    "https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.4/CoupleHomeWorkout-v1.9.4.apk",
-    "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.4/CoupleHomeWorkout-v1.9.4.apk"
+    "https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.5/CoupleHomeWorkout-v1.9.5.apk",
+    "https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.5/CoupleHomeWorkout-v1.9.5.apk",
+    "https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.5/CoupleHomeWorkout-v1.9.5.apk",
+    "https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.5/CoupleHomeWorkout-v1.9.5.apk",
+    "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.5/CoupleHomeWorkout-v1.9.5.apk"
   ]
 }

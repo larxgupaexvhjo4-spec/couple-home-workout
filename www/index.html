@@ -1967,6 +1967,67 @@
 .stage3d-controls{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#17171d}
 .stage3d-controls button{border:1px solid #333;background:#22222b;color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;white-space:nowrap;flex-shrink:0}
 .stage3d-controls button.on{background:var(--primary,#2563eb)}
+
+    /* v1.9.5 深色模式 */
+    html[data-theme="dark"]{
+      --bg-outer:#0b1220;--bg-shell:#0f172a;--bg-card:#1e293b;--bg-soft:#16213a;--bg-elev:#243349;
+      --border:#334155;--border-strong:#475569;--text-1:#f1f5f9;--text-2:#cbd5e1;--text-3:#94a3b8;
+      --primary:#60a5fa;--primary-hover:#93c5fd;--primary-soft:#172554;--primary-border:#1d4ed8;
+      --teal:#34d399;--teal-soft:#052e22;--teal-border:#065f46;
+      --amber:#fbbf24;--amber-soft:#451a03;--amber-border:#92400e;
+      --sky-text:#7dd3fc;--sky-soft:#082f49;--sky-border:#075985;
+      --warn-bg:#451a03;--warn-border:#92400e;--warn-title:#fcd34d;--warn-text:#fde68a;
+      --danger:#f87171;--danger-soft:#450a0a;--card-shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+    html[data-theme="dark"] .bottom-nav,html[data-theme="dark"] .subpage-header,html[data-theme="dark"] .app-header{background:rgba(15,23,42,.96)}
+    html[data-theme="dark"] .picker-streak-bar{background:linear-gradient(135deg,#451a03,#78350f);border-color:#92400e;color:#fde68a}
+    html[data-theme="dark"] .picker-streak-bar.is-idle{background:var(--bg-card);border-color:var(--border);color:var(--text-2)}
+    /* v1.9.5 头像/侧边栏/底栏 */
+    .avatar-btn{width:38px;height:38px;border-radius:50%;flex-shrink:0;overflow:hidden;background:linear-gradient(135deg,#2563eb,#0d9488);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;position:relative}
+    .avatar-btn img{width:100%;height:100%;object-fit:cover;display:block}
+    .sidebar-overlay{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.45);opacity:0;pointer-events:none;transition:opacity .22s}
+    .sidebar-overlay.open{opacity:1;pointer-events:auto}
+    .sidebar{position:absolute;top:0;left:0;bottom:0;width:min(300px,84vw);background:var(--bg-card);transform:translateX(-102%);transition:transform .24s ease;display:flex;flex-direction:column;padding:calc(18px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));gap:6px;overflow-y:auto;box-shadow:8px 0 30px rgba(15,23,42,.18)}
+    .sidebar-overlay.open .sidebar{transform:none}
+    .sidebar-head{display:flex;align-items:center;gap:12px;padding:4px 2px 14px}
+    .sidebar-avatar{width:56px;height:56px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#2563eb,#0d9488);color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+    .sidebar-avatar img{width:100%;height:100%;object-fit:cover}
+    .sidebar-avatar .cam{position:absolute;right:0;bottom:0;width:18px;height:18px;border-radius:50%;background:var(--primary);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg-card)}
+    .sidebar-name{font-size:17px;font-weight:800;color:var(--text-1)}
+    .sidebar-sub{font-size:12px;color:var(--text-2);margin-top:2px}
+    .sidebar-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 10px;border-radius:13px;font-size:14.5px;font-weight:700;color:var(--text-1)}
+    .sidebar-item:active{background:var(--bg-soft)}
+    .sidebar-item .si-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+    .sidebar-item .si-right{margin-left:auto;font-size:12px;color:var(--text-3);font-weight:600;white-space:nowrap}
+    .sidebar-seg{display:flex;background:var(--bg-elev);border-radius:999px;padding:3px;gap:3px}
+    .sidebar-seg button{padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--text-2)}
+    .sidebar-seg button.on{background:var(--bg-card);color:var(--primary);box-shadow:0 1px 5px rgba(15,23,42,.14)}
+    .bottom-nav{grid-template-columns:repeat(3,1fr)}
+    .nav-tab{border-radius:999px;padding:6px 4px}
+    .nav-tab.active{background:var(--primary-soft)}
+    .side-back-btn{width:30px;height:30px;border-radius:50%;background:var(--bg-elev);color:var(--text-1);font-size:17px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    /* v1.9.5 恢复/人体模型 3D */
+    .body3d-wrap{border-radius:16px;overflow:hidden;background:#eef2f6}
+    html[data-theme="dark"] .body3d-wrap{background:#101014}
+    .body3d-wrap canvas{width:100%;height:460px;display:block;touch-action:none}
+    .fine-chips{display:flex;gap:6px;flex-wrap:wrap}
+    .fine-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-2);font-size:12.5px;font-weight:700}
+    .fine-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+    .model-ex-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:13px;background:var(--bg-soft);border:1px solid var(--border);min-width:0}
+    .share-track{flex:1;min-width:40px;height:7px;border-radius:999px;background:var(--bg-elev);overflow:hidden}
+    .share-fill{display:block;height:100%;background:var(--primary);border-radius:999px}
+    /* 编排滑动分类 */
+    .ed-cat-scroll{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .ed-cat-scroll::-webkit-scrollbar{display:none}
+    .ed-cat-chip{padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-2);font-size:12.5px;font-weight:700;white-space:nowrap;flex-shrink:0}
+    .ed-cat-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+    /* 日历顶部紧凑 */
+    .streak-card.compact{padding:10px 14px}
+    .streak-card.compact .streak-flame{font-size:20px}
+    .streak-card.compact .streak-title{font-size:15px}
+    html[data-theme="dark"] .streak-card{background:linear-gradient(135deg,#451a03,#1e293b 68%);border-color:#92400e}
+    html[data-theme="dark"] .ed-group-head{background:rgba(30,41,59,.97)}
+    html[data-theme="dark"] .ed-set-btn{background:var(--bg-card)}
 </style>
 </head>
 <body>
@@ -1975,11 +2036,7 @@
     <!-- 主顶部栏 -->
     <header id="mainHeader" class="app-header">
       <div id="headerBrandLeft" class="header-left">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M8 4v16M16 4v16"/>
-          </svg>
-        </div>
+        <button id="btnAvatar" class="avatar-btn" type="button" aria-label="打开侧边栏"><span id="avatarInitial">狐</span></button>
         <div class="header-titles">
           <h1 id="headerTitle" class="header-title">今日开练</h1>
           <p id="headerSubtitle" class="header-subtitle">加载中…</p>
@@ -2142,9 +2199,14 @@
       </div>
     </main>
 
-    <!-- TAB 2: 打卡日历（原动作库位置） -->
-    <main id="tab-calendar" class="tab-panel hidden">
-      <section id="calStreakCard" class="streak-card" aria-label="连续打卡与里程碑">
+    <!-- 侧边栏子页: 打卡日历 -->
+    <section id="page-calendar" class="subpage hidden" aria-label="打卡日历">
+      <div class="subpage-header"><div class="subpage-left">
+        <button class="side-back-btn" data-side-back type="button" aria-label="返回侧边栏">‹</button>
+        <span class="subpage-title">打卡日历</span>
+      </div></div>
+      <div class="subpage-body">
+      <section id="calStreakCard" class="streak-card compact" aria-label="连续打卡">
         <div class="streak-top">
           <div class="streak-main">
             <span id="calStreakFlame" class="streak-flame" aria-hidden="true">🔥</span>
@@ -2153,9 +2215,7 @@
               <div id="calStreakSub" class="streak-sub">历史最长 0 天 · 累计训练 0 天</div>
             </div>
           </div>
-          <button id="btnToggleBadges" class="streak-toggle-btn" type="button">徽章 0/8 ▾</button>
         </div>
-        <div id="calMilestoneGrid" class="milestone-grid hidden"></div>
       </section>
 
       <div id="calStatsGrid" class="stats-grid-2"></div>
@@ -2216,28 +2276,28 @@
         </div>
         <div id="calMonthList" class="history-list"></div>
       </section>
-    </main>
+      </div>
+    </section>
 
-    <!-- TAB 3: 设置 -->
+    <!-- TAB: 恢复 -->
     <main id="tab-recovery" class="tab-panel hidden">
-      <section class="card" aria-label="肌群恢复">
-        <div class="card-head"><h2 class="card-title" id="recTitle">恢复</h2><span id="recBadge" class="mini-badge">肌群疲劳度</span></div>
-        <div class="rec-legend">
-          <span><span class="rec-dot" style="background:#dc2626"></span>红 · 疲劳避开</span>
-          <span><span class="rec-dot" style="background:#f59e0b"></span>黄 · 恢复中轻练</span>
-          <span><span class="rec-dot" style="background:#34d399"></span>绿 · 已恢复</span>
-        </div>
-        <div class="rec-views">
-          <div class="rec-view"><div class="rec-view-title">正面</div><div id="recFront"></div></div>
-          <div class="rec-view"><div class="rec-view-title">背面</div><div id="recBack"></div></div>
-        </div>
-        <p class="settings-note" style="text-align:left;padding:0;">点人体图上的肌群或下方列表查看详情。颜色越深疲劳越高；有氧燃脂不计疲劳。</p>
-        <div id="recDetail" class="rec-detail"></div>
-        <div id="recList" style="display:flex;flex-direction:column;gap:6px;"></div>
-      </section>
+      <div class="body3d-wrap"><canvas id="recCanvas"></canvas></div>
+      <div class="rec-legend">
+        <span><span class="rec-dot" style="background:#dc2626"></span>红 · 疲劳避开</span>
+        <span><span class="rec-dot" style="background:#f59e0b"></span>黄 · 恢复中轻练</span>
+        <span><span class="rec-dot" style="background:#34d399"></span>绿 · 已恢复</span>
+        <span id="recBadge" class="mini-badge" style="margin-left:auto;">肌群疲劳度</span>
+      </div>
+      <div id="recDetail" class="rec-detail"></div>
+      <div id="recList" style="display:flex;flex-direction:column;gap:6px;"></div>
     </main>
 
-    <main id="tab-settings" class="tab-panel hidden">
+    <section id="page-settings" class="subpage hidden" aria-label="设置">
+      <div class="subpage-header"><div class="subpage-left">
+        <button class="side-back-btn" data-side-back type="button" aria-label="返回侧边栏">‹</button>
+        <span class="subpage-title">设置</span>
+      </div></div>
+      <div class="subpage-body">
       <section class="menu-group" aria-label="设置菜单">
         <button id="openPageMember" class="menu-row" type="button">
           <div class="menu-left">
@@ -2371,7 +2431,8 @@
       <div class="version-bar">
         <button id="btnCheckUpdate" class="version-pill" type="button">当前版本 v1.8.0 · 检查更新</button>
       </div>
-    </main>
+      </div>
+    </section>
 
     <!-- 整页子界面 1: 动作详情 -->
     <section id="page-detail" class="subpage hidden" aria-label="动作详情">
@@ -2488,7 +2549,7 @@
     <section id="page-member" class="subpage hidden" aria-label="当前训练成员">
       <div class="subpage-header">
         <div class="subpage-left">
-          <button id="btnMemberBack" class="subpage-back-btn" type="button">‹ 设置</button>
+          <button id="btnMemberBack" class="side-back-btn" type="button" aria-label="返回设置">‹</button>
           <span class="subpage-title">当前训练成员</span>
         </div>
       </div>
@@ -2514,16 +2575,9 @@
       </div>
     </section>
 
-    <!-- 整页子界面 3: 动作库（从底部导航移入设置） -->
-    <section id="page-library" class="subpage hidden" aria-label="动作库">
-      <div class="subpage-header">
-        <div class="subpage-left">
-          <button id="btnLibraryBack" class="subpage-back-btn" type="button">‹ 设置</button>
-          <span id="libPageTitle" class="subpage-title">动作库</span>
-        </div>
-      </div>
-
-      <div class="subpage-body">
+    <!-- TAB: 动作库 -->
+    <main id="tab-library" class="tab-panel hidden" aria-label="动作库">
+      <div style="display:flex;flex-direction:column;gap:13px;">
         <div id="libMethodRow" class="lib-method-row" role="tablist" aria-label="分类方法"></div>
         <div class="lib-search-row">
           <input id="librarySearchInput" class="lib-search-input" type="search" placeholder="搜索动作名 / 部位 / 器械，如：划船、背、哑铃" aria-label="搜索动作" />
@@ -2531,13 +2585,13 @@
         </div>
         <div id="libraryListWrap" style="display:flex;flex-direction:column;gap:14px;"></div>
       </div>
-    </section>
+    </main>
 
     <!-- 整页子界面 4: 体态纠偏与训练节奏 -->
     <section id="page-posture" class="subpage hidden" aria-label="体态纠偏与训练节奏">
       <div class="subpage-header">
         <div class="subpage-left">
-          <button id="btnPostureBack" class="subpage-back-btn" type="button">‹ 设置</button>
+          <button id="btnPostureBack" class="side-back-btn" type="button" aria-label="返回设置">‹</button>
           <span class="subpage-title">体态纠偏与训练节奏</span>
         </div>
       </div>
@@ -2601,7 +2655,7 @@
     <section id="page-backup" class="subpage hidden" aria-label="数据备份与恢复">
       <div class="subpage-header">
         <div class="subpage-left">
-          <button id="btnBackupBack" class="subpage-back-btn" type="button">‹ 设置</button>
+          <button id="btnBackupBack" class="side-back-btn" type="button" aria-label="返回设置">‹</button>
           <span class="subpage-title">数据备份与恢复</span>
         </div>
       </div>
@@ -2648,34 +2702,93 @@
       </div>
     </section>
 
-    <!-- 底部导航（今日开练 → 打卡日历 → 设置） -->
+
+    <!-- 侧边栏子页: 人体模型 -->
+    <section id="page-bodymodel" class="subpage hidden" aria-label="人体模型">
+      <div class="subpage-header"><div class="subpage-left">
+        <button class="side-back-btn" data-side-back type="button" aria-label="返回侧边栏">‹</button>
+        <span class="subpage-title">人体模型</span>
+      </div></div>
+      <div class="subpage-body">
+        <div class="body3d-wrap"><canvas id="modelCanvas"></canvas></div>
+        <div id="modelFineChips" class="fine-chips"></div>
+        <div id="modelExHead" class="card-title"></div>
+        <div id="modelExList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- 侧边栏子页: 徽章 -->
+    <section id="page-badges" class="subpage hidden" aria-label="我的徽章">
+      <div class="subpage-header"><div class="subpage-left">
+        <button class="side-back-btn" data-side-back type="button" aria-label="返回侧边栏">‹</button>
+        <span class="subpage-title">我的徽章</span>
+      </div></div>
+      <div class="subpage-body"><div id="badgeGrid" class="milestone-grid"></div></div>
+    </section>
+
+    <!-- 侧边栏子页: 自定义计划 -->
+    <section id="page-plans" class="subpage hidden" aria-label="自定义计划">
+      <div class="subpage-header"><div class="subpage-left">
+        <button class="side-back-btn" data-side-back type="button" aria-label="返回侧边栏">‹</button>
+        <span class="subpage-title">自定义计划</span>
+      </div></div>
+      <div class="subpage-body">
+        <div id="plansList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <button id="btnSideCreatePlan" class="picker-create-plan" type="button">＋ 新建自定义计划</button>
+      </div>
+    </section>
+
+    <!-- 侧边栏子页: 编辑训练日 -->
+    <section id="page-editdays" class="subpage hidden" aria-label="编辑训练日">
+      <div class="subpage-header"><div class="subpage-left">
+        <button class="side-back-btn" data-side-back type="button" aria-label="返回侧边栏">‹</button>
+        <span class="subpage-title">编辑训练日</span>
+      </div></div>
+      <div class="subpage-body"><div id="editDaysList" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+    </section>
+
+    <!-- 底部导航一排三项 -->
     <nav id="bottomNav" class="bottom-nav" aria-label="主导航">
       <button data-tab="workout" class="nav-tab active" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>
-        </svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
         <span>今日开练</span>
       </button>
-      <button data-tab="calendar" class="nav-tab" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-        </svg>
-        <span>打卡日历</span>
-      </button>
       <button data-tab="recovery" class="nav-tab" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-        </svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
         <span>恢复</span>
       </button>
-      <button data-tab="settings" class="nav-tab" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-        <span>设置</span>
+      <button data-tab="library" class="nav-tab" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>动作库</span>
       </button>
     </nav>
+  </div>
+
+
+  <!-- 侧边栏 -->
+  <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true">
+    <aside class="sidebar" aria-label="侧边栏">
+      <div class="sidebar-head">
+        <button id="sidebarAvatar" class="sidebar-avatar" type="button" aria-label="更换头像"><span id="sidebarAvatarInitial">狐</span><span class="cam">✎</span></button>
+        <div style="min-width:0;">
+          <div id="sidebarName" class="sidebar-name">有狐</div>
+          <div class="sidebar-sub">点击头像更换</div>
+        </div>
+      </div>
+      <button class="sidebar-item" data-side-page="calendar" type="button"><span class="si-icon" style="background:var(--primary-soft)">📅</span>打卡日历<span class="si-right" id="sideCalVal"></span></button>
+      <button class="sidebar-item" data-side-page="bodymodel" type="button"><span class="si-icon" style="background:var(--teal-soft)">🧍</span>人体模型<span class="si-right">39 肌群</span></button>
+      <button class="sidebar-item" data-side-page="plans" type="button"><span class="si-icon" style="background:var(--amber-soft)">🗂️</span>自定义计划<span class="si-right" id="sidePlansVal"></span></button>
+      <button class="sidebar-item" data-side-page="editdays" type="button"><span class="si-icon" style="background:var(--sky-soft)">✏️</span>编辑训练日</button>
+      <button class="sidebar-item" data-side-page="badges" type="button"><span class="si-icon" style="background:var(--amber-soft)">🏅</span>我的徽章<span class="si-right" id="sideBadgeVal"></span></button>
+      <button class="sidebar-item" data-side-page="settings" type="button"><span class="si-icon" style="background:var(--bg-elev)">⚙️</span>设置<span class="si-right" id="sideSettingsVal"></span></button>
+      <div class="sidebar-item" style="cursor:default"><span class="si-icon" style="background:var(--bg-elev)">🌗</span>外观
+        <span class="sidebar-seg" style="margin-left:auto">
+          <button id="themeLightBtn" type="button">浅色</button>
+          <button id="themeDarkBtn" type="button">深色</button>
+        </span>
+      </div>
+      <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+    </aside>
   </div>
 
   <!-- 首次打开成员选择页 -->
@@ -2786,6 +2899,7 @@
   </div>
 
   <script src="data/exercises.js"></script>
+  <script src="data/body-regions.js"></script>
   <script src="js/player.js"></script>
   <script>
     /* 铁律：全应用禁长按选字，仅打字输入框可复制。捕获阶段拦截渲染内容的
@@ -2991,9 +3105,13 @@
       libraryScrollY: 0,
       editorQuery: '',
       editorOpenCats: {},
+      editorMethod: 'pro',
+      editorCat: null,
+      fromSidebar: null,
+      editorReturnSidebar: false,
       editingModeKey: null,
       hiitSettings: readJSON(STORAGE_KEYS.HIIT_SETTINGS, {}),
-      prefs: Object.assign({ soundEnabled: true, vibrationEnabled: true, reminderEnabled: false, reminderDismissed: {} }, readJSON(STORAGE_KEYS.PREFS, {})),
+      prefs: Object.assign({ soundEnabled: true, vibrationEnabled: true, reminderEnabled: false, reminderDismissed: {}, theme: 'light', avatars: {} }, readJSON(STORAGE_KEYS.PREFS, {})),
       unlockedBadges: sanitizeUnlockedBadges(readJSON(STORAGE_KEYS.UNLOCKED_BADGES, {})),
       wsKind: null,
       wsItems: [],
@@ -3404,11 +3522,11 @@
 
     /* ===== v1.9.3: 分类方法（专业细分/现有/单一复合/器械/高收益全面） ===== */
     const LIB_METHODS = [
-      { key: 'pro', label: '专业细分' },
-      { key: 'base', label: '现有分类' },
-      { key: 'type', label: '单一 / 复合' },
-      { key: 'equip', label: '器械分类' },
-      { key: 'top', label: '高收益全面' }
+      { key: 'pro', label: '细分肌群' },
+      { key: 'base', label: '大部位' },
+      { key: 'type', label: '孤立 / 复合' },
+      { key: 'equip', label: '按器械' },
+      { key: 'top', label: '精选高收益' }
     ];
     const PRO_GROUPS = [
       ['chest-upper','胸肌上束'],['chest-mid','胸肌中束'],['chest-lower','胸肌下束'],
@@ -3562,7 +3680,7 @@
       if (method === 'type') {
         return [
           { key: 'compound', label: '复合动作（多关节）', items: exs.filter(isCompoundEx) },
-          { key: 'isolation', label: '单一动作（单关节孤立）', items: exs.filter(e => !isCompoundEx(e)) }
+          { key: 'isolation', label: '孤立动作（单关节）', items: exs.filter(e => !isCompoundEx(e)) }
         ];
       }
       if (method === 'equip') {
@@ -3572,7 +3690,7 @@
       }
       // 高收益全面：按现有部位精选
       return Object.entries(user.categories).map(([k, cat]) => ({
-        key: 'top-' + k, label: cat.label + ' · 高收益精选',
+        key: 'top-' + k, label: cat.label + ' · 精选高收益',
         items: exs.filter(e => e.cats.includes(k)).sort((a, b) => topScore(b) - topScore(a)).slice(0, 12)
       })).filter(g => g.items.length);
     }
@@ -4088,8 +4206,8 @@
         { id: 'weeks_4', icon: '📆', title: '月月有练', desc: '连续 4 周每周至少练 2 天', unlocked: bestWeeks >= 4, progress: `${Math.min(bestWeeks, 4)}/4 周` },
         { id: 'weeks_12', icon: '🏅', title: '季度铁律', desc: '连续 12 周每周至少练 2 天', unlocked: bestWeeks >= 12, progress: `${Math.min(bestWeeks, 12)}/12 周` },
         { id: 'cats_all', icon: '🧩', title: '部位全覆盖', desc: '每个大部位累计都达到 5 组', unlocked: catsCovered >= catsTotal, progress: `${catsCovered}/${catsTotal} 部位` },
-        { id: 'pro_20', icon: '🔬', title: '细分探索者', desc: '练到 20 个专业细分肌群', unlocked: proCover.size >= 20, progress: `${Math.min(proCover.size, 20)}/20 肌群` },
-        { id: 'pro_all', icon: '🗺️', title: '肌群全图', desc: '练遍全部专业细分肌群', unlocked: proCover.size >= PRO_GROUPS.length, progress: `${proCover.size}/${PRO_GROUPS.length} 肌群` },
+        { id: 'pro_20', icon: '🔬', title: '细分探索者', desc: '练到 20 个细分肌群', unlocked: proCover.size >= 20, progress: `${Math.min(proCover.size, 20)}/20 肌群` },
+        { id: 'pro_all', icon: '🗺️', title: '肌群全图', desc: '练遍全部细分肌群', unlocked: proCover.size >= PRO_GROUPS.length, progress: `${proCover.size}/${PRO_GROUPS.length} 肌群` },
         { id: 'pr_10', icon: '🚀', title: '十度登顶', desc: '累计刷新 PR 10 次', unlocked: prCount >= 10, progress: `${Math.min(prCount, 10)}/10 次` },
         { id: 'cardio_50', icon: '🌪️', title: '燃脂风暴', desc: '完成燃脂日 50 次', unlocked: cardioSessions >= 50, progress: `${Math.min(cardioSessions, 50)}/50 次` },
         { id: 'posture_10', icon: '🧘', title: '体态坚持', desc: '完成体态调整 10 次', unlocked: postureSessions >= 10, progress: `${Math.min(postureSessions, 10)}/10 次` },
@@ -5776,6 +5894,7 @@
       window.scrollTo(0, 0);
     }
 
+    const SIDEBAR_PAGES = ['calendar','bodymodel','plans','editdays','badges','settings'];
     function closeSubpage(opts = {}) {
       if (!state.activeSubpage) return;
       const leavingPage = state.activeSubpage;
@@ -5787,35 +5906,59 @@
           pauseHiitIfRunning();
           showToast('已暂停燃脂间歇计时');
         }
-        // 非燃脂日组间休息期间手动返回时，按用户确认保持倒计时继续在后台跑
       }
-
-      if (leavingPage === 'detail' && detailSrc === 'library' && !opts.forceToTab) {
-        state.activeSubpage = 'library';
-        document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
-        document.getElementById('page-library').classList.remove('hidden');
+      if (leavingPage === 'bodymodel') disposeBodyPlayer('model');
+      // 详情返回来源页
+      if (leavingPage === 'detail' && !opts.forceToTab && ['library','bodymodel','calendar'].includes(detailSrc)) {
+        if (detailSrc === 'library') {
+          state.activeSubpage = null;
+          document.querySelectorAll('.subpage').forEach(pg => pg.classList.add('hidden'));
+          document.getElementById('appShell').classList.remove('in-subpage');
+          document.getElementById('mainHeader').classList.remove('hidden');
+          document.getElementById('bottomNav').classList.remove('hidden');
+          state.activeTab = 'library';
+          document.querySelectorAll('.tab-panel').forEach(pg => pg.classList.add('hidden'));
+          document.getElementById('tab-library').classList.remove('hidden');
+          document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'library'));
+          updateHeader(); updateDetailHiitBar(); renderLibraryTab();
+          requestAnimationFrame(() => window.scrollTo(0, state.libraryScrollY || 0));
+          return;
+        }
+        state.activeSubpage = detailSrc;
+        document.querySelectorAll('.subpage').forEach(pg => pg.classList.add('hidden'));
+        document.getElementById(`page-${detailSrc}`).classList.remove('hidden');
         updateDetailHiitBar();
-        renderLibraryTab();
-        requestAnimationFrame(() => window.scrollTo(0, state.libraryScrollY || 0));
+        if (detailSrc === 'bodymodel') renderBodyModelPage();
+        else renderCalendarPage();
+        window.scrollTo(0, 0);
         return;
       }
-
+      // 设置内子页返回设置
+      if (['member','posture','backup'].includes(leavingPage) && !opts.forceToTab) {
+        state.activeSubpage = 'settings';
+        document.querySelectorAll('.subpage').forEach(pg => pg.classList.add('hidden'));
+        document.getElementById('page-settings').classList.remove('hidden');
+        renderSettingsMenu();
+        window.scrollTo(0, 0);
+        return;
+      }
+      const backToSidebar = !opts.forceToTab && SIDEBAR_PAGES.includes(leavingPage) && state.fromSidebar === leavingPage;
+      const editorBackSidebar = !opts.forceToTab && leavingPage === 'cardio-editor' && state.editorReturnSidebar;
       state.activeSubpage = null;
-
-      document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+      if (backToSidebar || editorBackSidebar) state.fromSidebar = null;
+      if (editorBackSidebar) state.editorReturnSidebar = false;
+      document.querySelectorAll('.subpage').forEach(pg => pg.classList.add('hidden'));
       document.getElementById('appShell').classList.remove('in-subpage');
       document.getElementById('mainHeader').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
       document.getElementById(`tab-${state.activeTab}`).classList.remove('hidden');
-
       updateHeader();
       updateDetailHiitBar();
-      if (state.activeTab === 'settings') renderSettingsMenu();
-      else if (state.activeTab === 'workout') renderWorkoutTab();
-      else if (state.activeTab === 'calendar') renderCalendarPage();
+      if (state.activeTab === 'workout') renderWorkoutTab();
       else if (state.activeTab === 'recovery') renderRecoveryPage();
-
+      else if (state.activeTab === 'library') renderLibraryTab();
       requestAnimationFrame(() => window.scrollTo(0, opts.scrollTop ? 0 : (state.savedScrollY || 0)));
+      if (backToSidebar || editorBackSidebar) openSidebar();
     }
 
     function updateHeader() {
@@ -5823,23 +5966,9 @@
       const brandLeft = document.getElementById('headerBrandLeft');
       const sessionLeft = document.getElementById('headerSessionLeft');
       if (!header || state.activeSubpage) return;
-
       const user = getUser();
-      const hasRunningTimer = !!(state.hiitRunning || state.timerRunning);
-
-      if (state.activeTab === 'workout') {
-        if (state.workoutView !== 'session') {
-          if (brandLeft) brandLeft.classList.add('hidden');
-          if (sessionLeft) sessionLeft.classList.add('hidden');
-          if (hasRunningTimer) {
-            header.classList.remove('hidden');
-            header.classList.add('is-picker-timer-only');
-          } else {
-            header.classList.add('hidden');
-            header.classList.remove('is-picker-timer-only');
-          }
-          return;
-        }
+      renderAvatar();
+      if (state.activeTab === 'workout' && state.workoutView === 'session') {
         header.classList.remove('hidden', 'is-picker-timer-only');
         if (brandLeft) brandLeft.classList.add('hidden');
         if (sessionLeft) sessionLeft.classList.remove('hidden');
@@ -5852,16 +5981,15 @@
         }
         return;
       }
-
       header.classList.remove('hidden', 'is-picker-timer-only');
       if (brandLeft) brandLeft.classList.remove('hidden');
       if (sessionLeft) sessionLeft.classList.add('hidden');
       const map = {
-        calendar: ['打卡日历', `${user.name} · 月度训练统计`],
+        workout: ['今日开练', user.workoutSub],
         recovery: ['恢复', `${user.name} · 肌群疲劳与恢复期`],
-        settings: ['设置', user.settingsSub]
+        library: ['动作库', `${user.name} · 682 个动作 · ${user.sex === 'male' ? '男模型' : '女模型'} 3D`]
       };
-      const entry = map[state.activeTab] || ['今日开练', user.workoutSub];
+      const entry = map[state.activeTab] || map.workout;
       document.getElementById('headerTitle').textContent = entry[0];
       document.getElementById('headerSubtitle').textContent = entry[1];
     }
@@ -5899,11 +6027,14 @@
       } else {
         updateHeader();
         if (state.activeSubpage === 'member') renderMemberPage();
-        else if (state.activeSubpage === 'library') renderLibraryTab();
         else if (state.activeSubpage === 'posture') renderPosturePage();
+        else if (state.activeSubpage === 'calendar') renderCalendarPage();
+        else if (state.activeSubpage === 'settings') renderSettingsMenu();
+        else if (state.activeSubpage === 'bodymodel') renderBodyModelPage();
+        else if (state.activeSubpage === 'badges') renderBadgesPage();
         else if (state.activeTab === 'workout') renderWorkoutTab();
-        else if (state.activeTab === 'calendar') renderCalendarPage();
-        else if (state.activeTab === 'settings') renderSettingsMenu();
+        else if (state.activeTab === 'recovery') renderRecoveryPage();
+        else if (state.activeTab === 'library') renderLibraryTab();
       }
       if (opts.toast) showToast(opts.toast, 'success');
     }
@@ -6353,7 +6484,8 @@
 
       document.getElementById('btnDetailBack').textContent =
         state.detailSource === 'library' ? '‹ 返回动作库'
-        : (state.detailSource === 'calendar' ? '‹ 返回打卡日历' : '‹ 返回今日开练');
+        : (state.detailSource === 'bodymodel' ? '‹ 返回人体模型'
+        : (state.detailSource === 'calendar' ? '‹ 返回打卡日历' : '‹ 返回今日开练'));
       document.getElementById('detailHeaderTitle').textContent = ex.name;
       updateDetailRestButton();
       document.getElementById('detailStepper').classList.toggle('hidden', state.detailSource !== 'library');
@@ -6434,17 +6566,15 @@
       if (barEl && textEl) {
         const all = state.checkins[user.id] || [];
         const streak = computeStreakStats(all);
-        const ms = computeMilestones(user);
-        const unlockedCount = ms.filter(m => m.unlocked).length;
         if (streak.currentStreak > 0) {
           barEl.classList.remove('is-idle');
           textEl.textContent = streak.todayDone
-            ? `已连续打卡 ${streak.currentStreak} 天 · 徽章 ${unlockedCount}/${ms.length}`
-            : `今日待续（已连 ${streak.currentStreak} 天）· 徽章 ${unlockedCount}/${ms.length}`;
+            ? `已连续打卡 ${streak.currentStreak} 天`
+            : `今日待续（已连 ${streak.currentStreak} 天）`;
         } else {
           barEl.classList.add('is-idle');
           textEl.textContent = all.length > 0
-            ? `今日开练点亮火苗 · 已获徽章 ${unlockedCount}/${ms.length}`
+            ? '今日开练点亮火苗'
             : '完成首次训练，点亮连续打卡火苗';
         }
       }
@@ -6859,7 +6989,7 @@
         next[i] = { ...next[i], setCount: Math.min(10, Math.max(1, cur + (isPlus ? 1 : -1))) };
       })));
 
-      // 添加动作池：搜索直达 / 分类默认收起、标题置顶、按钮在最右
+      // 添加动作池：搜索直达 / 动作库式滑动分类选择
       const poolEl = document.getElementById('cardioEditorPool');
       const query = String(state.editorQuery || '').trim().toLowerCase();
       const addRowHtml = ex => `
@@ -6872,36 +7002,35 @@
           </span>
           <span class="ed-add-pill">+ 添加</span>
         </button>`;
+      const methodRowHtml = '<div class="ed-cat-scroll" role="tablist" aria-label="分类方法">' +
+        LIB_METHODS.map(m => `<button class="ed-cat-chip${state.editorMethod === m.key ? ' on' : ''}" data-ed-method="${m.key}" type="button">${m.label}</button>`).join('') + '</div>';
       if (query) {
         const items = user.exercises.filter(ex => matchExerciseQuery(ex, query)).slice(0, 100);
-        poolEl.innerHTML = items.length
+        poolEl.innerHTML = methodRowHtml + (items.length
           ? `<div style="display:flex;flex-direction:column;gap:6px;">${items.map(addRowHtml).join('')}</div>`
-          : `<div class="lib-empty">没有找到相关动作</div>`;
+          : `<div class="lib-empty">没有找到相关动作</div>`);
       } else {
-        const catOrder = ['cardio', ...Object.keys(user.categories).filter(k => k !== 'cardio')];
-        poolEl.innerHTML = catOrder.map(catKey => {
-          const cat = user.categories[catKey];
-          if (!cat) return '';
-          const groupItems = user.exercises.filter(e => e.cats.includes(catKey));
-          if (!groupItems.length) return '';
-          const open = !!(state.editorOpenCats && state.editorOpenCats[catKey]);
-          return `
-            <div style="display:flex;flex-direction:column;gap:6px;">
-              <button class="ed-group-head" data-ed-cat="${catKey}" type="button" aria-expanded="${open}">
-                <span class="ed-group-title"><span class="dot ${cat.dotClass}"></span><span>${escapeHtml(cat.label)}</span></span>
-                <span class="ed-group-count">${groupItems.length} 项</span>
-                <span class="ed-group-toggle">${open ? '收起 ▴' : '展开 ▾'}</span>
-              </button>
-              ${open ? groupItems.map(addRowHtml).join('') : ''}
-            </div>`;
-        }).join('');
-        poolEl.querySelectorAll('[data-ed-cat]').forEach(btn => btn.addEventListener('click', () => {
-          const k = btn.dataset.edCat;
-          state.editorOpenCats = state.editorOpenCats || {};
-          state.editorOpenCats[k] = !state.editorOpenCats[k];
+        const groups = getLibraryGroups(user, state.editorMethod);
+        if (!state.editorCat || !groups.some(g => g.key === state.editorCat)) {
+          state.editorCat = groups.length ? groups[0].key : null;
+        }
+        const group = groups.find(g => g.key === state.editorCat);
+        poolEl.innerHTML = methodRowHtml +
+          '<div class="ed-cat-scroll" aria-label="滑动选择分类">' +
+          groups.map(g => `<button class="ed-cat-chip${g.key === state.editorCat ? ' on' : ''}" data-ed-catpick="${escapeHtml(g.key)}" type="button">${escapeHtml(g.label)} ${g.items.length}</button>`).join('') +
+          '</div>' +
+          (group ? `<div style="display:flex;flex-direction:column;gap:6px;">${group.items.map(addRowHtml).join('')}</div>`
+                 : '<div class="lib-empty">暂无动作</div>');
+        poolEl.querySelectorAll('[data-ed-catpick]').forEach(btn => btn.addEventListener('click', () => {
+          state.editorCat = btn.dataset.edCatpick;
           renderCardioEditorPage();
         }));
       }
+      poolEl.querySelectorAll('[data-ed-method]').forEach(btn => btn.addEventListener('click', () => {
+        state.editorMethod = btn.dataset.edMethod;
+        state.editorCat = null;
+        renderCardioEditorPage();
+      }));
       observeThumbs(poolEl);
       poolEl.querySelectorAll('[data-ed-add]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -7010,10 +7139,7 @@
        ========================================================================= */
     function renderLibraryTab() {
       const user = getUser();
-      const titleEl = document.getElementById('libPageTitle');
-      if (titleEl) titleEl.textContent = `${user.name} · 动作库（682）`;
-      const backBtn = document.getElementById('btnLibraryBack');
-      if (backBtn) backBtn.textContent = (state.libraryCat || state.libraryQuery) ? '‹ 分类' : '‹ 设置';
+      updateHeader();
       const methodRow = document.getElementById('libMethodRow');
       if (methodRow) {
         methodRow.innerHTML = LIB_METHODS.map(m =>
@@ -7348,87 +7474,175 @@
       window.scrollTo(0, 0);
     }
 
-    /* ===== v1.9.4: 恢复页人体图（正反面，男女跟随档案） ===== */
-    let recSelectedGroup = null;
-    function recColor(pct) {
-      if (pct >= 70) return '#dc2626';
-      if (pct >= 35) return '#f59e0b';
-      if (pct >= 15) return '#6ee7b7';
-      return '#a7f3d0';
+    /* ===== v1.9.5: 3D 人体（恢复疲劳着色 / 人体模型点肌群） =====
+       候选0 TalktoFit 男女模型 360° 可缩放、不点击自动慢速旋转；
+       22 粗肌群面片映射 39 细分肌群；浅色背景红黄绿不变、其余灰加深，深色背景不改。 */
+    const COARSE_TO_FINE = {
+      'Quads':['quad-rectus','quad-lateral','quad-medial'],
+      'Glutes':['glute-max','glute-med','glute-min'],
+      'Adductors':['adductors'],
+      'Hamstrings':['ham-biceps','ham-semi'],
+      'Lower Back':['erectors'],
+      'Core':['abs-upper','abs-lower','transverse'],
+      'Upper Back':['midback'],
+      'Forearms':['forearm-flex','forearm-ext'],
+      'Traps':['trap-upper','trap-mid','trap-lower'],
+      'Front Delts':['delt-front'],
+      'Triceps':['triceps-long','triceps-lateral','triceps-medial'],
+      'Side Delts':['delt-mid'],
+      'Hip Flexors':['hipflexor'],
+      'Biceps':['biceps-long','biceps-short','brachialis'],
+      'Calves':['gastroc','soleus'],
+      'Abductors':['glute-med','glute-min'],
+      'Obliques':['obliques'],
+      'Rear Delts':['delt-rear','rotator'],
+      'Tibialis':['tibialis'],
+      'Chest':['chest-upper','chest-mid','chest-lower'],
+      'Lats':['lats'],
+      'Neck':['neck']
+    };
+    const bodyPlayers = { recovery: null, model: null };
+    const bodyRegionMaskCache = {};
+    function bodyRegionMask(sex) {
+      if (bodyRegionMaskCache[sex]) return bodyRegionMaskCache[sex];
+      const b64 = (window.BODY_REGIONS || {})[sex] || '';
+      const bin = atob(b64);
+      const buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      const mask = new Uint32Array(buf.buffer);
+      bodyRegionMaskCache[sex] = mask;
+      return mask;
     }
-    function recBodySvg(user, view, fat) {
-      const female = user.sex === 'female';
-      const sh = female ? 34 : 44;      // 肩半宽
-      const hip = female ? 34 : 27;     // 髋半宽
-      const waist = female ? 20 : 27;
-      const skin = '#e8e2d9';
-      const cx = 100;
-      const sil = `
-        <circle cx="${cx}" cy="30" r="17" fill="${skin}"/>
-        <path d="M ${cx-sh} 62 Q ${cx} 50 ${cx+sh} 62 L ${cx+waist} 150 Q ${cx+hip} 178 ${cx+hip-4} 205 L ${cx+16} 205 L ${cx+13} 330 Q ${cx+13} 342 ${cx+4} 342 L ${cx+2} 225 L ${cx-2} 225 L ${cx-4} 342 Q ${cx-13} 342 ${cx-13} 330 L ${cx-16} 205 L ${cx-hip+4} 205 Q ${cx-hip} 178 ${cx-waist} 150 Z" fill="${skin}"/>
-        <path d="M ${cx-sh-2} 64 Q ${cx-sh-14} 120 ${cx-sh-10} 178" stroke="${skin}" stroke-width="17" stroke-linecap="round" fill="none"/>
-        <path d="M ${cx+sh+2} 64 Q ${cx+sh+14} 120 ${cx+sh+10} 178" stroke="${skin}" stroke-width="17" stroke-linecap="round" fill="none"/>`;
-      const R = (g, x, y, rx, ry, rot) => {
-        const f = fat.get(g); const pct = f ? f.pct : 0;
-        const sel = recSelectedGroup === g ? ' sel' : '';
-        const label = (Object.fromEntries(PRO_GROUPS))[g] || g;
-        return `<ellipse class="rec-region${sel}" data-rec-group="${g}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${recColor(pct)}" fill-opacity="${pct >= 15 ? 0.92 : 0.55}" ${rot ? `transform="rotate(${rot} ${x} ${y})"` : ''}><title>${label} 疲劳${pct}%</title></ellipse>`;
-      };
-      const pair = (g, dx, y, rx, ry, rot) => R(g, cx-dx, y, rx, ry, rot ? -rot : 0) + R(g, cx+dx, y, rx, ry, rot || 0);
-      let regions = '';
-      if (view === 'front') {
-        regions += R('neck', cx, 52, 10, 7);
-        regions += pair('trap-upper', sh-16, 64, 15, 6, 18);
-        regions += pair('delt-mid', sh+4, 82, 11, 15);
-        regions += pair('delt-front', sh-12, 86, 10, 14);
-        if (female) {
-          regions += pair('chest-upper', 17, 94, 16, 10);
-          regions += pair('chest-mid', 17, 108, 16, 11);
-          regions += pair('chest-lower', 16, 122, 14, 8);
-        } else {
-          regions += pair('chest-upper', 18, 90, 17, 9);
-          regions += pair('chest-mid', 18, 104, 17, 10);
-          regions += pair('chest-lower', 17, 118, 15, 8);
-        }
-        regions += pair('biceps-long', sh+8, 116, 7, 17);
-        regions += pair('biceps-short', sh-2, 118, 6, 14);
-        regions += pair('brachialis', sh+4, 140, 6, 8);
-        regions += pair('forearm-flex', sh+12, 164, 7, 19);
-        regions += R('abs-upper', cx, 140, 14, 11) + R('abs-lower', cx, 162, 13, 11);
-        regions += pair('obliques', waist+2, 150, 7, 19);
-        regions += R('transverse', cx, 180, 12, 6);
-        regions += pair('hipflexor', 17, 194, 10, 8);
-        regions += pair('quad-lateral', hip-6, 230, 9, 27);
-        regions += pair('quad-rectus', 16, 228, 10, 29);
-        regions += pair('adductors', 6, 222, 6, 20);
-        regions += pair('quad-medial', 9, 254, 7, 14);
-        regions += pair('tibialis', 17, 302, 6, 23);
-        regions += pair('gastroc', 9, 298, 8, 19);
-      } else {
-        regions += R('neck', cx, 52, 10, 7);
-        regions += pair('trap-upper', sh-16, 64, 15, 6, 18);
-        regions += R('trap-mid', cx, 84, 20, 13) + R('trap-lower', cx, 108, 13, 16);
-        regions += pair('rotator', 24, 92, 10, 9);
-        regions += pair('delt-mid', sh+4, 82, 11, 15);
-        regions += pair('delt-rear', sh-10, 88, 10, 13);
-        regions += pair('midback', 17, 106, 13, 11);
-        regions += pair('lats', 24, 132, 15, 25, 10);
-        regions += pair('erectors', 6, 162, 5, 24);
-        regions += pair('triceps-long', sh-2, 114, 6, 16);
-        regions += pair('triceps-lateral', sh+9, 120, 6, 15);
-        regions += pair('triceps-medial', sh+3, 140, 6, 9);
-        regions += pair('forearm-ext', sh+12, 164, 7, 19);
-        regions += pair('glute-med', hip-4, 188, 10, 10);
-        regions += pair('glute-max', 17, 200, female ? 18 : 16, 15);
-        regions += pair('glute-min', 27, 204, 7, 8);
-        regions += pair('ham-biceps', 22, 240, 9, 26);
-        regions += pair('ham-semi', 10, 240, 8, 26);
-        regions += pair('adductors', 4, 228, 5, 17);
-        regions += pair('gastroc', 14, 296, 10, 20);
-        regions += pair('soleus', 14, 324, 8, 13);
+    function coarseFatiguePct(fat, coarse) {
+      const fines = COARSE_TO_FINE[coarse] || [];
+      let mx = 0;
+      fines.forEach(g => { const f = fat.get(g); if (f && f.pct > mx) mx = f.pct; });
+      return mx;
+    }
+    function disposeBodyPlayer(kind) {
+      const bp = bodyPlayers[kind];
+      if (bp) {
+        if (bp.idleTimer) clearTimeout(bp.idleTimer);
+        try { bp.player.dispose(); } catch (e) {}
+        bodyPlayers[kind] = null;
       }
-      return `<svg class="rec-svg" viewBox="0 0 200 355" role="img" aria-label="${female ? '女性' : '男性'}人体${view === 'front' ? '正面' : '背面'}肌群疲劳图">${sil}${regions}</svg>`;
     }
+    // colors: {coarseName: [r,g,b,strength]}；未覆盖部位灰色（浅色加深/深色原样）
+    function paintBodyPlayer(bp, colors, selectedCoarse) {
+      const player = bp.player;
+      if (!player.loaded) return;
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const gray = dark ? [0.80, 0.80, 0.83] : [0.42, 0.46, 0.52];
+      const names = (window.BODY_REGIONS || {}).names || [];
+      const mask = bodyRegionMask(bp.sex);
+      const skin = player.loaded.skin;
+      const geo = player.loaded.body;
+      const paintAttr = geo.getAttribute('paint');
+      let colorAttr = geo.getAttribute('paintColor');
+      if (!colorAttr) {
+        const Ctor = paintAttr.constructor;
+        colorAttr = new Ctor(new Float32Array(paintAttr.count * 3), 3);
+        geo.setAttribute('paintColor', colorAttr);
+        const mesh = player.loaded.group.children[0];
+        if (mesh && mesh.material) {
+          mesh.material.onBeforeCompile = sh => {
+            sh.vertexShader = sh.vertexShader
+              .replace('#include <common>', '#include <common>\nattribute float paint;\nattribute vec3 paintColor;\nvarying float vPaint;\nvarying vec3 vPaintColor;')
+              .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaint = paint;\nvPaintColor = paintColor;');
+            sh.fragmentShader = sh.fragmentShader
+              .replace('#include <common>', '#include <common>\nvarying float vPaint;\nvarying vec3 vPaintColor;')
+              .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vPaintColor, vPaint);');
+          };
+          mesh.material.needsUpdate = true;
+        }
+      }
+      const weld = skin.weld;
+      for (let u = 0; u < weld.length; u++) {
+        const m = mask[weld[u]] || 0;
+        let best = null;
+        for (let i = 0; i < names.length; i++) {
+          if (!(m & (1 << i))) continue;
+          const c = colors[names[i]];
+          if (!c) continue;
+          if (!best || c[3] > best[3] || (selectedCoarse === names[i])) best = c;
+        }
+        if (best) {
+          colorAttr.setXYZ(u, best[0], best[1], best[2]);
+          paintAttr.setX(u, Math.min(1, best[3]));
+        } else {
+          colorAttr.setXYZ(u, gray[0], gray[1], gray[2]);
+          paintAttr.setX(u, dark ? 0.55 : 0.72);
+        }
+      }
+      colorAttr.needsUpdate = true;
+      paintAttr.needsUpdate = true;
+      player.wake();
+    }
+    async function mountBodyPlayer(kind, canvasId, onPickCoarse) {
+      const user = getUser();
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || !window.ExercisePlayer) return null;
+      const existing = bodyPlayers[kind];
+      if (existing && existing.sex === user.sex && existing.canvas === canvas && existing.player.loaded) {
+        existing.onPickCoarse = onPickCoarse;
+        return existing;
+      }
+      disposeBodyPlayer(kind);
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const player = new window.ExercisePlayer(canvas, {
+        data: 'data/ttf',
+        background: dark ? 0x101014 : 0xeef2f6,
+        onMuscle: (region, tri) => {
+          const bp = bodyPlayers[kind];
+          if (!bp || !bp.onPickCoarse || tri === undefined || !player.loaded) return;
+          const tris = player.loaded.skin.triangles;
+          const mask = bodyRegionMask(bp.sex);
+          const names = (window.BODY_REGIONS || {}).names || [];
+          const votes = {};
+          for (let k = 0; k < 3; k++) {
+            const m = mask[tris[tri * 3 + k]] || 0;
+            for (let i = 0; i < names.length; i++) if (m & (1 << i)) votes[names[i]] = (votes[names[i]] || 0) + 1;
+          }
+          const coarse = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+          if (coarse) bp.onPickCoarse(coarse[0]);
+        }
+      });
+      const bp = { player, sex: user.sex, canvas, onPickCoarse, idleTimer: null };
+      bodyPlayers[kind] = bp;
+      try {
+        await player.load('bodyweight-squat', user.sex, []);
+      } catch (e) { return bp; }
+      if (bodyPlayers[kind] !== bp) return bp;
+      player.speed = 0;
+      player.seek(0);
+      player.play();
+      player.controls.autoRotate = true;
+      player.controls.autoRotateSpeed = 1.1;
+      try {
+        player.look(player.view({ center: [0, user.sex === 'female' ? 0.85 : 0.9, 0], from: [0.38, 0.14, 1], height: 2.05, width: 0.85 }));
+      } catch (e) {}
+      const rearm = () => {
+        if (bp.idleTimer) clearTimeout(bp.idleTimer);
+        bp.idleTimer = setTimeout(() => { player.controls.autoRotate = true; player.wake(); }, 3000);
+      };
+      canvas.addEventListener('pointerup', rearm);
+      canvas.addEventListener('wheel', rearm, { passive: true });
+      player.wake();
+      return bp;
+    }
+    function fatigueColors(fat, selectedCoarse) {
+      const colors = {};
+      Object.keys(COARSE_TO_FINE).forEach(coarse => {
+        const pct = coarseFatiguePct(fat, coarse);
+        const rgb = pct >= 70 ? [0.86, 0.15, 0.15] : (pct >= 35 ? [0.96, 0.62, 0.04] : [0.20, 0.78, 0.36]);
+        colors[coarse] = [...rgb, coarse === selectedCoarse ? 1 : 0.88];
+      });
+      return colors;
+    }
+
+    /* ===== v1.9.5: 恢复页 3D 人体 ===== */
+    let recSelectedGroup = null;
+    let recSelectedCoarse = null;
     function renderRecoveryPage() {
       const user = getUser();
       const fat = computeFatigue(user);
@@ -7438,14 +7652,10 @@
         return { group: g, label, pct: f ? f.pct : 0, status: f ? f.status : 'green' };
       }).sort((a, b) => b.pct - a.pct);
       if (!recSelectedGroup || !labels[recSelectedGroup]) recSelectedGroup = all[0].group;
-      const titleEl = document.getElementById('recTitle');
-      if (titleEl) titleEl.textContent = `恢复 · ${user.name}（${user.sex === 'female' ? '女图' : '男图'}）`;
       const reds = all.filter(v => v.status === 'red').length;
       const yellows = all.filter(v => v.status === 'yellow').length;
       const badge = document.getElementById('recBadge');
       if (badge) badge.textContent = reds ? `${reds} 处疲劳避开` : (yellows ? `${yellows} 处恢复中` : '全部已恢复');
-      document.getElementById('recFront').innerHTML = recBodySvg(user, 'front', fat);
-      document.getElementById('recBack').innerHTML = recBodySvg(user, 'back', fat);
       const sel = all.find(v => v.group === recSelectedGroup) || all[0];
       const recoveredPct = Math.max(0, Math.min(100, 100 - sel.pct));
       const baseH = FATIGUE_BASE_H[sel.group] || 48;
@@ -7461,13 +7671,225 @@
           <span class="fatigue-track"><span class="fatigue-fill ${v.status}" style="display:block;width:${Math.min(100, v.pct)}%"></span></span>
           <span class="fatigue-meta">疲劳${v.pct}% · 恢复${Math.max(0, 100 - v.pct)}%</span>
         </button>`).join('');
-      document.querySelectorAll('[data-rec-group],[data-rec-row]').forEach(el => {
-        el.addEventListener('click', () => {
-          recSelectedGroup = el.dataset.recGroup || el.dataset.recRow;
-          renderRecoveryPage();
+      listEl.querySelectorAll('[data-rec-row]').forEach(el => {
+        el.addEventListener('click', () => { recSelectedGroup = el.dataset.recRow; renderRecoveryPage(); });
+      });
+      mountBodyPlayer('recovery', 'recCanvas', coarse => {
+        recSelectedCoarse = coarse;
+        const fines = COARSE_TO_FINE[coarse] || [];
+        recSelectedGroup = fines.slice().sort((a, b) => ((fat.get(b) || {}).pct || 0) - ((fat.get(a) || {}).pct || 0))[0] || recSelectedGroup;
+        renderRecoveryPage();
+      }).then(bp => { if (bp) paintBodyPlayer(bp, fatigueColors(fat, recSelectedCoarse), recSelectedCoarse); });
+    }
+
+    /* ===== v1.9.5: 人体模型（点肌群出动作，发力高到低） ===== */
+    let modelSelectedCoarse = 'Chest';
+    let modelSelectedFine = 'chest-mid';
+    function renderBodyModelPage() {
+      const user = getUser();
+      const labels = Object.fromEntries(PRO_GROUPS);
+      const fines = COARSE_TO_FINE[modelSelectedCoarse] || [];
+      if (!fines.includes(modelSelectedFine)) modelSelectedFine = fines[0];
+      const chipsEl = document.getElementById('modelFineChips');
+      chipsEl.innerHTML = fines.map(g =>
+        `<button class="fine-chip${g === modelSelectedFine ? ' on' : ''}" data-model-fine="${g}" type="button">${escapeHtml(labels[g] || g)}</button>`).join('');
+      chipsEl.querySelectorAll('[data-model-fine]').forEach(b => b.addEventListener('click', () => {
+        modelSelectedFine = b.dataset.modelFine;
+        renderBodyModelPage();
+      }));
+      const items = user.exercises
+        .map(ex => ({ ex, share: exFatigueShares(ex)[modelSelectedFine] || 0 }))
+        .filter(it => it.share >= 0.3)
+        .sort((a, b) => b.share - a.share);
+      document.getElementById('modelExHead').textContent =
+        `${labels[modelSelectedFine] || modelSelectedFine} · ${items.length} 个动作（发力从高到低）`;
+      const listEl = document.getElementById('modelExList');
+      listEl.innerHTML = items.length ? items.map(({ ex, share }) => `
+        <button class="model-ex-row" data-model-ex="${ex.id}" type="button">
+          ${thumbHtml(ex, true)}
+          <span style="min-width:0;flex:1;">
+            <span class="editor-name" style="display:block;">${escapeHtml(ex.name)}</span>
+            <span class="editor-sub" style="display:block;">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)}</span>
+          </span>
+          <span class="share-track"><span class="share-fill" style="width:${Math.round(share * 100)}%"></span></span>
+          <span class="mono" style="font-size:12.5px;font-weight:800;color:var(--primary);white-space:nowrap;">${Math.round(share * 100)}%</span>
+        </button>`).join('')
+        : '<div class="lib-empty">暂无对应动作</div>';
+      observeThumbs(listEl);
+      listEl.querySelectorAll('[data-model-ex]').forEach(b => b.addEventListener('click', () =>
+        openDetailPage(b.dataset.modelEx, 'bodymodel')));
+      mountBodyPlayer('model', 'modelCanvas', coarse => {
+        modelSelectedCoarse = coarse;
+        modelSelectedFine = (COARSE_TO_FINE[coarse] || [])[0];
+        renderBodyModelPage();
+      }).then(bp => {
+        if (!bp) return;
+        const colors = {};
+        Object.keys(COARSE_TO_FINE).forEach(c => {
+          colors[c] = c === modelSelectedCoarse ? [0.86, 0.15, 0.15, 1] : [0.55, 0.60, 0.66, 0.45];
         });
+        paintBodyPlayer(bp, colors, modelSelectedCoarse);
       });
     }
+
+    /* ===== v1.9.5: 侧边栏 / 头像 / 外观 ===== */
+    function applyTheme() {
+      const theme = state.prefs && state.prefs.theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f172a' : '#f5f7fa');
+      const lb = document.getElementById('themeLightBtn');
+      const db = document.getElementById('themeDarkBtn');
+      if (lb) lb.classList.toggle('on', theme === 'light');
+      if (db) db.classList.toggle('on', theme === 'dark');
+      // 3D 背景跟随深浅
+      ['recovery', 'model'].forEach(kind => {
+        const bp = bodyPlayers[kind];
+        if (bp && bp.player.loaded) {
+          bp.player.setColors(0xff5a2e, theme === 'dark' ? 0x101014 : 0xeef2f6);
+          if (kind === 'recovery' && state.activeTab === 'recovery') renderRecoveryPage();
+          if (kind === 'model' && state.activeSubpage === 'bodymodel') renderBodyModelPage();
+        }
+      });
+    }
+    function setTheme(theme) {
+      state.prefs.theme = theme;
+      writeJSON(STORAGE_KEYS.PREFS, state.prefs);
+      applyTheme();
+    }
+    function avatarHtml(userId) {
+      const url = state.prefs && state.prefs.avatars && state.prefs.avatars[userId];
+      const initial = userId === 'liu' ? '柳' : '狐';
+      return url ? `<img src="${url}" alt="头像" />` : `<span>${initial}</span>`;
+    }
+    function renderAvatar() {
+      const user = getUser();
+      const btn = document.getElementById('btnAvatar');
+      if (btn) btn.innerHTML = avatarHtml(user.id);
+      const side = document.getElementById('sidebarAvatar');
+      if (side) side.innerHTML = avatarHtml(user.id) + '<span class="cam">✎</span>';
+      const nameEl = document.getElementById('sidebarName');
+      if (nameEl) nameEl.textContent = user.name;
+    }
+    function openSidebar() {
+      const user = getUser();
+      renderAvatar();
+      applyTheme();
+      const ms = computeMilestones(user);
+      const badgeVal = document.getElementById('sideBadgeVal');
+      if (badgeVal) badgeVal.textContent = `${ms.filter(m => m.unlocked).length}/${ms.length}`;
+      const plansVal = document.getElementById('sidePlansVal');
+      if (plansVal) plansVal.textContent = `${getUserCustomPlans(user.id).length} 个`;
+      const setVal = document.getElementById('sideSettingsVal');
+      if (setVal) setVal.textContent = `当前：${user.name}`;
+      const calVal = document.getElementById('sideCalVal');
+      if (calVal) {
+        const streak = computeStreakStats(state.checkins[user.id] || []);
+        calVal.textContent = streak.currentStreak > 0 ? `连 ${streak.currentStreak} 天` : '';
+      }
+      const ov = document.getElementById('sidebarOverlay');
+      ov.classList.add('open');
+      ov.setAttribute('aria-hidden', 'false');
+    }
+    function closeSidebar() {
+      const ov = document.getElementById('sidebarOverlay');
+      ov.classList.remove('open');
+      ov.setAttribute('aria-hidden', 'true');
+    }
+    function openSidebarPage(pageId) {
+      closeSidebar();
+      disposeBodyPlayer('recovery');
+      state.fromSidebar = pageId;
+      if (pageId === 'calendar') renderCalendarPage();
+      else if (pageId === 'bodymodel') renderBodyModelPage();
+      else if (pageId === 'plans') renderPlansPage();
+      else if (pageId === 'editdays') renderEditDaysPage();
+      else if (pageId === 'badges') renderBadgesPage();
+      else if (pageId === 'settings') renderSettingsMenu();
+      openSubpage(pageId);
+      if (pageId === 'bodymodel') renderBodyModelPage();
+    }
+    function renderBadgesPage() {
+      const user = getUser();
+      syncUnlockedBadges(user);
+      const milestones = computeMilestones(user);
+      document.getElementById('badgeGrid').innerHTML = milestones.map(m => `
+        <div class="milestone-item${m.unlocked ? ' unlocked' : ''}">
+          <div class="ms-head">
+            <span class="ms-icon" aria-hidden="true">${m.icon}</span>
+            <span class="ms-status">${m.unlocked ? '已解锁' : '🔒 ' + escapeHtml(m.progress)}</span>
+          </div>
+          <div class="ms-title">${escapeHtml(m.title)}</div>
+          <div class="ms-desc">${escapeHtml(m.desc)}</div>
+        </div>`).join('');
+    }
+    function renderPlansPage() {
+      const user = getUser();
+      const plans = getUserCustomPlans(user.id);
+      const el = document.getElementById('plansList');
+      el.innerHTML = plans.length ? plans.map(pl => `
+        <div class="model-ex-row">
+          <span style="min-width:0;flex:1;">
+            <span class="editor-name" style="display:block;">${escapeHtml(pl.name)}</span>
+            <span class="editor-sub" style="display:block;">${(pl.items || []).length} 个动作</span>
+          </span>
+          <button class="ed-op-btn" data-plan-edit="${pl.id}" type="button">编辑</button>
+          <button class="ed-op-btn" data-plan-rename="${pl.id}" type="button">改名</button>
+          <button class="ed-op-btn del" data-plan-del="${pl.id}" type="button">删除</button>
+        </div>`).join('')
+        : '<div class="lib-empty">还没有自定义计划，点下方新建</div>';
+      el.querySelectorAll('[data-plan-edit]').forEach(b => b.addEventListener('click', () => {
+        state.editorReturnSidebar = true;
+        openCustomPlanEditor(b.dataset.planEdit);
+      }));
+      el.querySelectorAll('[data-plan-rename]').forEach(b => b.addEventListener('click', async () => {
+        await renameCustomPlan(user.id, b.dataset.planRename);
+        renderPlansPage();
+      }));
+      el.querySelectorAll('[data-plan-del]').forEach(b => b.addEventListener('click', async () => {
+        await deleteCustomPlan(user.id, b.dataset.planDel);
+        renderPlansPage();
+      }));
+    }
+    function renderEditDaysPage() {
+      const user = getUser();
+      const el = document.getElementById('editDaysList');
+      el.innerHTML = user.modes.map(mode => `
+        <button class="model-ex-row" data-edit-day="${mode.key}" type="button">
+          <span style="min-width:0;flex:1;">
+            <span class="editor-name" style="display:block;">${escapeHtml(mode.label)}</span>
+            <span class="editor-sub" style="display:block;">${getModeItems(user, mode).length} 个动作 · 点开增删与设组数</span>
+          </span>
+          <span class="lib-arrow">›</span>
+        </button>`).join('');
+      el.querySelectorAll('[data-edit-day]').forEach(b => b.addEventListener('click', () => {
+        state.editorReturnSidebar = true;
+        openModeEditor(b.dataset.editDay);
+      }));
+    }
+    function handleAvatarFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 256;
+          const c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          const ctx = c.getContext('2d');
+          const side = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+          if (!state.prefs.avatars || typeof state.prefs.avatars !== 'object') state.prefs.avatars = {};
+          state.prefs.avatars[state.activeUser] = c.toDataURL('image/jpeg', 0.85);
+          writeJSON(STORAGE_KEYS.PREFS, state.prefs);
+          renderAvatar();
+          showToast('头像已更换', 'success');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function renderWeekPlan(user) {
       const card = document.getElementById('weekPlanCard');
       const listEl = document.getElementById('weekPlanList');
@@ -7981,6 +8403,8 @@
       if (state.activeSubpage) return true;
       if (state.activeTab === 'workout' && state.workoutView === 'session') return true;
       if (state.activeTab !== 'workout') return true;
+      const sb2 = document.getElementById('sidebarOverlay');
+      if (sb2 && sb2.classList.contains('open')) return true;
       return false;
     }
     function handleAppBack() {
@@ -8003,8 +8427,13 @@
         }
         return true;
       }
-      if (state.activeSubpage === 'library' && (state.libraryCat || state.libraryQuery)) {
-        // 分类列表/搜索结果侧滑先回分类，不直接跳设置
+      const sb = document.getElementById('sidebarOverlay');
+      if (sb && sb.classList.contains('open')) {
+        closeSidebar();
+        return true;
+      }
+      if (!state.activeSubpage && state.activeTab === 'library' && (state.libraryCat || state.libraryQuery)) {
+        // 分类列表/搜索结果侧滑先回分类
         state.libraryCat = null;
         state.libraryQuery = '';
         renderLibraryTab();
@@ -8162,25 +8591,52 @@
     function switchTab(tabId) {
       stopStageVideo();
       stopWarmStretchTimer();
+      if (state.activeTab === 'recovery' && tabId !== 'recovery') disposeBodyPlayer('recovery');
       if (state.activeSubpage) closeSubpage({ forceToTab: true });
+      closeSidebar();
       if (tabId === 'workout' && state.activeTab === 'workout' && state.workoutView === 'session') {
         state.workoutView = 'picker';
       }
       state.activeTab = tabId;
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-panel').forEach(pg => pg.classList.add('hidden'));
       document.getElementById(`tab-${tabId}`).classList.remove('hidden');
       document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
       updateHeader();
       if (tabId === 'workout') renderWorkoutTab();
       else {
         syncSessionDurationInterval();
-        if (tabId === 'calendar') renderCalendarPage();
-        else if (tabId === 'settings') renderSettingsMenu();
-        else if (tabId === 'recovery') renderRecoveryPage();
+        if (tabId === 'recovery') renderRecoveryPage();
+        else if (tabId === 'library') renderLibraryTab();
       }
+      window.scrollTo(0, 0);
     }
 
     function bindEvents() {
+      // 头像 / 侧边栏 / 外观
+      document.getElementById('btnAvatar').addEventListener('click', openSidebar);
+      document.getElementById('sidebarOverlay').addEventListener('click', e => {
+        if (e.target.id === 'sidebarOverlay') closeSidebar();
+      });
+      document.querySelectorAll('[data-side-page]').forEach(btn => {
+        btn.addEventListener('click', () => openSidebarPage(btn.dataset.sidePage));
+      });
+      document.querySelectorAll('[data-side-back]').forEach(btn => {
+        btn.addEventListener('click', () => closeSubpage());
+      });
+      document.getElementById('themeLightBtn').addEventListener('click', () => setTheme('light'));
+      document.getElementById('themeDarkBtn').addEventListener('click', () => setTheme('dark'));
+      document.getElementById('sidebarAvatar').addEventListener('click', () => {
+        const inp = document.getElementById('avatarFileInput');
+        inp.value = '';
+        inp.click();
+      });
+      document.getElementById('avatarFileInput').addEventListener('change', e => {
+        handleAvatarFile(e.target.files && e.target.files[0]);
+      });
+      document.getElementById('btnSideCreatePlan').addEventListener('click', async () => {
+        state.editorReturnSidebar = true;
+        await createCustomPlan();
+      });
       // 底部导航
       document.querySelectorAll('.nav-tab').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -8218,7 +8674,7 @@
 
       // 设置折叠菜单入口 -> 整页子界面
       document.getElementById('openPageMember').addEventListener('click', () => { renderMemberPage(); openSubpage('member'); });
-      document.getElementById('openPageLibrary').addEventListener('click', () => { renderLibraryTab(); openSubpage('library'); });
+      document.getElementById('openPageLibrary').addEventListener('click', () => switchTab('library'));
       document.getElementById('openPagePosture').addEventListener('click', () => { renderPosturePage(); openSubpage('posture'); });
       document.getElementById('openPageBackup').addEventListener('click', () => { renderBackupPage(); openSubpage('backup'); });
       const btnWarmup = document.getElementById('btnWarmup');
@@ -8236,7 +8692,7 @@
 
       // 首页连击火苗 -> 跳转打卡日历
       const pickerStreakBar = document.getElementById('pickerStreakBar');
-      if (pickerStreakBar) pickerStreakBar.addEventListener('click', () => switchTab('calendar'));
+      if (pickerStreakBar) pickerStreakBar.addEventListener('click', () => openSidebarPage('calendar'));
 
       // 里程碑弹窗关闭
       const msCloseBtn = document.getElementById('btnCloseMilestoneModal');
@@ -8260,14 +8716,7 @@
       // 子界面返回按钮
       document.getElementById('btnDetailBack').addEventListener('click', closeSubpage);
       document.getElementById('btnMemberBack').addEventListener('click', closeSubpage);
-      document.getElementById('btnLibraryBack').addEventListener('click', () => {
-        if (state.libraryCat || state.libraryQuery) {
-          state.libraryCat = null;
-          state.libraryQuery = '';
-          renderLibraryTab();
-          window.scrollTo(0, 0);
-        } else closeSubpage();
-      });
+      // 动作库为底部主 Tab，分类返回走侧滑/返回分类行
       const libSearchInput = document.getElementById('librarySearchInput');
       if (libSearchInput) libSearchInput.addEventListener('input', () => { state.libraryQuery = libSearchInput.value; renderLibraryTab(); });
       const libSearchClear = document.getElementById('librarySearchClear');
@@ -8448,10 +8897,7 @@
         state.calSelectedDate = toDateKey(now.getFullYear(), now.getMonth(), now.getDate());
         renderCalendarPage();
       });
-      document.getElementById('btnToggleBadges').addEventListener('click', () => {
-        state.calBadgesExpanded = !state.calBadgesExpanded;
-        renderCalendarPage();
-      });
+      // 徽章已移入侧边栏
       document.getElementById('btnCumMonth').addEventListener('click', () => {
         if (state.calCumScope !== 'month') {
           state.calCumScope = 'month';
@@ -8646,6 +9092,7 @@
       updateTimerUI();
       syncActiveUserHiitFromStorage();
       updateHiitUI();
+      applyTheme();
       bindEvents();
       // 回溯解锁：升级前已达成的徽章静默落盘，不弹庆祝窗
       syncUnlockedBadges(USERS.youhu);
@@ -8666,8 +9113,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.9.4';
-    const APP_VERSION_CODE = 16;
+    const APP_VERSION = '1.9.5';
+    const APP_VERSION_CODE = 17;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
