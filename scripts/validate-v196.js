@@ -26,6 +26,9 @@ ok(new Set(M50.regions.map(r => r.key)).size === 50, 'region keys unique');
 ok(Object.keys(M50.shares).length === 682, 'shares cover 682 exercises');
 ok(EXS.every(e => (M50.shares[e.id] || []).length >= 1), 'every exercise has shares');
 ok(EXS.every(e => Math.max(...M50.shares[e.id].map(p => p[1])) >= 0.8), 'every exercise has a primary >=0.8');
+ok(EXS.every(e => Math.max(...M50.shares[e.id].map(p => p[1])) === 1), 'audit3 every exercise primary exactly 100%');
+ok(Object.values(M50.shares).every(v => v.every(p => p[1] >= 0.15 && p[1] <= 1 && Math.abs(p[1] * 20 - Math.round(p[1] * 20)) < 1e-9)), 'audit3 shares 0.15-1.0 in 5% steps');
+ok(Object.values(M50.shares).reduce((a, v) => a + v.length, 0) >= 11000, 'audit3 target muscles written in full >=11000 entries');
 const menIds = Object.keys(M50.menstrual.items);
 ok(menIds.length === 293, `menstrual library 293 (${menIds.length})`);
 ok(M50.menstrual.categories.reduce((a, c) => a + c.ids.length, 0) === 293, 'menstrual categories sum to 293');
@@ -47,8 +50,8 @@ function segment(startMarker, endMarker) {
   if (a < 0 || b < 0) throw new Error('segment not found: ' + startMarker);
   return html.slice(a, b);
 }
-const classify = segment('    const MUSCLE50', '    /* ===== v1.9.6: 50 肌群疲劳度');
-const fatigueHead = segment('    const FATIGUE_FULL', '    function fatigueIntensity');
+const classify = segment('    const PERIOD_LEVEL_KEYS', '    const INITIAL_CUSTOM_HIIT_PRESETS') + segment('    const MUSCLE50', '    /* ===== v1.9.6: 50 肌群疲劳度');
+const fatigueHead = segment('    const FATIGUE_TAU', '    function fatigueIntensity');
 const periodHelpers = segment('    function sanitizePeriodDays', '    function parseRepRange');
 const dateHelpers =
   segment('    function pad2', '    const todayObj') +
@@ -78,7 +81,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(classify + fatigueHead + periodHelpers + dateHelpers + recommend + milestones + weekPlan +
-  ';Object.assign(globalThis,{PRO_GROUPS,BASE_GROUPS,FATIGUE_BASE_H,REGION_BY_KEY,proGroupsOf,baseGroupsOf,exFatigueShares,getLibraryGroups,libMethodsFor,sanitizePeriodDays,isPeriodDay,togglePeriodDay,getTodayRecommendation,getWeekPlan,computeMilestones});', sandbox);
+  ';Object.assign(globalThis,{PRO_GROUPS,BASE_GROUPS,FATIGUE_BASE_H,REGION_BY_KEY,proGroupsOf,baseGroupsOf,exFatigueShares,getLibraryGroups,libMethodsFor,sanitizePeriodDays,isPeriodDay,togglePeriodDay,getTodayRecommendation,getWeekPlan,computeMilestones,MUSCLE_BADGE_NICK,MUSCLE_BADGE_TIERS,BIG_BADGE_DEF,BIG_BADGE_TIERS,badgeIconSvg,fatigueRecoveryHours,fatiguePctFromUnits,fatigueUnitsFromPct,fatigueHalfLife});', sandbox);
 
 ok(sandbox.PRO_GROUPS.length === 50, `PRO_GROUPS=50 (${sandbox.PRO_GROUPS.length})`);
 ok(Object.keys(sandbox.FATIGUE_BASE_H).length === 50, 'FATIGUE_BASE_H=50');
@@ -117,21 +120,54 @@ ok(todayPlan && todayPlan.modeKey === 'menstrual' && todayPlan.isPeriod, 'week p
 ok(sandbox.togglePeriodDay(todayKey) === false && sandbox.togglePeriodDay(todayKey) === true, 'period toggle on/off');
 ok(sandbox.sanitizePeriodDays(['2026-12-30', 'bad', '2026-12-30']).length === 1, 'period sanitize dedupes/validates');
 
-// badges: 36 total, new four unlock with covering history
+// badges: 213 total (36 harsh + 27 big-region 150/600/1500 + 150 muscle 50/200/500)
 const coverList = [];
 for (const [bk] of sandbox.BASE_GROUPS) {
   const ex = EXS.find(e => sandbox.baseGroupsOf(e).size === 1 && sandbox.baseGroupsOf(e).has(bk)) || EXS.find(e => sandbox.baseGroupsOf(e).has(bk));
-  coverList.push({ exId: ex.id, sets: 30, cat: ex.cat });
+  coverList.push({ exId: ex.id, sets: 100, cat: ex.cat });
 }
-sandbox.aggregateExerciseSets = () => ({ list: coverList, totalSets: 30 * coverList.length });
-sandbox.state.checkins.liu = Array.from({ length: 50 }, () => ({ dateStr: todayKey + ' 10:00', mode: 'posture' }));
+sandbox.aggregateExerciseSets = () => ({ list: coverList, totalSets: 100 * coverList.length });
+sandbox.state.checkins.liu = Array.from({ length: 150 }, () => ({ dateStr: todayKey + ' 10:00', mode: 'posture' }));
 const ms = sandbox.computeMilestones({ ...liuUser, categories: { chest: {}, back: {}, legs: {}, glutes: {}, shoulders: {}, arms: {}, core: {}, cardio: {}, mobility: {} } });
-ok(ms.length === 36, `badges total 36 (${ms.length})`);
-ok(new Set(ms.map(m => m.id)).size === 36, 'badge ids unique');
-for (const id of ['checkin_25', 'checkin_50', 'cats12_all', 'weak_catchup']) {
+ok(ms.length === 213, `badges total 213 = 36 + 27 big + 150 muscle (${ms.length})`);
+ok(new Set(ms.map(m => m.id)).size === ms.length, 'badge ids unique');
+const muscleMs = ms.filter(m => m.muscleKey);
+ok(muscleMs.length === 150, `muscle badges 150 (${muscleMs.length})`);
+ok(new Set(muscleMs.map(m => m.muscleKey)).size === 50, 'muscle badges cover 50 muscles');
+ok([1, 2, 3].every(t => muscleMs.filter(m => m.tier === t).length === 50), 'muscle badges 50 per tier');
+ok(Object.keys(sandbox.MUSCLE_BADGE_NICK).length === 50 && new Set(Object.values(sandbox.MUSCLE_BADGE_NICK).flatMap(v => v[0])).size === 150, '150 unique muscle nicknames (3 per muscle)');
+ok(muscleMs.every(m => !/[ⅠⅡⅢ]/.test(m.title)), 'muscle badge titles are nicknames, no roman tiers');
+ok(sandbox.MUSCLE_BADGE_TIERS.map(t => t.need).join('/') === '50/200/500', 'muscle badge thresholds 50/200/500 effective sets');
+ok(muscleMs.every(m => m.nickname && m.iconKind && m.bodyKind && m.hx && m.hy && m.regionColor && m.badgeGroup), 'muscle badges carry nickname/icon/body-highlight/colour/group');
+const bigMs = ms.filter(m => m.bigKey);
+ok(bigMs.length === 27 && new Set(bigMs.map(m => m.bigKey)).size === 9, `big-region badges 27 = 9 groups x 3 nicknames (${bigMs.length})`);
+ok([1, 2, 3].every(t => bigMs.filter(m => m.tier === t).length === 9), 'big badges 9 per tier');
+ok(sandbox.BIG_BADGE_TIERS.map(t => t.need).join('/') === '150/600/1500', 'big badge harsh thresholds 150/600/1500 effective sets');
+ok(bigMs.every(m => m.nickname && m.iconKind && m.bodyKind && m.regionColor && m.badgeGroup.startsWith('大部位徽章') && !/[ⅠⅡⅢ]/.test(m.title)), 'big badges carry nickname/icon/body/colour/group, no roman tiers');
+ok(['D杯胸','倒三角','公牛颈','太平洋肩','麒麟臂','公狗腰','保时捷发动机','参天巨柱','第二心脏'].every(n => bigMs.some(m => m.title === n)), 'big badge top nicknames are netizen names');
+// recovery baseline: user-approved 50-muscle table (30-84h)
+const EXPECT_BASE = { 'chest-upper':60,'chest-mid':66,'chest-lower':60,'serratus':36,'trap-upper':42,'trap-mid':42,'trap-lower':36,'rhomboids':42,'lats':60,'erectors':84,'teres-major':54,'neck-scm':36,'neck-extensors':42,'delt-front':54,'delt-mid':42,'delt-rear':42,'rotator':36,'biceps-long':48,'biceps-short':42,'brachialis':42,'triceps-long':54,'triceps-lateral':42,'triceps-medial':36,'forearm-flex':36,'forearm-ext':36,'brachioradialis':36,'abs-upper':36,'abs-lower':36,'obliques':36,'transverse':30,'quadratus-lumborum':48,'glute-max':60,'glute-med':42,'glute-min':36,'hipflexor':48,'tfl':36,'quad-rectus':60,'quad-lateral':60,'quad-medial':54,'ham-biceps':66,'ham-semi':66,'adductors':66,'sartorius':36,'gracilis':48,'pectineus':42,'gastroc-medial':48,'gastroc-lateral':42,'soleus':36,'tibialis':30,'peroneus':36 };
+ok(Object.entries(EXPECT_BASE).every(([k, v]) => sandbox.FATIGUE_BASE_H[k] === v), '50-muscle recovery baseline matches approved table');
+ok(Math.round(sandbox.fatiguePctFromUnits(4)) === 65, '4-set bench regular chest-mid fatigue 65%');
+ok(Math.round(sandbox.fatiguePctFromUnits(4 * 1.35)) === 76, '4-set bench near-failure fatigue 76% red');
+ok(Math.round(sandbox.fatiguePctFromUnits(4 * 0.85)) === 59, '4-set isolation regular fatigue 59%');
+ok(Math.round(sandbox.fatiguePctFromUnits(10)) === 93, '10-set primary fatigue 93% saturation');
+ok(Math.round(sandbox.fatiguePctFromUnits(4 * Math.pow(0.8, 1.3))) === 55 && Math.round(sandbox.fatiguePctFromUnits(4 * Math.pow(0.5, 1.3))) === 35, 'assist share^1.3 compression 0.8->55% 0.5->35%');
+ok(sandbox.fatigueRecoveryHours(35, 'chest-mid') === 0 && sandbox.fatigueRecoveryHours(70, 'chest-mid') === 40 && sandbox.fatigueRecoveryHours(70, 'chest-mid', 1) === 48, 'exponential recovery half-life 0.6*baseH, near-failure x1.2');
+ok(Math.abs(sandbox.fatigueUnitsFromPct(sandbox.fatiguePctFromUnits(4)) - 4) < 1e-9, 'fatigue units/pct inverse for residual stacking');
+ok(html.includes('.cal-day.is-period.p-mid::before') && html.includes('linear-gradient(145deg,#fb7185'), 'period calendar rose ribbon segmented CSS');
+ok(!html.includes('.cal-day.is-period{background:#dc2626'), 'period calendar no solid red square');
+for (const id of ['checkin_25', 'checkin_50', 'cats12_all']) {
   const m = ms.find(x => x.id === id);
   ok(!!m && m.unlocked, `badge ${id} present and unlocks (${m && m.progress})`);
 }
+
+{ const m = ms.find(x => x.id === 'weak_catchup'); ok(!!m && m.desc.includes('80 组') && m.desc.includes('60%'), `badge weak_catchup harsh threshold (${m && m.progress})`); }
+
+// badge embossed images: 213 files + lazy load only on open
+{ const fs2=require('fs'); const missing=ms.filter(m=>!fs2.existsSync('www/data/badges/'+m.id+'.js')).map(m=>m.id);
+  ok(missing.length===0, `badge embossed images 213 present (missing ${missing.join(',')})`);
+  ok(html.includes('data-badge-src') && html.includes('IntersectionObserver') && html.includes("loading=\"lazy\"") && !html.includes('<img class="badge-img" src='), 'badge images lazy: data-src + observer, no eager src'); }
 
 // menstrual default arrangement ids are all in the 293 library
 const modeMatch = html.match(/key:'menstrual'[\s\S]*?items:\[([^\]]*)\]/);

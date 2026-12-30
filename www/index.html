@@ -1729,6 +1729,8 @@
       white-space: nowrap; flex-shrink: 0;
     }
     .milestone-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .ms-group-head { grid-column: 1 / -1; font-size: 13px; font-weight: 800; color: var(--text-1); padding: 10px 2px 1px; }
+    .ms-group-head:first-child { padding-top: 0; }
     .milestone-item {
       border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px;
       background: var(--bg-soft); display: flex; flex-direction: column; gap: 4px;
@@ -1747,6 +1749,28 @@
     .milestone-item.unlocked .ms-status { background: #fef3c7; color: #b45309; }
     .ms-title { font-size: 12.5px; font-weight: 700; color: var(--text-1); overflow-wrap: anywhere; }
     .ms-desc { font-size: 11.5px; color: var(--text-2); line-height: 1.35; }
+    /* 徽章专属 SVG 图案：每枚一图（圆牌渐变+白色图案），深浅色通用，未解锁灰化 */
+    .ms-icon { display: inline-flex; flex-shrink: 0; line-height: 0; }
+    .badge-svg { display: block; pointer-events: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    .ms-icon .badge-svg { width: 38px; height: 38px; }
+    /* 213 枚浮雕徽章图：点开徽章页/展开/解锁弹窗才加载（data-src+IntersectionObserver），屏外不加载 */
+    .badge-img { display: block; object-fit: cover; border-radius: 14px; background: #0b1220; pointer-events: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    .ms-icon .badge-img { width: 56px; height: 56px; }
+    .milestone-item:not(.unlocked) .badge-img { filter: grayscale(.9); opacity: .55; }
+    .ms-modal-row-icon .badge-img { width: 52px; height: 52px; }
+    .ms-modal-hero .badge-img { width: 96px; height: 96px; margin: 0 auto; border-radius: 22px; filter: drop-shadow(0 6px 14px rgba(217,119,6,.35)); }
+    .milestone-item:not(.unlocked) .badge-svg { filter: grayscale(.9); opacity: .5; }
+    .ms-status { display: inline-flex; align-items: center; gap: 3px; }
+    .ms-status .lock-svg { width: 11px; height: 11px; flex-shrink: 0; pointer-events: none; }
+    .ms-modal-row-icon { display: inline-flex; line-height: 0; }
+    .ms-modal-row-icon .badge-svg { width: 46px; height: 46px; }
+    .ms-modal-hero { line-height: 0; }
+    .ms-modal-hero .badge-svg { width: 72px; height: 72px; margin: 0 auto; filter: drop-shadow(0 6px 14px rgba(217,119,6,.35)); }
+    .si-icon .badge-svg { width: 26px; height: 26px; }
+    html[data-theme="dark"] .milestone-item.unlocked { background: #2a2113; border-color: #92400e; box-shadow: none; }
+    html[data-theme="dark"] .milestone-item.unlocked .ms-status { background: #451a03; color: #fcd34d; }
+    html[data-theme="dark"] .ms-modal-row { background: #2a2113; border-color: #92400e; }
+    html[data-theme="dark"] .milestone-modal-card { border-color: #92400e; }
 
     /* v1.5.0: Day Detail Per-Exercise Chips & Cumulative Card */
     .history-item.has-detail { flex-direction: column; align-items: stretch; gap: 7px; }
@@ -2020,10 +2044,24 @@
     .body3d-hint{font-size:12px;color:var(--text-2);line-height:1.6;padding:2px 2px 0}
     .model-info{background:var(--bg-soft);border:1px solid var(--border);border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.7;color:var(--text-1);overflow-wrap:anywhere}
     .lib-note{font-size:12.5px;line-height:1.65;color:var(--text-2);background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;padding:10px 12px;overflow-wrap:anywhere}
-    .cal-day.is-period{background:#dc2626;border-color:#b91c1c;color:#fff;font-weight:800}
-    .cal-day.is-period .cal-dot{background:#fff}
-    .cal-day.is-period.is-today{border-color:#7f1d1d;box-shadow:inset 0 0 0 2px #fff}
-    .cal-day.is-period.is-selected{background:#991b1b;border-color:#7f1d1d;box-shadow:0 4px 10px rgba(220,38,38,.35)}
+    /* 生理期日历：玫瑰渐变缎带（连续日期连成一条），不再是整格大红方块 */
+    .cal-day.is-period{position:relative;isolation:isolate;color:#fff;font-weight:800;border-color:transparent;background:transparent}
+    .cal-day.is-period::before{content:'';position:absolute;inset:3px 1px;z-index:-1;border-radius:15px;
+      background:linear-gradient(145deg,#fb7185 0%,#f43f5e 48%,#e11d48 100%);
+      box-shadow:0 3px 9px rgba(225,29,72,.30),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 10px rgba(136,19,55,.22)}
+    .cal-day.is-period.p-start::before{right:-3px;border-radius:15px 6px 6px 15px}
+    .cal-day.is-period.p-mid::before{left:-3px;right:-3px;border-radius:6px}
+    .cal-day.is-period.p-end::before{left:-3px;border-radius:6px 15px 15px 6px}
+    .cal-day.is-period.p-edge-l::before{left:1px}
+    .cal-day.is-period.p-edge-r::before{right:1px}
+    .cal-day.is-period .cal-dot{background:#fff;box-shadow:0 0 0 1px rgba(136,19,55,.25)}
+    .cal-day.is-period.is-today{color:#fff}
+    .cal-day.is-period.is-today::after{content:'';position:absolute;inset:5px 3px;border:1.6px solid rgba(255,255,255,.92);border-radius:13px;pointer-events:none}
+    .cal-day.is-period.is-selected{background:transparent;border-color:transparent;box-shadow:none}
+    .cal-day.is-period.is-selected::before{background:linear-gradient(145deg,#f43f5e 0%,#e11d48 55%,#be123c 100%);
+      box-shadow:0 5px 13px rgba(190,18,60,.42),inset 0 1px 0 rgba(255,255,255,.5),0 0 0 2px var(--bg-card),0 0 0 3.6px #e11d48}
+    html[data-theme="dark"] .cal-day.is-period::before{background:linear-gradient(145deg,#e11d48 0%,#be123c 55%,#9f1239 100%);box-shadow:0 3px 9px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.28)}
+    .dot.period{background:linear-gradient(145deg,#fb7185,#e11d48)}
     .cal-period-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:10px 12px}
     html[data-theme="dark"] .cal-period-bar{background:#450a0a;border-color:#7f1d1d}
     .cal-period-bar .cp-text{flex:1;min-width:180px;font-size:12.5px;line-height:1.6;color:var(--text-1)}
@@ -2038,6 +2076,16 @@
     .week-day.is-period{border-color:#fca5a5;background:#fef2f2}
     html[data-theme="dark"] .week-day.is-period{background:#450a0a}
     .week-tag.period{background:#dc2626;color:#fff}
+    .cal-period-lv{font-size:8.5px;line-height:1.25;font-weight:800;letter-spacing:.5px;padding:0 5px;border-radius:999px;background:rgba(255,255,255,.26);color:#fff}
+    .cal-period-levels{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .cal-period-lv-btn{padding:7px 14px;border-radius:999px;border:1px solid #fca5a5;background:var(--bg-card);color:#dc2626;font-size:12.5px;font-weight:800}
+    .cal-period-lv-btn.on{background:#dc2626;color:#fff;border-color:#b91c1c}
+    .period-level-opts{display:flex;flex-direction:column;gap:8px}
+    .period-level-opt{text-align:left;padding:11px 12px;border-radius:13px;border:1.5px solid #fecaca;background:#fef2f2;color:var(--text-1);width:100%}
+    html[data-theme="dark"] .period-level-opt{background:#450a0a;border-color:#7f1d1d}
+    .period-level-opt .plo-title{display:block;font-size:14px;font-weight:800;color:#dc2626}
+    .period-level-opt .plo-desc{display:block;font-size:12px;line-height:1.55;color:var(--text-2);margin-top:2px}
+    .period-level-opt.on{border-color:#dc2626;box-shadow:0 0 0 1.5px #dc2626 inset}
     /* 编排滑动分类 */
     .ed-cat-scroll{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .ed-cat-scroll::-webkit-scrollbar{display:none}
@@ -2805,7 +2853,7 @@
       <button class="sidebar-item" data-side-page="bodymodel" type="button"><span class="si-icon" style="background:var(--teal-soft)">🧍</span>人体模型<span class="si-right" id="sideModelVal">50 肌群</span></button>
       <button class="sidebar-item" data-side-page="plans" type="button"><span class="si-icon" style="background:var(--amber-soft)">🗂️</span>自定义计划<span class="si-right" id="sidePlansVal"></span></button>
       <button class="sidebar-item" data-side-page="editdays" type="button"><span class="si-icon" style="background:var(--sky-soft)">✏️</span>编辑训练日</button>
-      <button class="sidebar-item" data-side-page="badges" type="button"><span class="si-icon" style="background:var(--amber-soft)">🏅</span>我的徽章<span class="si-right" id="sideBadgeVal"></span></button>
+      <button class="sidebar-item" data-side-page="badges" type="button"><span class="si-icon" style="background:var(--amber-soft)"><svg viewBox="0 0 48 48" class="badge-svg" aria-hidden="true" focusable="false" role="img" aria-label="百组宗师"><defs><linearGradient id="badgeGrad-ex_100" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><circle cx="24" cy="24" r="22.6" fill="url(#badgeGrad-ex_100)"/><circle cx="24" cy="24" r="22.6" fill="none" stroke="rgba(15,23,42,.14)"/><circle cx="24" cy="24" r="19.4" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.1"/><ellipse cx="16.5" cy="12.5" rx="10" ry="5.5" fill="rgba(255,255,255,.20)" transform="rotate(-22 16.5 12.5)"/><polygon points="17.5,9.5 22.5,9.5 24,19 19.5,21" fill="#dc2626"/><polygon points="30.5,9.5 25.5,9.5 24,19 28.5,21" fill="#991b1b"/><circle cx="24" cy="28.8" r="10.4" fill="#ffffff"/><circle cx="24" cy="28.8" r="8" fill="none" stroke="#d97706" stroke-width="1.6"/><text x="24" y="32.6" text-anchor="middle" font-size="9.4" font-weight="800" fill="#b45309">100</text></svg></span>我的徽章<span class="si-right" id="sideBadgeVal"></span></button>
       <button class="sidebar-item" data-side-page="settings" type="button"><span class="si-icon" style="background:var(--bg-elev)">⚙️</span>设置<span class="si-right" id="sideSettingsVal"></span></button>
       <div class="sidebar-item" style="cursor:default"><span class="si-icon" style="background:var(--bg-elev)">🌗</span>外观
         <span class="sidebar-seg" style="margin-left:auto">
@@ -2909,7 +2957,7 @@
   <!-- 里程碑解锁庆祝弹窗 -->
   <div id="milestoneModal" class="milestone-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="msModalTitle">
     <div class="milestone-modal-card">
-      <div class="ms-modal-hero" aria-hidden="true">🎉</div>
+      <div class="ms-modal-hero" id="msModalHero" aria-hidden="true">🎉</div>
       <div id="msModalTitle" class="ms-modal-title">解锁新里程碑！</div>
       <div id="msModalList" class="ms-modal-list"></div>
       <button id="btnCloseMilestoneModal" class="update-btn-primary" type="button">太棒了，继续加油！</button>
@@ -3053,7 +3101,26 @@
       PREFS: 'couple_workout_v1_prefs',
       SESSION_STARTS: 'couple_workout_v1_sessionStarts',
       UNLOCKED_BADGES: 'couple_workout_v1_unlockedBadges',
-      PERIOD_DAYS: 'couple_workout_v1_periodDays'
+      PERIOD_DAYS: 'couple_workout_v1_periodDays',
+      PERIOD_META: 'couple_workout_v1_periodMeta'
+    };
+    /* 生理期档位：每次添加生理期（日历标记/逐日弹窗答「是」）都选轻/中/重，
+       当天档位存 periodMeta.levels[日期]，随备份导出/恢复同步。
+       轻=轻力量可练（293 全部合规）；中=拉伸+低冲击有氧+温和核心；
+       重=只拉伸呼吸休息。items 为中/重档默认编排，轻档用 menstrual 模式默认编排。 */
+    const PERIOD_LEVEL_KEYS = ['light', 'medium', 'heavy'];
+    const PERIOD_LEVELS = {
+      light: { key: 'light', label: '轻档', short: '轻', title: '生理期轻练', plan: '轻力量可练',
+        desc: '状态尚可：拉伸活动度+温和核心+轻力量，负荷约平时 40–60%、RPE 4–6、留 4 次以上余力，不憋气不力竭。',
+        menCats: null, items: null },
+      medium: { key: 'medium', label: '中档', short: '中', title: '生理期中档 · 拉伸有氧', plan: '拉伸+低冲击有氧+温和核心',
+        desc: '有些不适但能活动：只做拉伸活动度、低冲击有氧（能完整说话）和温和核心，不做力量负重。',
+        menCats: ['mobility_stretch', 'gentle_core', 'low_impact_cardio'],
+        items: [{exId:'cat-camel',role:'拉伸活动度',setCount:2},{exId:'open-book-rotation',role:'拉伸活动度',setCount:2},{exId:'90-90-hip-switches',role:'髋部活动度',setCount:2},{exId:'half-kneeling-hip-flexor-rock',role:'拉伸活动度',setCount:2},{exId:'incline-treadmill-walk',role:'低冲击有氧·能完整说话',setCount:1},{exId:'dead-bug',role:'温和核心',setCount:2},{exId:'bird-dog',role:'温和核心',setCount:2},{exId:'suspension-chest-stretch',role:'拉伸收尾',setCount:1}] },
+      heavy: { key: 'heavy', label: '重档', short: '重', title: '生理期重档 · 拉伸呼吸休息', plan: '只拉伸呼吸休息',
+        desc: '明显不适：只做温和拉伸配合慢呼吸，其余休息；腹痛明显加重、头晕恶心或出血异常增多时停下，持续异常就医。',
+        menCats: ['mobility_stretch'],
+        items: [{exId:'seated-pelvic-tilt-anterior-posterior',role:'呼吸配合',setCount:2},{exId:'cat-camel',role:'拉伸呼吸',setCount:2},{exId:'open-book-rotation',role:'拉伸呼吸',setCount:2},{exId:'pilates-mermaid',role:'拉伸呼吸',setCount:1},{exId:'adductor-groin-stretch',role:'拉伸呼吸',setCount:1},{exId:'seated-thoracic-extension-chest-opener',role:'拉伸呼吸',setCount:2},{exId:'suspension-chest-stretch',role:'拉伸呼吸',setCount:1},{exId:'seated-lateral-neck-flexion-hold',role:'拉伸呼吸',setCount:1}] }
     };
     const INITIAL_CUSTOM_HIIT_PRESETS = [
       { work: 40, rest: 20 }
@@ -3132,11 +3199,15 @@
       planOverrides: readJSON(STORAGE_KEYS.PLAN_OVERRIDES, { youhu: {}, liu: {} }),
       libraryMethod: 'pro',
       libraryCat: null,
+      libraryPeriodLevel: null,
+      libraryPeriodLevelDate: null,
       libraryScrollY: 0,
       editorQuery: '',
       editorOpenCats: {},
       editorMethod: 'pro',
       editorCat: null,
+      editorPeriodLevel: null,
+      editorPeriodLevelDate: null,
       fromSidebar: null,
       editorReturnSidebar: false,
       editingModeKey: null,
@@ -3144,6 +3215,7 @@
       prefs: Object.assign({ soundEnabled: true, vibrationEnabled: true, reminderEnabled: false, reminderDismissed: {}, theme: 'light', avatars: {} }, readJSON(STORAGE_KEYS.PREFS, {})),
       unlockedBadges: sanitizeUnlockedBadges(readJSON(STORAGE_KEYS.UNLOCKED_BADGES, {})),
       periodDays: sanitizePeriodDays(readJSON(STORAGE_KEYS.PERIOD_DAYS, [])),
+      periodMeta: sanitizePeriodMeta(readJSON(STORAGE_KEYS.PERIOD_META, null)),
       wsKind: null,
       wsItems: [],
       wsIdx: 0,
@@ -3422,6 +3494,16 @@
           return { uid: it.uid, exId: it.exId, role, setCount: it.setCount };
         });
       }
+      if (mode.isMenstrual) {
+        const lv = todayPeriodLevel();
+        if (lv) {
+          const lvOverride = getPlanOverride(user.id, 'menstrual:' + lv)
+            || (lv === 'light' ? getPlanOverride(user.id, 'menstrual') : null);
+          if (lvOverride) return lvOverride.map(it => ({ ...it }));
+          const lvItems = PERIOD_LEVELS[lv].items;
+          if (lvItems) return lvItems.map(it => ({ ...it, uid: it.exId }));
+        }
+      }
       const override = getPlanOverride(user.id, mode.key);
       if (override) return override.map(it => ({ ...it }));
       return (mode.items || []).map(it => ({ ...it, uid: it.uid || it.exId }));
@@ -3446,7 +3528,7 @@
         const done = val => { mask.remove(); resolve(val); };
         mask.querySelector('.cancel').addEventListener('click', () => done(null));
         mask.querySelector('.ok').addEventListener('click', () => done(hasInput ? input.value : true));
-        mask.addEventListener('click', e => { if (e.target === mask) done(null); });
+        mask.addEventListener('click', e => { if (e.target === mask && opts.dismissable !== false) done(null); });
         if (input) {
           input.addEventListener('keydown', e => { if (e.key === 'Enter') done(input.value); });
           setTimeout(() => { input.focus(); input.select(); }, 60);
@@ -3639,6 +3721,39 @@
     const MENSTRUAL = MUSCLE50.menstrual || { categories: [], items: {} };
     const MENSTRUAL_ID_SET = new Set(Object.keys(MENSTRUAL.items || {}));
     function isMenstrualEx(ex) { return MENSTRUAL_ID_SET.has(ex.id); }
+    /* 生理期动作库按档位：轻=293 全部；中=拉伸活动度+温和核心+低冲击有氧；
+       重=只拉伸呼吸（拉伸活动度里纯 mobility 的温和拉伸，深蹲保持/悬挂等不算）。 */
+    function menstrualCatKeyOf(ex) {
+      const it = (MENSTRUAL.items || {})[ex.id];
+      return it ? it.cat : null;
+    }
+    function menstrualLevelAllows(ex, level) {
+      const cat = menstrualCatKeyOf(ex);
+      if (!cat) return false;
+      if (level === 'medium') return PERIOD_LEVELS.medium.menCats.includes(cat);
+      if (level === 'heavy') return cat === 'mobility_stretch' && ex.cat === 'mobility';
+      return true; // light: 293 全部合规
+    }
+    function menstrualLevelsOf(ex) {
+      return PERIOD_LEVEL_KEYS.filter(lv => menstrualLevelAllows(ex, lv));
+    }
+    function menstrualLevelCount(level) {
+      return ALL_EXERCISES.filter(ex => menstrualLevelAllows(ex, level)).length;
+    }
+    /* 动作库/编排编辑器当前查看档位：手动切换只在当天有效，否则默认跟随当天档位，
+       今天不是生理期（或旧数据未选档）时默认轻档看全部 293。 */
+    function effectivePeriodViewLevel(manualLevel, manualDate) {
+      const today = periodTodayKey();
+      if (manualDate === today && PERIOD_LEVEL_KEYS.includes(manualLevel)) return manualLevel;
+      return todayPeriodLevel() || 'light';
+    }
+    function periodLevelChipsHtml(current, attr) {
+      return '<div class="ed-cat-scroll" role="tablist" aria-label="生理期档位">' +
+        PERIOD_LEVEL_KEYS.map(lv => {
+          const info = PERIOD_LEVELS[lv];
+          return `<button class="ed-cat-chip${lv === current ? ' on' : ''}" ${attr}="${lv}" type="button">${info.label} · ${info.plan} ${menstrualLevelCount(lv)}个</button>`;
+        }).join('') + '</div>';
+    }
     function isCompoundEx(ex) {
       const mm = exMuscleMap(ex);
       const strong = Object.values(mm).filter(v => v >= 0.35).length;
@@ -3680,15 +3795,19 @@
       if (/器械|史密斯|泳池|跑步机|单车/.test(ex.equip || '')) sc -= 8;
       return sc;
     }
-    function getLibraryGroups(user, method) {
+    function getLibraryGroups(user, method, periodLevel) {
       const exs = user.exercises;
       if (method === 'menstrual') {
         if (user.id !== 'liu') return [];
+        const level = PERIOD_LEVEL_KEYS.includes(periodLevel) ? periodLevel : 'light';
         const byId = new Map(exs.map(e => [e.id, e]));
-        return (MENSTRUAL.categories || []).map(c => ({
-          key: 'men-' + c.key, label: c.label,
-          items: c.ids.map(id => byId.get(id)).filter(Boolean)
-        })).filter(g => g.items.length);
+        return (MENSTRUAL.categories || [])
+          .filter(c => level === 'light' || PERIOD_LEVELS[level].menCats.includes(c.key))
+          .map(c => ({
+            key: 'men-' + c.key,
+            label: (level === 'heavy' && c.key === 'mobility_stretch') ? '拉伸呼吸' : c.label,
+            items: c.ids.map(id => byId.get(id)).filter(ex => ex && menstrualLevelAllows(ex, level))
+          })).filter(g => g.items.length);
       }
       if (method === 'base') {
         const map = new Map(BASE_GROUPS.map(([k, label]) => [k, { key: k, label, items: [] }]));
@@ -3722,39 +3841,46 @@
       if (!query) return true;
       const regionNames = Object.entries(exShareMap50(ex)).filter(([, sh]) => sh >= 0.35)
         .map(([k]) => (REGION_BY_KEY[k] || {}).name || k).join(' ');
-      const menLabel = isMenstrualEx(ex) ? '生理期 经期' : '';
+      const menLabel = isMenstrualEx(ex)
+        ? '生理期 经期 ' + menstrualLevelsOf(ex).map(lv => PERIOD_LEVELS[lv].label).join(' ')
+        : '';
       return [ex.name, ex.nameEn, ex.equip, ex.muscles, regionNames, menLabel, (ex.catLabels || []).join(' ')]
         .concat(ex.tags || []).join(' ').toLowerCase().includes(query);
     }
 
 
-    /* ===== v1.9.6: 50 肌群疲劳度与动态计划（左右合并，自然训练口径） =====
-       每组疲劳 = 50 肌群发力份额 × 类型系数(复合1.0/孤立0.7) × 强度系数(力竭近似1.2/常规1.0/拉伸0.8)；
-       生理期轻练打卡再 ×0.6。部位满格 = 10 组主练量。
-       恢复时长 = 各肌群基准(腹/前臂/颈36h、斜方/三角中后/肩袖40h、二三头/髋屈/小腿外侧42h、
-       前锯/股四头/腓肠比目鱼48h、臀54h、背阔/菱形/大圆/腘绳/三角前60h、胸/内收66h、腰方72h、竖脊84h)
-       × 疲劳缩放(<30%取50%/30-60%取75%/60-90%取100%/>90%取130%)；按小时线性衰减，跨夜睡眠额外恢复(每夜×0.82)。
-       状态：>=70%红避开 / 35-70%黄轻练 / <35%绿正常。有氧燃脂不计疲劳。左右不分、合并计算。 */
-    const FATIGUE_FULL = 10;
+    /* ===== v1.9.6: 50 肌群疲劳度与动态计划（左右合并，自然训练口径，audit3 权威校准） =====
+       占比=相对主练激活(主练100%，非合计100%)，682 动作按 EMG/生物力学逐个重修（data/muscle50.js）。
+       每组有效单位 u = 占比^1.3(辅助肌压缩，EMG占比≠疲劳份额) × 类型(复合1.0/孤立0.85)
+       × 强度(近力竭RIR0-1取1.35/常规RIR2-3取1.0/拉伸轻档RIR≥5取0.55)；生理期轻练再 ×0.6。
+       疲劳% = 100×(1-exp(-U/3.8)) 饱和曲线（10组是周量非单次满格，边际递减）：
+       4组卧推常规胸中束65%黄、近力竭76%红，10组主练93%。
+       恢复：指数衰减，半衰期=0.6×50肌群基准baseH(30-84h，用户确认版)，近力竭为主时半衰期×1.2；
+       残余疲劳反解为单位叠加。状态：>=70%红避开 / 35-70%黄轻练 / <35%绿正常。有氧不计。左右合并。 */
+    const FATIGUE_TAU = 3.8;
     const FATIGUE_BASE_H = {};
     REGIONS50.forEach(r => { FATIGUE_BASE_H[r.key] = r.baseH || 48; });
-    function fatigueRecoveryHours(pct, group) {
-      const base = FATIGUE_BASE_H[group] || 48;
-      const scale = pct < 30 ? 0.5 : (pct < 60 ? 0.75 : (pct <= 90 ? 1.0 : 1.3));
-      return Math.round(base * scale);
+    function fatiguePctFromUnits(u) { return 100 * (1 - Math.exp(-Math.max(0, u) / FATIGUE_TAU)); }
+    function fatigueUnitsFromPct(pct) { return -FATIGUE_TAU * Math.log(1 - Math.min(99.9, Math.max(0, pct)) / 100); }
+    function fatigueHalfLife(group, failRatio) {
+      return 0.6 * (FATIGUE_BASE_H[group] || 48) * ((failRatio || 0) > 0.5 ? 1.2 : 1);
+    }
+    function fatigueRecoveryHours(pct, group, failRatio) {
+      if (pct <= 35) return 0;
+      return Math.round(fatigueHalfLife(group, failRatio) * Math.log2(pct / 35));
     }
     function exFatigueShares(ex) {
       return { ...exShareMap50(ex) };
     }
     function fatigueIntensity(user, ex, item) {
-      if (ex.cat === 'mobility') return 0.8;
+      if (ex.cat === 'mobility') return 0.55;
       const reps = parseRepsFromNote(item && item.weight);
       const range = parseRepRange(ex.sets);
-      if (reps !== null && range && reps >= range.max) return 1.2;
+      if (reps !== null && range && reps >= range.max) return 1.35;
       const parsed = parseWeightValue(typeof (item && item.weight) === 'string' ? item.weight.trim() : '');
       if (parsed && parsed.unit === 'kg') {
         const hist = getExerciseWeightHistory(user, ex.id);
-        if (hist.bestNum && parsed.value >= hist.bestNum * 0.95) return 1.2;
+        if (hist.bestNum && parsed.value >= hist.bestNum * 0.95) return 1.35;
       }
       return 1.0;
     }
@@ -3771,14 +3897,17 @@
         br.items.forEach(item => {
           const ex = user.exercises.find(e => e.id === item.exId);
           if (!ex || ex.cat === 'cardio') return;
-          const typeCoef = isCompoundEx(ex) ? 1.0 : 0.7;
-          const inten = fatigueIntensity(user, ex, item) * (c.mode === 'menstrual' ? 0.6 : 1);
+          const typeCoef = isCompoundEx(ex) ? 1.0 : 0.85;
+          const rawInten = fatigueIntensity(user, ex, item);
+          const inten = rawInten * (c.mode === 'menstrual' ? 0.6 : 1);
           const shares = exFatigueShares(ex);
           Object.entries(shares).forEach(([g, share]) => {
-            const units = item.sets * share * typeCoef * inten;
+            const units = item.sets * Math.pow(share, 1.3) * typeCoef * inten;
             const key = dateKey + '|' + g;
-            const cur = sessions.get(key) || { units: 0, ts, group: g };
-            cur.units += units; cur.ts = Math.max(cur.ts, ts);
+            const cur = sessions.get(key) || { units: 0, failUnits: 0, ts, group: g };
+            cur.units += units;
+            if (rawInten >= 1.35) cur.failUnits += units;
+            cur.ts = Math.max(cur.ts, ts);
             sessions.set(key, cur);
           });
         });
@@ -3786,18 +3915,18 @@
       const labels = Object.fromEntries(PRO_GROUPS);
       const out = new Map();
       sessions.forEach(sess => {
-        const pct0 = sess.units / FATIGUE_FULL * 100;
-        const totalH = fatigueRecoveryHours(pct0, sess.group);
+        const pct0 = fatiguePctFromUnits(sess.units);
         const ageH = Math.max(0, (now - sess.ts) / 3600000);
-        const nights = Math.max(0, Math.floor((new Date(now).setHours(0,0,0,0) - new Date(sess.ts).setHours(0,0,0,0)) / 86400000));
-        const remain = sess.units * Math.max(0, 1 - ageH / totalH) * Math.pow(0.82, nights);
-        if (remain <= 0.05) return;
+        const halfLife = fatigueHalfLife(sess.group, sess.units ? sess.failUnits / sess.units : 0);
+        const pctNow = pct0 * Math.pow(0.5, ageH / halfLife);
+        const remain = fatigueUnitsFromPct(pctNow);
+        if (remain <= 0.02) return;
         const cur = out.get(sess.group) || { group: sess.group, label: labels[sess.group] || sess.group, units: 0 };
         cur.units += remain;
         out.set(sess.group, cur);
       });
       out.forEach(v => {
-        v.pct = Math.round(v.units / FATIGUE_FULL * 100);
+        v.pct = Math.min(99, Math.round(fatiguePctFromUnits(v.units)));
         v.status = v.pct >= 70 ? 'red' : (v.pct >= 35 ? 'yellow' : 'green');
       });
       return out;
@@ -4062,10 +4191,17 @@
     function getTodayRecommendation(user, checkins, todayKey) {
       if (user.id === 'liu' && isPeriodDay(todayKey)) {
         const trainedToday = (checkins || []).some(c => c && getCheckinDateKey(c) === todayKey && c.mode !== 'reset');
-        return { modeKey: 'menstrual', label: '生理期轻练', isRest: false, isMenstrual: true, lastModeKey: null, daysAgo: null,
+        const lv = periodLevelOf(todayKey);
+        const info = lv ? PERIOD_LEVELS[lv] : null;
+        return { modeKey: 'menstrual', label: info ? info.title : '生理期轻练', isRest: false, isMenstrual: true,
+          periodLevel: lv, periodLevelLabel: info ? info.label : null,
+          btnText: lv === 'heavy' ? '做拉伸呼吸' : '一键开练',
+          lastModeKey: null, daysAgo: null,
           reason: trainedToday
-            ? '今天已标记生理期且已打卡；还想动就做这套轻练活动度，不必加量。状态好也可按原计划，难受就休息。'
-            : '今天已标记生理期，推荐改走生理期轻练：拉伸活动度+温和核心+轻力量，负荷约平时 40–60%、不力竭。状态好可按原计划，腹痛加重/头晕/出血异常增多就停练休息。' };
+            ? `今天已标记生理期${info ? info.label : ''}且已打卡；还想动就按${info ? info.label : '轻练'}做${info ? info.plan : '活动度'}，不必加量。难受就休息。`
+            : info
+              ? `今天生理期${info.label}，推荐${info.plan}。${info.desc}档位不对可在日历改档。`
+              : '今天已标记生理期（旧标记未选档位，可在日历补选轻/中/重），先按生理期轻练：拉伸活动度+温和核心+轻力量，负荷约平时 40–60%、不力竭。状态好可按原计划，腹痛加重/头晕/出血异常增多就停练休息。' };
       }
       const cycle = ['posture','splitA','splitB','splitC','cardio','bodybuilding','bodybuildingB'];
       const labelOf = key => { const m = user.modes.find(x => x.key === key); return m ? m.label : key; };
@@ -4099,20 +4235,311 @@
           : `上次「${labelOf(last.mode)}」是 ${daysAgo} 天前，按轮换今天接「${labelOf(nextKey)}」。` };
     }
 
+    // 徽章专属图案（36 枚每枚一图，内联 SVG：[渐变起, 渐变止, 白色图案]，深浅色通用）
+    const BADGE_ART = {
+      streak_3: ["#fb923c", "#ea580c", "<g transform=\"translate(-0.48 0.52) scale(1.02)\"><path d=\"M24 8.5c2.2 6 8.5 9.2 8.5 17a8.5 8.5 0 1 1-17 0c0-5.4 3.6-8.2 5.2-12.2.9 2.8 2.3 4.4 4 5.6-.8-3.6-.9-7-.7-10.4z\" fill=\"#ffffff\"/></g><g transform=\"translate(11.52 17.02) scale(0.52)\"><path d=\"M24 8.5c2.2 6 8.5 9.2 8.5 17a8.5 8.5 0 1 1-17 0c0-5.4 3.6-8.2 5.2-12.2.9 2.8 2.3 4.4 4 5.6-.8-3.6-.9-7-.7-10.4z\" fill=\"#f59e0b\"/></g>"],  // 初燃火苗
+      streak_7: ["#facc15", "#f97316", "<polygon points=\"27.5,8.5 14.5,27.5 21.8,27.5 19.8,39.5 33.5,20 26.2,20\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><polygon points=\"14.5,10.4 15.2,12.3 17.1,13 15.2,13.7 14.5,15.6 13.8,13.7 11.9,13 13.8,12.3\" fill=\"rgba(255,255,255,.78)\"/><polygon points=\"35,30.8 35.6,32.4 37.2,33 35.6,33.6 35,35.2 34.4,33.6 32.8,33 34.4,32.4\" fill=\"rgba(255,255,255,.78)\"/>"],  // 一周铁律
+      streak_30: ["#fbbf24", "#d97706", "<path d=\"M15.5 13.5h-2.2a5.2 5.2 0 0 0 5 6.4\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M32.5 13.5h2.2a5.2 5.2 0 0 1-5 6.4\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M15.5 11h17v6.5a8.5 8.5 0 0 1-17 0z\" fill=\"#ffffff\"/><polygon points=\"24,15.1 25.0,17.5 27.4,18.5 25.0,19.5 24,21.9 23.0,19.5 20.6,18.5 23.0,17.5\" fill=\"#d97706\"/><rect x=\"22.6\" y=\"25.6\" width=\"2.8\" height=\"5\" fill=\"#ffffff\"/><rect x=\"17.5\" y=\"30.8\" width=\"13\" height=\"3.4\" rx=\"1.7\" fill=\"#ffffff\"/><rect x=\"19.5\" y=\"35\" width=\"9\" height=\"2.4\" rx=\"1.2\" fill=\"rgba(255,255,255,.55)\"/>"],  // 月度坚持
+      streak_100: ["#a78bfa", "#6d28d9", "<path d=\"M12.5 31.5L14.8 16l6.4 7L24 13l2.8 10 6.4-7 2.3 15.5z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><circle cx=\"14.8\" cy=\"14.2\" r=\"2.3\" fill=\"#fbbf24\"/><circle cx=\"24\" cy=\"11.2\" r=\"2.6\" fill=\"#fbbf24\"/><circle cx=\"33.2\" cy=\"14.2\" r=\"2.3\" fill=\"#fbbf24\"/><rect x=\"12.5\" y=\"31.5\" width=\"23\" height=\"4.4\" rx=\"2.2\" fill=\"#fbbf24\"/><circle cx=\"18.5\" cy=\"33.7\" r=\"1.5\" fill=\"#7c3aed\"/><circle cx=\"24\" cy=\"33.7\" r=\"1.7\" fill=\"#e11d48\"/><circle cx=\"29.5\" cy=\"33.7\" r=\"1.5\" fill=\"#0d9488\"/>"],  // 百日王者
+      checkin_10: ["#2dd4bf", "#0d9488", "<rect x=\"13.5\" y=\"14\" width=\"21\" height=\"21\" rx=\"3.5\" fill=\"#ffffff\"/><path d=\"M13.5 17.5a3.5 3.5 0 0 1 3.5-3.5h14a3.5 3.5 0 0 1 3.5 3.5v3h-21z\" fill=\"#0f766e\"/><path d=\"M18.5 11v5M29.5 11v5\" stroke=\"#ffffff\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><polyline points=\"18.6,27.6 22.6,31.4 30,23.4\" fill=\"none\" stroke=\"#0d9488\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],  // 习惯养成
+      ex_50: ["#60a5fa", "#2563eb", "<g transform=\"rotate(-24 24 24)\"><rect x=\"12.5\" y=\"22.1\" width=\"23\" height=\"3.8\" rx=\"1.9\" fill=\"#ffffff\"/><rect x=\"12.8\" y=\"15\" width=\"4.8\" height=\"18\" rx=\"2.2\" fill=\"#ffffff\"/><rect x=\"18.6\" y=\"17.8\" width=\"3.8\" height=\"12.4\" rx=\"1.8\" fill=\"rgba(255,255,255,.78)\"/><rect x=\"25.6\" y=\"17.8\" width=\"3.8\" height=\"12.4\" rx=\"1.8\" fill=\"rgba(255,255,255,.78)\"/><rect x=\"30.4\" y=\"15\" width=\"4.8\" height=\"18\" rx=\"2.2\" fill=\"#ffffff\"/></g>"],  // 单项精通
+      ex_100: ["#fbbf24", "#b45309", "<polygon points=\"17.5,9.5 22.5,9.5 24,19 19.5,21\" fill=\"#dc2626\"/><polygon points=\"30.5,9.5 25.5,9.5 24,19 28.5,21\" fill=\"#991b1b\"/><circle cx=\"24\" cy=\"28.8\" r=\"10.4\" fill=\"#ffffff\"/><circle cx=\"24\" cy=\"28.8\" r=\"8\" fill=\"none\" stroke=\"#d97706\" stroke-width=\"1.6\"/><text x=\"24\" y=\"32.6\" text-anchor=\"middle\" font-size=\"9.4\" font-weight=\"800\" fill=\"#b45309\">100</text>"],  // 百组宗师
+      sets_500: ["#818cf8", "#4f46e5", "<path d=\"M18.6 23.5C15.2 26.6 13.8 30.6 14.2 34.5l4.9-3z\" fill=\"rgba(255,255,255,.78)\"/><path d=\"M29.4 23.5c3.4 3.1 4.8 7.1 4.4 11l-4.9-3z\" fill=\"rgba(255,255,255,.78)\"/><path d=\"M24 8.5c5.2 5 6.8 11.4 5.8 18.5H18.2C17.2 19.9 18.8 13.5 24 8.5z\" fill=\"#ffffff\"/><circle cx=\"24\" cy=\"18.6\" r=\"3.4\" fill=\"#4f46e5\"/><circle cx=\"24\" cy=\"18.6\" r=\"3.4\" fill=\"none\" stroke=\"#c7d2fe\" stroke-width=\"1.2\"/><path d=\"M20.8 29.5c.7 3.6 1.8 6.4 3.2 8.8 1.4-2.4 2.5-5.2 3.2-8.8z\" fill=\"#fbbf24\"/><polygon points=\"13.5,11.8 14.1,13.4 15.7,14 14.1,14.6 13.5,16.2 12.9,14.6 11.3,14 12.9,13.4\" fill=\"rgba(255,255,255,.78)\"/><polygon points=\"35.5,10.2 36.0,11.5 37.3,12 36.0,12.5 35.5,13.8 35.0,12.5 33.7,12 35.0,11.5\" fill=\"rgba(255,255,255,.78)\"/>"],  // 五百组铁人
+      sets_100: ["#fdba74", "#c2410c", "<rect x=\"13.8\" y=\"13.8\" width=\"9.9\" height=\"5.8\" rx=\"1.4\" fill=\"#ffffff\"/><rect x=\"24.3\" y=\"13.8\" width=\"9.9\" height=\"5.8\" rx=\"1.4\" fill=\"rgba(255,255,255,.78)\"/><rect x=\"13.8\" y=\"20.8\" width=\"4.7\" height=\"5.8\" rx=\"1.4\" fill=\"rgba(255,255,255,.78)\"/><rect x=\"19.1\" y=\"20.8\" width=\"9.8\" height=\"5.8\" rx=\"1.4\" fill=\"#ffffff\"/><rect x=\"29.5\" y=\"20.8\" width=\"4.7\" height=\"5.8\" rx=\"1.4\" fill=\"rgba(255,255,255,.78)\"/><rect x=\"13.8\" y=\"27.8\" width=\"9.9\" height=\"5.8\" rx=\"1.4\" fill=\"rgba(255,255,255,.78)\"/><rect x=\"24.3\" y=\"27.8\" width=\"9.9\" height=\"5.8\" rx=\"1.4\" fill=\"#ffffff\"/><rect x=\"12.5\" y=\"35\" width=\"23\" height=\"2.6\" rx=\"1.3\" fill=\"#ffffff\"/>"],  // 百组奠基
+      sets_1000: ["#f87171", "#991b1b", "<circle cx=\"19.5\" cy=\"10.8\" r=\"2.6\" fill=\"rgba(255,255,255,.55)\"/><circle cx=\"26.5\" cy=\"8.8\" r=\"3.2\" fill=\"rgba(255,255,255,.55)\"/><circle cx=\"31.5\" cy=\"12\" r=\"2\" fill=\"rgba(255,255,255,.55)\"/><path d=\"M11.5 37L20 17.5h8L36.5 37z\" fill=\"#ffffff\"/><ellipse cx=\"24\" cy=\"17.8\" rx=\"4.6\" ry=\"2\" fill=\"#7f1d1d\"/><path d=\"M22.4 18.6c.8 4.4-1.2 6.8-.4 11.4h4c.8-4.6-1.2-7-.4-11.4z\" fill=\"#fb923c\"/><path d=\"M15.5 37l3.4-7.5 2.6 4.4L18.8 37z\" fill=\"rgba(255,255,255,.55)\"/><path d=\"M32.5 37l-3.4-7.5-2.6 4.4 2.7 3.1z\" fill=\"rgba(255,255,255,.55)\"/>"],  // 千组熔炉
+      pr_first: ["#4ade80", "#16a34a", "<path d=\"M12.5 14.5h23\" stroke=\"rgba(255,255,255,.55)\" stroke-width=\"2\" stroke-dasharray=\"3.4 3\" stroke-linecap=\"round\"/><rect x=\"13.8\" y=\"28.5\" width=\"4.8\" height=\"7.5\" rx=\"1.4\" fill=\"rgba(255,255,255,.78)\"/><rect x=\"20.6\" y=\"24.5\" width=\"4.8\" height=\"11.5\" rx=\"1.4\" fill=\"rgba(255,255,255,.78)\"/><rect x=\"27.4\" y=\"19.5\" width=\"4.8\" height=\"16.5\" rx=\"1.4\" fill=\"#ffffff\"/><polyline points=\"13,25 20.5,18.5 26,20.5 34.5,10.5\" fill=\"none\" stroke=\"#fde68a\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"35.8,9.2 29.6,10.4 34.2,15\" fill=\"#fde68a\"/>"],  // 首次突破
+      pr_5: ["#fb7185", "#e11d48", "<circle cx=\"22.5\" cy=\"25.5\" r=\"11\" fill=\"#ffffff\"/><circle cx=\"22.5\" cy=\"25.5\" r=\"7.8\" fill=\"#e11d48\"/><circle cx=\"22.5\" cy=\"25.5\" r=\"4.6\" fill=\"#ffffff\"/><circle cx=\"22.5\" cy=\"25.5\" r=\"2\" fill=\"#e11d48\"/><path d=\"M33.5 11.5L24.6 23.4\" stroke=\"#fde68a\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><polygon points=\"33.5,9 37.6,9.6 34.6,13.4\" fill=\"#fde68a\"/><polygon points=\"37.8,13.2 34.2,13.6 36,17\" fill=\"#fde68a\"/>"],  // 五度登顶
+      cardio_10: ["#f472b6", "#db2777", "<path d=\"M24 37.5C13.6 29.4 13 19.6 18.8 15.8c2.9-1.9 5.2.2 5.2 2.4 0-2.2 2.3-4.3 5.2-2.4C35 19.6 34.4 29.4 24 37.5z\" fill=\"#ffffff\"/><polyline points=\"15.8,24.5 20.8,24.5 23,20.2 26,28.6 28,24.5 32.2,24.5\" fill=\"none\" stroke=\"#db2777\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],  // 燃脂入门
+      cardio_30: ["#fb923c", "#dc2626", "<rect x=\"22.3\" y=\"12.8\" width=\"3.4\" height=\"5.4\" rx=\"1.4\" fill=\"#ffffff\" transform=\"rotate(0 24 24)\"/><rect x=\"22.3\" y=\"12.8\" width=\"3.4\" height=\"5.4\" rx=\"1.4\" fill=\"#ffffff\" transform=\"rotate(45 24 24)\"/><rect x=\"22.3\" y=\"12.8\" width=\"3.4\" height=\"5.4\" rx=\"1.4\" fill=\"#ffffff\" transform=\"rotate(90 24 24)\"/><rect x=\"22.3\" y=\"12.8\" width=\"3.4\" height=\"5.4\" rx=\"1.4\" fill=\"#ffffff\" transform=\"rotate(135 24 24)\"/><rect x=\"22.3\" y=\"12.8\" width=\"3.4\" height=\"5.4\" rx=\"1.4\" fill=\"#ffffff\" transform=\"rotate(180 24 24)\"/><rect x=\"22.3\" y=\"12.8\" width=\"3.4\" height=\"5.4\" rx=\"1.4\" fill=\"#ffffff\" transform=\"rotate(225 24 24)\"/><rect x=\"22.3\" y=\"12.8\" width=\"3.4\" height=\"5.4\" rx=\"1.4\" fill=\"#ffffff\" transform=\"rotate(270 24 24)\"/><rect x=\"22.3\" y=\"12.8\" width=\"3.4\" height=\"5.4\" rx=\"1.4\" fill=\"#ffffff\" transform=\"rotate(315 24 24)\"/><circle cx=\"24\" cy=\"24\" r=\"8.6\" fill=\"#ffffff\"/><circle cx=\"24\" cy=\"24\" r=\"5.6\" fill=\"#991b1b\"/><g transform=\"translate(13.92 15.12) scale(0.42)\"><path d=\"M24 8.5c2.2 6 8.5 9.2 8.5 17a8.5 8.5 0 1 1-17 0c0-5.4 3.6-8.2 5.2-12.2.9 2.8 2.3 4.4 4 5.6-.8-3.6-.9-7-.7-10.4z\" fill=\"#fb923c\"/></g>"],  // 燃脂引擎
+      balance_1: ["#38bdf8", "#0369a1", "<circle cx=\"24\" cy=\"12.8\" r=\"2.7\" fill=\"#ffffff\"/><rect x=\"13.5\" y=\"15.6\" width=\"21\" height=\"2.6\" rx=\"1.3\" fill=\"#ffffff\"/><rect x=\"22.9\" y=\"15.6\" width=\"2.2\" height=\"17\" fill=\"#ffffff\"/><path d=\"M15 18.2L11.3 25.4M15 18.2l3.7 7.2\" stroke=\"#ffffff\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M10.2 25.4a4.8 3.2 0 0 0 9.6 0z\" fill=\"#ffffff\"/><path d=\"M33 18.2l-3.7 7.2M33 18.2l3.7 7.2\" stroke=\"#ffffff\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M28.2 25.4a4.8 3.2 0 0 0 9.6 0z\" fill=\"#ffffff\"/><rect x=\"17.5\" y=\"33.4\" width=\"13\" height=\"3.2\" rx=\"1.6\" fill=\"#ffffff\"/>"],  // 部位均衡
+      balance_2: ["#2dd4bf", "#155e75", "<circle cx=\"24\" cy=\"24\" r=\"12\" fill=\"rgba(255,255,255,.55)\"/><circle cx=\"24\" cy=\"24\" r=\"12\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2.8\"/><polygon points=\"24,13.6 28.2,24 19.8,24\" fill=\"#f59e0b\"/><polygon points=\"24,34.4 28.2,24 19.8,24\" fill=\"#ffffff\"/><circle cx=\"24\" cy=\"24\" r=\"2.2\" fill=\"#155e75\"/><circle cx=\"24\" cy=\"15.2\" r=\"1.3\" fill=\"#ffffff\"/><circle cx=\"24\" cy=\"32.8\" r=\"1.3\" fill=\"rgba(255,255,255,.78)\"/><circle cx=\"15.2\" cy=\"24\" r=\"1.3\" fill=\"rgba(255,255,255,.78)\"/><circle cx=\"32.8\" cy=\"24\" r=\"1.3\" fill=\"rgba(255,255,255,.78)\"/>"],  // 均衡大师
+      early_bird: ["#fbbf24", "#ec4899", "<path d=\"M24 11v3.4M14.8 15.2l2.4 2.4M33.2 15.2l-2.4 2.4M11.5 24h3.4M33.1 24h3.4\" stroke=\"#ffffff\" stroke-width=\"2.7\" stroke-linecap=\"round\"/><path d=\"M15 31a9 9 0 0 1 18 0z\" fill=\"#fff7ed\"/><rect x=\"11.5\" y=\"32.6\" width=\"25\" height=\"2.8\" rx=\"1.4\" fill=\"#ffffff\"/><path d=\"M16.5 38.4h6M25.5 38.4h6\" stroke=\"rgba(255,255,255,.78)\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"],  // 清晨开练
+      night_owl: ["#6366f1", "#1e1b4b", "<path d=\"M31.5 9.5a13.8 13.8 0 1 0 7 19.6A11.2 11.2 0 0 1 31.5 9.5z\" fill=\"#ffffff\"/><polygon points=\"33.5,10.3 34.4,12.6 36.7,13.5 34.4,14.4 33.5,16.7 32.6,14.4 30.3,13.5 32.6,12.6\" fill=\"#fde68a\"/><polygon points=\"37.5,20.4 38.1,21.9 39.6,22.5 38.1,23.1 37.5,24.6 36.9,23.1 35.4,22.5 36.9,21.9\" fill=\"#fde68a\"/><polygon points=\"28.5,7.1000000000000005 29.0,8.3 30.2,8.8 29.0,9.3 28.5,10.5 28.0,9.3 26.8,8.8 28.0,8.3\" fill=\"rgba(255,255,255,.78)\"/>"],  // 夜练达人
+      days_30: ["#38bdf8", "#2563eb", "<rect x=\"16.5\" y=\"11.5\" width=\"19\" height=\"19\" rx=\"3.5\" fill=\"rgba(255,255,255,.55)\" transform=\"rotate(7 26 21)\"/><rect x=\"13\" y=\"14.5\" width=\"20\" height=\"20\" rx=\"3.5\" fill=\"#ffffff\"/><path d=\"M13 18a3.5 3.5 0 0 1 3.5-3.5h13A3.5 3.5 0 0 1 33 18v2.6H13z\" fill=\"#1d4ed8\"/><text x=\"23\" y=\"31.6\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"800\" fill=\"#2563eb\">30</text>"],  // 三十天积累
+      days_100: ["#c084fc", "#7c3aed", "<ellipse cx=\"29.9\" cy=\"35.1\" rx=\"3.4\" ry=\"1.5\" fill=\"#ffffff\" transform=\"rotate(187 29.9 35.1)\"/><ellipse cx=\"33.5\" cy=\"32.3\" rx=\"3.4\" ry=\"1.5\" fill=\"#ffffff\" transform=\"rotate(166 33.5 32.3)\"/><ellipse cx=\"35.8\" cy=\"28.3\" rx=\"3.4\" ry=\"1.5\" fill=\"#ffffff\" transform=\"rotate(145 35.8 28.3)\"/><ellipse cx=\"36.6\" cy=\"23.8\" rx=\"3.4\" ry=\"1.5\" fill=\"#ffffff\" transform=\"rotate(124 36.6 23.8)\"/><ellipse cx=\"35.7\" cy=\"19.3\" rx=\"3.4\" ry=\"1.5\" fill=\"#ffffff\" transform=\"rotate(103 35.7 19.3)\"/><ellipse cx=\"33.2\" cy=\"15.4\" rx=\"3.4\" ry=\"1.5\" fill=\"#ffffff\" transform=\"rotate(82 33.2 15.4)\"/><ellipse cx=\"18.1\" cy=\"35.1\" rx=\"3.4\" ry=\"1.5\" fill=\"#ffffff\" transform=\"rotate(173 18.1 35.1)\"/><ellipse cx=\"14.5\" cy=\"32.3\" rx=\"3.4\" ry=\"1.5\" fill=\"#ffffff\" transform=\"rotate(194 14.5 32.3)\"/><ellipse cx=\"12.2\" cy=\"28.3\" rx=\"3.4\" ry=\"1.5\" fill=\"#ffffff\" transform=\"rotate(215 12.2 28.3)\"/><ellipse cx=\"11.4\" cy=\"23.8\" rx=\"3.4\" ry=\"1.5\" fill=\"#ffffff\" transform=\"rotate(236 11.4 23.8)\"/><ellipse cx=\"12.3\" cy=\"19.3\" rx=\"3.4\" ry=\"1.5\" fill=\"#ffffff\" transform=\"rotate(257 12.3 19.3)\"/><ellipse cx=\"14.8\" cy=\"15.4\" rx=\"3.4\" ry=\"1.5\" fill=\"#ffffff\" transform=\"rotate(278 14.8 15.4)\"/><text x=\"24\" y=\"28.6\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#ffffff\">100</text>"],  // 百日积累
+      streak_14: ["#f97316", "#b91c1c", "<g transform=\"translate(-1.22 7.78) scale(0.78)\"><path d=\"M24 8.5c2.2 6 8.5 9.2 8.5 17a8.5 8.5 0 1 1-17 0c0-5.4 3.6-8.2 5.2-12.2.9 2.8 2.3 4.4 4 5.6-.8-3.6-.9-7-.7-10.4z\" fill=\"rgba(255,255,255,.78)\"/></g><g transform=\"translate(5.98 0.98) scale(0.98)\"><path d=\"M24 8.5c2.2 6 8.5 9.2 8.5 17a8.5 8.5 0 1 1-17 0c0-5.4 3.6-8.2 5.2-12.2.9 2.8 2.3 4.4 4 5.6-.8-3.6-.9-7-.7-10.4z\" fill=\"#ffffff\"/></g><g transform=\"translate(18.46 17.76) scale(0.46)\"><path d=\"M24 8.5c2.2 6 8.5 9.2 8.5 17a8.5 8.5 0 1 1-17 0c0-5.4 3.6-8.2 5.2-12.2.9 2.8 2.3 4.4 4 5.6-.8-3.6-.9-7-.7-10.4z\" fill=\"#f59e0b\"/></g>"],  // 双周连练
+      weeks_4: ["#34d399", "#059669", "<rect x=\"13.8\" y=\"13.8\" width=\"9.4\" height=\"9.4\" rx=\"2.8\" fill=\"#ffffff\"/><rect x=\"24.8\" y=\"13.8\" width=\"9.4\" height=\"9.4\" rx=\"2.8\" fill=\"rgba(255,255,255,.78)\"/><rect x=\"13.8\" y=\"24.8\" width=\"9.4\" height=\"9.4\" rx=\"2.8\" fill=\"rgba(255,255,255,.78)\"/><rect x=\"24.8\" y=\"24.8\" width=\"9.4\" height=\"9.4\" rx=\"2.8\" fill=\"#fbbf24\"/><polyline points=\"27.2,29.6 28.9,31.3 32,27.8\" fill=\"none\" stroke=\"#92400e\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"18.5\" cy=\"18.5\" r=\"1.9\" fill=\"#059669\"/><circle cx=\"29.5\" cy=\"18.5\" r=\"1.9\" fill=\"#059669\"/><circle cx=\"18.5\" cy=\"29.5\" r=\"1.9\" fill=\"#059669\"/>"],  // 月月有练
+      weeks_12: ["#475569", "#0f172a", "<path d=\"M24 9.5l11.5 4.2v10.6c0 7.2-4.8 11.9-11.5 14.7C17.3 36.2 12.5 31.5 12.5 24.3V13.7z\" fill=\"#fbbf24\"/><path d=\"M24 13l8 2.9v8.3c0 5.2-3.4 8.7-8 10.9-4.6-2.2-8-5.7-8-10.9v-8.3z\" fill=\"none\" stroke=\"#92400e\" stroke-width=\"1.5\"/><text x=\"24\" y=\"28.4\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#78350f\">12</text>"],  // 季度铁律
+      cats_all: ["#64748b", "#334155", "<circle cx=\"24\" cy=\"12.8\" r=\"3.7\" fill=\"#ffffff\"/><path d=\"M20.6 19.5L15.8 26.5M27.4 19.5l4.8 7\" stroke=\"#ffffff\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><rect x=\"20.2\" y=\"17.6\" width=\"7.6\" height=\"11\" rx=\"3.4\" fill=\"#ffffff\"/><path d=\"M21.8 28.2L19.6 37M26.2 28.2l2.2 8.8\" stroke=\"#ffffff\" stroke-width=\"3.8\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"21.6\" r=\"2.2\" fill=\"#f43f5e\"/><circle cx=\"20.4\" cy=\"19.6\" r=\"1.8\" fill=\"#2dd4bf\"/><circle cx=\"27.6\" cy=\"19.6\" r=\"1.8\" fill=\"#fbbf24\"/><circle cx=\"24\" cy=\"26.4\" r=\"1.9\" fill=\"#a78bfa\"/><circle cx=\"20.6\" cy=\"32.6\" r=\"1.8\" fill=\"#38bdf8\"/><circle cx=\"27.4\" cy=\"32.6\" r=\"1.8\" fill=\"#fb923c\"/>"],  // 部位全覆盖
+      pro_20: ["#a78bfa", "#5b21b6", "<circle cx=\"21\" cy=\"21\" r=\"10\" fill=\"rgba(255,255,255,.55)\"/><circle cx=\"21\" cy=\"21\" r=\"10\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3.4\"/><path d=\"M28.4 28.4L36 36\" stroke=\"#ffffff\" stroke-width=\"4.4\" stroke-linecap=\"round\"/><circle cx=\"17.6\" cy=\"18.2\" r=\"2.1\" fill=\"#fbbf24\"/><circle cx=\"23.8\" cy=\"16.8\" r=\"1.7\" fill=\"#ffffff\"/><circle cx=\"24.6\" cy=\"23\" r=\"2.3\" fill=\"#2dd4bf\"/><circle cx=\"18\" cy=\"24.8\" r=\"1.7\" fill=\"#f472b6\"/><circle cx=\"21.2\" cy=\"20.6\" r=\"1.4\" fill=\"#ffffff\"/>"],  // 细分探索者
+      pro_all: ["#2dd4bf", "#0f766e", "<path d=\"M12.8 15.2l7.4-2.8 7.6 2.8 7.4-2.8v20.4l-7.4 2.8-7.6-2.8-7.4 2.8z\" fill=\"#ffffff\"/><path d=\"M20.2 12.4v20.4M27.8 15.2v20.4\" stroke=\"#99f6e4\" stroke-width=\"1.8\"/><path d=\"M24 13.6a5 5 0 0 1 5 5c0 3.6-5 8.2-5 8.2s-5-4.6-5-8.2a5 5 0 0 1 5-5z\" fill=\"#f43f5e\"/><circle cx=\"24\" cy=\"18.6\" r=\"2\" fill=\"#ffffff\"/>"],  // 肌群全图
+      pr_10: ["#7dd3fc", "#0284c7", "<path d=\"M9.5 37L20 17.5l5.4 8.4 3.8-5.4L38.5 37z\" fill=\"#ffffff\"/><path d=\"M20 17.5l5.4 8.4-3.6 1.8L18.6 22z\" fill=\"rgba(255,255,255,.55)\"/><path d=\"M29.2 20.5L38.5 37h-7.6l-3-8.4z\" fill=\"rgba(255,255,255,.55)\"/><path d=\"M20 17.5V9.8\" stroke=\"#ffffff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><polygon points=\"20,9.6 28.6,12.1 20,14.8\" fill=\"#f43f5e\"/>"],  // 十度登顶
+      cardio_50: ["#22d3ee", "#0369a1", "<circle cx=\"24\" cy=\"23.5\" r=\"11.2\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-dasharray=\"47 23.4\" transform=\"rotate(-35 24 23.5)\"/><circle cx=\"24\" cy=\"23.5\" r=\"6.8\" fill=\"none\" stroke=\"rgba(255,255,255,.78)\" stroke-width=\"3.1\" stroke-linecap=\"round\" stroke-dasharray=\"28 14.7\" transform=\"rotate(115 24 23.5)\"/><g transform=\"translate(14.40 15.20) scale(0.4)\"><path d=\"M24 8.5c2.2 6 8.5 9.2 8.5 17a8.5 8.5 0 1 1-17 0c0-5.4 3.6-8.2 5.2-12.2.9 2.8 2.3 4.4 4 5.6-.8-3.6-.9-7-.7-10.4z\" fill=\"#fb923c\"/></g>"],  // 燃脂风暴
+      posture_10: ["#5eead4", "#0d9488", "<path d=\"M17.5 29.5C13.8 26.8 12.4 22.4 13 17.8c4.2.8 7.6 3.4 9.2 7.4z\" fill=\"rgba(255,255,255,.78)\" transform=\"rotate(-16 17.5 29.5)\"/><path d=\"M30.5 29.5c3.7-2.7 5.1-7.1 4.5-11.7-4.2.8-7.6 3.4-9.2 7.4z\" fill=\"rgba(255,255,255,.78)\" transform=\"rotate(16 30.5 29.5)\"/><path d=\"M24 12.8c3.8 4.6 3.8 11 0 16.2-3.8-5.2-3.8-11.6 0-16.2z\" fill=\"#f9a8d4\"/><path d=\"M12.8 30.6a11.4 6.4 0 0 0 22.4 0z\" fill=\"#ffffff\"/>"],  // 体态坚持
+      posture_30: ["#86efac", "#16a34a", "<path d=\"M35 12.6C24.6 12.4 14.8 19.8 14.2 33.4 27.6 33.8 35.2 25 35 12.6z\" fill=\"#ffffff\"/><path d=\"M16.8 31.2C21 24.4 26.4 19 32.4 15.4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M14.2 33.4c-1 1.8-1.4 3.2-1.4 4.6\" stroke=\"#ffffff\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><polygon points=\"35.5,30.8 36.1,32.4 37.7,33 36.1,33.6 35.5,35.2 34.9,33.6 33.3,33 34.9,32.4\" fill=\"rgba(255,255,255,.78)\"/>"],  // 体态养成
+      sets_2000: ["#93c5fd", "#1e40af", "<circle cx=\"35\" cy=\"12.8\" r=\"3.1\" fill=\"#fde68a\"/><path d=\"M8.8 37.5L21.5 13.8l7 11 3.4-4.6 7.3 17.3z\" fill=\"#ffffff\"/><path d=\"M21.5 13.8l3.4 5.4-2.8 2.2-2.4-2.6-2.6 2.4z\" fill=\"#dbeafe\"/><path d=\"M21.5 13.8l7 11-4.4 2-4.4-7z\" fill=\"rgba(255,255,255,.55)\"/>"],  // 两千组高山
+      ex_200: ["#94a3b8", "#334155", "<g transform=\"rotate(-32 24 24)\"><path d=\"M24 6.8l1.9 5.2v15h-3.8V12z\" fill=\"#cbd5e1\"/><rect x=\"19.2\" y=\"27.4\" width=\"9.6\" height=\"2.7\" rx=\"1.35\" fill=\"#f59e0b\"/><rect x=\"22.9\" y=\"30.1\" width=\"2.2\" height=\"4.6\" rx=\"1.1\" fill=\"#92400e\"/><circle cx=\"24\" cy=\"36.6\" r=\"1.9\" fill=\"#f59e0b\"/></g><g transform=\"rotate(32 24 24)\"><path d=\"M24 6.8l1.9 5.2v15h-3.8V12z\" fill=\"#f8fafc\"/><rect x=\"19.2\" y=\"27.4\" width=\"9.6\" height=\"2.7\" rx=\"1.35\" fill=\"#f59e0b\"/><rect x=\"22.9\" y=\"30.1\" width=\"2.2\" height=\"4.6\" rx=\"1.1\" fill=\"#92400e\"/><circle cx=\"24\" cy=\"36.6\" r=\"1.9\" fill=\"#f59e0b\"/></g>"],  // 两百组专精
+      checkin_25: ["#fda4af", "#e11d48", "<polygon points=\"18,28 21.6,28 20.4,38.5 16.4,35.8 14.6,39.4\" fill=\"#be123c\"/><polygon points=\"30,28 26.4,28 27.6,38.5 31.6,35.8 33.4,39.4\" fill=\"#9f1239\"/><polygon points=\"24.0,9.1 26.6,11.6 30.2,10.8 31.2,14.3 34.7,15.3 33.9,18.9 36.4,21.5 33.9,24.1 34.7,27.7 31.2,28.7 30.2,32.2 26.6,31.4 24.0,33.9 21.4,31.4 17.8,32.2 16.8,28.7 13.3,27.7 14.1,24.1 11.6,21.5 14.1,18.9 13.3,15.3 16.8,14.3 17.8,10.8 21.4,11.6\" fill=\"#ffffff\" stroke-linejoin=\"round\"/><circle cx=\"24\" cy=\"21.5\" r=\"7.8\" fill=\"#fff1f2\"/><text x=\"24\" y=\"25.4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#be123c\">25</text>"],  // 二十五次坚持
+      checkin_50: ["#fcd34d", "#d97706", "<ellipse cx=\"24\" cy=\"15.4\" rx=\"4.4\" ry=\"6.4\" fill=\"rgba(255,255,255,.78)\" transform=\"rotate(0.0 24 24)\"/><ellipse cx=\"24\" cy=\"15.4\" rx=\"4.4\" ry=\"6.4\" fill=\"rgba(255,255,255,.78)\" transform=\"rotate(45.0 24 24)\"/><ellipse cx=\"24\" cy=\"15.4\" rx=\"4.4\" ry=\"6.4\" fill=\"rgba(255,255,255,.78)\" transform=\"rotate(90.0 24 24)\"/><ellipse cx=\"24\" cy=\"15.4\" rx=\"4.4\" ry=\"6.4\" fill=\"rgba(255,255,255,.78)\" transform=\"rotate(135.0 24 24)\"/><ellipse cx=\"24\" cy=\"15.4\" rx=\"4.4\" ry=\"6.4\" fill=\"rgba(255,255,255,.78)\" transform=\"rotate(180.0 24 24)\"/><ellipse cx=\"24\" cy=\"15.4\" rx=\"4.4\" ry=\"6.4\" fill=\"rgba(255,255,255,.78)\" transform=\"rotate(225.0 24 24)\"/><ellipse cx=\"24\" cy=\"15.4\" rx=\"4.4\" ry=\"6.4\" fill=\"rgba(255,255,255,.78)\" transform=\"rotate(270.0 24 24)\"/><ellipse cx=\"24\" cy=\"15.4\" rx=\"4.4\" ry=\"6.4\" fill=\"rgba(255,255,255,.78)\" transform=\"rotate(315.0 24 24)\"/><circle cx=\"24\" cy=\"24\" r=\"8.6\" fill=\"#ffffff\"/><circle cx=\"24\" cy=\"24\" r=\"8.6\" fill=\"none\" stroke=\"#d97706\" stroke-width=\"1.4\"/><text x=\"24\" y=\"27.8\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#b45309\">50</text>"],  // 五十次打卡
+      cats12_all: ["#38bdf8", "#1d4ed8", "<circle cx=\"24.0\" cy=\"8.4\" r=\"1.85\" fill=\"#fde68a\"/><circle cx=\"31.8\" cy=\"10.5\" r=\"1.85\" fill=\"#fde68a\"/><circle cx=\"37.5\" cy=\"16.2\" r=\"1.85\" fill=\"#fde68a\"/><circle cx=\"39.6\" cy=\"24.0\" r=\"1.85\" fill=\"#fde68a\"/><circle cx=\"37.5\" cy=\"31.8\" r=\"1.85\" fill=\"#fde68a\"/><circle cx=\"31.8\" cy=\"37.5\" r=\"1.85\" fill=\"#fde68a\"/><circle cx=\"24.0\" cy=\"39.6\" r=\"1.85\" fill=\"#fde68a\"/><circle cx=\"16.2\" cy=\"37.5\" r=\"1.85\" fill=\"#fde68a\"/><circle cx=\"10.5\" cy=\"31.8\" r=\"1.85\" fill=\"#fde68a\"/><circle cx=\"8.4\" cy=\"24.0\" r=\"1.85\" fill=\"#fde68a\"/><circle cx=\"10.5\" cy=\"16.2\" r=\"1.85\" fill=\"#fde68a\"/><circle cx=\"16.2\" cy=\"10.5\" r=\"1.85\" fill=\"#fde68a\"/><circle cx=\"24\" cy=\"24\" r=\"11.6\" fill=\"rgba(255,255,255,.55)\"/><circle cx=\"24\" cy=\"24\" r=\"11.6\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2.6\"/><ellipse cx=\"24\" cy=\"24\" rx=\"5.4\" ry=\"11.6\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\"/><path d=\"M12.6 19.6h22.8M12.6 28.4h22.8\" stroke=\"#ffffff\" stroke-width=\"1.9\"/>"],  // 十二部位全覆盖
+      weak_catchup: ["#a3e635", "#4d7c0f", "<rect x=\"13.6\" y=\"29.5\" width=\"5\" height=\"7\" rx=\"1.5\" fill=\"rgba(255,255,255,.55)\"/><rect x=\"20.6\" y=\"25\" width=\"5\" height=\"11.5\" rx=\"1.5\" fill=\"rgba(255,255,255,.78)\"/><rect x=\"27.6\" y=\"20\" width=\"5\" height=\"16.5\" rx=\"1.5\" fill=\"#ffffff\"/><path d=\"M30.1 20v-4.6\" stroke=\"#ffffff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M30.1 15.6c-3.8.2-6-1.8-6.6-5.2 3.8-.2 6 1.8 6.6 5.2z\" fill=\"#ecfccb\"/><path d=\"M30.1 14.8c.4-3.8 2.6-5.8 6-6.2-.4 3.8-2.6 5.8-6 6.2z\" fill=\"#ffffff\"/><rect x=\"12\" y=\"37.6\" width=\"24\" height=\"2.4\" rx=\"1.2\" fill=\"#ffffff\"/>"],  // 弱项补齐
+    };
+    /* 50 肌群徽章（150 枚 = 50 肌群 × 三绰号递进，不分123级）：网友外号优先，
+       部位剪影高亮+象征物融合看图知部位，图案逐级进化不只变颜色（用户确认版）。门槛累计有效组 50/200/500：
+       有效组 = 力量动作组数 × 该肌群发力占比折算（有氧/拉伸不计），左右合并。 */
+    const MUSCLE_BADGE_NICK = {
+      'chest-upper': [['小锁骨甲','锁骨胸甲','玄铁锁骨铠'], 'shieldUp', 'torsoF', 24, 15],
+      'chest-mid': [['小胸甲','铁壁胸甲','玄铁重铠'], 'shield', 'torsoF', 24, 18],
+      'chest-lower': [['小下沿','刀刻下沿','断崖胸沿'], 'shieldDown', 'torsoF', 24, 21],
+      'serratus': [['小鲨鳃','鲨鱼线','深海鲨鳃'], 'saw', 'torsoF', 15, 21],
+      'trap-upper': [['小牛脖','牛脖子','铁轭牛脖'], 'mountain', 'torsoB', 24, 13],
+      'trap-mid': [['小夹背','夹背钢板','钢板中背'], 'clampH', 'torsoB', 24, 17],
+      'trap-lower': [['小V背','V字下斜方','倒V钢索'], 'anchor', 'torsoB', 24, 21],
+      'rhomboids': [['小菱形','菱形钢片','菱形重甲'], 'diamondLock', 'torsoB', 20, 17],
+      'lats': [['小翅膀','倒三角翅膀','遮天狂翼'], 'batwing', 'torsoB', 17, 22],
+      'erectors': [['小圣诞树','圣诞树背','参天圣诞树'], 'spine', 'torsoB', 24, 26],
+      'teres-major': [['小圆翅','腋下圆翅','圆翅重炮'], 'smallwing', 'torsoB', 16, 19],
+      'neck-scm': [['小颈索','颈侧钢索','钢索锁喉'], 'cableV', 'neck', 20, 19],
+      'neck-extensors': [['小后颈','铁后颈','钢筋后颈'], 'neckcable', 'neck', 24, 19],
+      'delt-front': [['小前肩','前肩炮弹','炮弹前肩'], 'cannon', 'shoulder', 19, 16],
+      'delt-mid': [['小南瓜','南瓜肩','巨石南瓜肩'], 'pumpkin', 'shoulder', 24, 15],
+      'delt-rear': [['小后肩','后肩钢球','钢球后肩'], 'rearwing', 'shoulder', 29, 16],
+      'rotator': [['小肩袖','肩袖护甲','铁袖护肩'], 'bearing', 'shoulder', 24, 18],
+      'biceps-long': [['老鼠仔','麒麟臂','破军麒麟'], 'flexarm', 'armF', 20, 18],
+      'biceps-short': [['小老鼠','双头老鼠','巨蟒双头'], 'peak', 'armF', 27, 18],
+      'brachialis': [['小肱峰','肱峰顶臂','顶峰肱肌'], 'wedge', 'armF', 24, 22],
+      'triceps-long': [['小马蹄','马蹄三头','铁蹄长头'], 'horseshoe', 'armB', 24, 18],
+      'triceps-lateral': [['小蹄铁','蹄铁外头','踏山铁蹄'], 'blade', 'armB', 29, 18],
+      'triceps-medial': [['小深头','深藏内头','深海内头'], 'gear', 'armB', 19, 22],
+      'forearm-flex': [['小水手','大力水手','铁钳水手'], 'fist', 'forearm', 21, 21],
+      'forearm-ext': [['小青筋','青筋前臂','青筋铁臂'], 'spring', 'forearm', 27, 21],
+      'brachioradialis': [['小桡峰','桡侧钢峰','钢峰肱桡'], 'column', 'forearm', 24, 17],
+      'abs-upper': [['小搓衣板','搓衣板','铁打搓衣板'], 'abs4', 'torsoF', 24, 23],
+      'abs-lower': [['小川字','川字肌','刻字川腹'], 'absLow', 'torsoF', 24, 27],
+      'obliques': [['小人鱼线','人鱼线','阿多尼斯带'], 'stripes', 'torsoF', 16, 26],
+      'transverse': [['小腰封','天然腰封','铁腰封'], 'belt', 'torsoF', 24, 28],
+      'quadratus-lumborum': [['小公狗腰','公狗腰','猎犬细腰'], 'squarepillar', 'torsoB', 19, 26],
+      'glute-max': [['小蜜桃','蜜桃臀','蜜桃重炮'], 'peach', 'glute', 24, 21],
+      'glute-med': [['小侧臀','侧臀圆弧','圆弧侧臀'], 'crescent', 'glute', 15, 19],
+      'glute-min': [['小深臀','深层小臀','隐形引擎'], 'smallanchor', 'glute', 20, 20],
+      'hipflexor': [['小抬腿','抬腿钢索','钢索髋屈'], 'legspring', 'thighF', 20, 15],
+      'tfl': [['小髋带','髋侧钢带','钢带阔筋膜'], 'sail', 'thighF', 15, 16],
+      'quad-rectus': [['小树干','树干大腿','擎天树干'], 'pillar', 'thighF', 24, 21],
+      'quad-lateral': [['小外腿','外侧钢板','钢板外腿'], 'armor', 'thighF', 30, 21],
+      'quad-medial': [['小泪滴','泪滴股内','泪滴重锤'], 'teardrop', 'thighF', 19, 26],
+      'ham-biceps': [['小后腿','后腿钢索','钢索股二头'], 'chain', 'thighB', 29, 21],
+      'ham-semi': [['小腘绳','腘绳双索','双索腘绳'], 'rope2', 'thighB', 20, 21],
+      'adductors': [['小夹腿','铁钳夹腿','巨钳内收'], 'clampLeg', 'thighF', 24, 19],
+      'sartorius': [['小斜带','斜跨缝匠','斜带钢索'], 'sash', 'thighF', 24, 21],
+      'gracilis': [['小薄带','薄带股薄','钢薄带'], 'string', 'thighF', 19, 23],
+      'pectineus': [['小耻骨带','耻骨钢带','钢带耻骨'], 'fan', 'thighF', 24, 15],
+      'gastroc-medial': [['小钻石','钻石小腿','钻石双峰'], 'diamond', 'calf', 20, 19],
+      'gastroc-lateral': [['小菱形腿','菱形小腿','菱形双钻'], 'diamondOut', 'calf', 28, 19],
+      'soleus': [['小比目鱼','比目鱼底盘','铁底盘'], 'fin', 'calf', 24, 24],
+      'tibialis': [['小胫前','胫前钢条','钢条胫前'], 'shin', 'shin', 24, 21],
+      'peroneus': [['小腓骨索','腓骨钢索','钢索腓骨'], 'ankle', 'calf', 30, 23],
+    };
+    const MUSCLE_BADGE_TIERS = [
+      { tier: 1, roman: 'Ⅰ', need: 50, rim: ['#e8a464', '#b87333'], ribbon: '#7c3f21', gem: '#ffb066' },
+      { tier: 2, roman: 'Ⅱ', need: 200, rim: ['#eef4fa', '#9aa7b8'], ribbon: '#46608a', gem: '#aaddff' },
+      { tier: 3, roman: 'Ⅲ', need: 500, rim: ['#ffde6e', '#d4a017'], ribbon: '#a82430', gem: '#ff5c5c' }
+    ];
+    /* 大部位徽章 27 枚 = 9 大部位 × 三绰号递进（网友绰号，用户确认样图）：
+       门槛苛刻 150/600/1500 有效组；每动作按该部位内最高发力占比折算
+       （100%=1 组、50%=0.5 组，避免同部位多肌群重复计数），有氧/拉伸不计。 */
+    const BIG_BADGE_TIERS = [
+      { tier: 1, need: 150 }, { tier: 2, need: 600 }, { tier: 3, need: 1500 }
+    ];
+    const BIG_BADGE_DEF = [
+      { slug: 'chest', group: '胸部', nick: ['小胸甲', 'D杯胸', '重炮胸膛'], iconKind: 'chestBig', bodyKind: 'torsoF', hx: 24, hy: 18, color: '#e11d48' },
+      { slug: 'back', group: '背部', nick: ['蝴蝶骨', '蝙蝠背', '倒三角'], iconKind: 'backBig', bodyKind: 'torsoB', hx: 24, hy: 20, color: '#7c3aed' },
+      { slug: 'neck', group: '颈部', nick: ['天鹅颈', '虎背颈', '公牛颈'], iconKind: 'neckBig', bodyKind: 'neck', hx: 24, hy: 18, color: '#0d9488' },
+      { slug: 'shoulders', group: '肩部', nick: ['虎头肩', '南瓜肩', '太平洋肩'], iconKind: 'shoulderBig', bodyKind: 'shoulder', hx: 24, hy: 16, color: '#f97316' },
+      { slug: 'arms', group: '手臂', nick: ['老鼠仔', '男友臂', '麒麟臂'], iconKind: 'armBig', bodyKind: 'armF', hx: 24, hy: 19, color: '#2563eb' },
+      { slug: 'core', group: '腹核', nick: ['马甲线', '搓衣板', '公狗腰'], iconKind: 'coreBig', bodyKind: 'torsoF', hx: 24, hy: 25, color: '#059669' },
+      { slug: 'glutes', group: '臀髋', nick: ['柯基臀', '蜜桃臀', '保时捷发动机'], iconKind: 'gluteBig', bodyKind: 'glute', hx: 24, hy: 21, color: '#ec4899' },
+      { slug: 'thighs', group: '大腿', nick: ['小树干', '树干腿', '参天巨柱'], iconKind: 'thighBig', bodyKind: 'thighF', hx: 24, hy: 20, color: '#16a34a' },
+      { slug: 'calves', group: '小腿', nick: ['小腿肚', '钻石小腿', '第二心脏'], iconKind: 'calfBig', bodyKind: 'calf', hx: 24, hy: 19, color: '#0891b2' }
+    ];
+    function muscleBadgeIconInner(kind, accent) {
+      const W = '#fff7e0', A = accent;
+      const P = (pts, fill) => `<polygon points="${pts}" fill="${fill}"/>`;
+      const C = (cx, cy, r, fill) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
+      const E = (cx, cy, rx, ry, fill) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+      const R = (x, y, w, h, rx, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
+      const L = (d, w, stroke) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const shield = extra => P('16,11 32,11 31.4,19 27,26.5 24,28.6 21,26.5 16.6,19', W) + P('18,13.2 30,13.2 29.6,18.8 26.2,24.6 24,26.2 21.8,24.6 18.4,18.8', A) + extra;
+      switch (kind) {
+        case 'shield': return shield(L('M18.6 19.4 L22 22 L24 20.6 L26 22 L29.4 19.4', 1.5, W) + L('M24 20.6 L24 25', 1.4, W) + C(24, 16.2, 1.7, W));
+        case 'shieldUp': return shield(P('24,14.6 28.4,20 25.6,20 25.6,24.6 22.4,24.6 22.4,20 19.6,20', W));
+        case 'shieldDown': return shield(L('M18.8 16.4 Q24 21.4 29.2 16.4', 1.8, W) + L('M18.8 20.4 Q24 25.4 29.2 20.4', 1.8, W));
+        case 'saw': return P('15,14 19,17.5 15,19 19,22.5 15,24 19,27.5 15,29 33,29 33,14', W) + L('M21 18.5 L30 18.5 M21 23 L30 23', 1.6, A);
+        case 'mountain': return P('13,28 20.5,13.5 24.5,20 27.5,15.5 35,28', W) + P('20.5,13.5 22.8,17.6 20.4,18.8 18.6,17.2', A) + C(31.5, 13.5, 2.2, '#ffd166');
+        case 'clampH': return P('14,15 21,21 14,27 17.5,27 24,21.8 24,20.2 17.5,15', W) + P('34,15 27,21 34,27 30.5,27 24,21.8 24,20.2 30.5,15', A);
+        case 'anchor': return C(24, 13.5, 2.6, 'none') + L('M24 11 a2.6 2.6 0 1 0 .01 0', 1.8, W) + L('M24 16.5 L24 27 M18.5 19.5 L29.5 19.5 M15.5 23.5 Q16.5 29 24 29 Q31.5 29 32.5 23.5', 2.2, W) + P('15.5,20.8 18.6,24.4 13.8,25.2', A) + P('32.5,20.8 29.4,24.4 34.2,25.2', A);
+        case 'smallanchor': return L('M24 13.5 a2.2 2.2 0 1 0 .01 0', 1.7, W) + L('M24 16 L24 26 M19.5 19 L28.5 19 M17 22.5 Q18 27.5 24 27.5 Q30 27.5 31 22.5', 2, W) + C(24, 24, 1.8, A);
+        case 'diamondLock': return P('24,10.5 33,21 24,31.5 15,21', W) + P('24,14.5 29.5,21 24,27.5 18.5,21', A) + C(24, 20, 2, W) + R(23.2, 20.6, 1.6, 3.4, 0.8, W);
+        case 'batwing': return P('24,17 13,10.5 15,16.5 12.5,18.5 17,20.5 16.5,25 20.5,21.5 24,23 27.5,21.5 31.5,25 31,20.5 35.5,18.5 33,16.5 35,10.5', W) + P('19.5,13.5 28.5,13.5 24,29', A) + L('M24 15 L24 26', 1.4, W);
+        case 'smallwing': return P('20,20 11,12 13.5,18 11.5,20 16,21.5 15.5,26 19.5,22.5 22,24 24,20', W) + P('24,15 30,12.5 29,20 24,26 21.5,19', A);
+        case 'rearwing': return shield('') + P('27,16 36,11.5 34.5,17.5 36.5,19.5 31.5,21.5 32.5,26 28,22.5', W);
+        case 'spine': return R(21.6, 10.5, 4.8, 21, 2.4, W) + [14.5, 18.5, 22.5, 26.5].map(y => R(18.6, y, 10.8, 2, 1, A)).join('') + C(24, 12.5, 2, A);
+        case 'cableV': return L('M17 10.5 L24 27 L31 10.5', 3.4, W) + L('M17 10.5 L24 27 L31 10.5', 1.4, A) + C(17, 10.5, 2.2, A) + C(31, 10.5, 2.2, A) + C(24, 28.5, 2, W);
+        case 'neckcable': return L('M19 10.5 Q17 20 20 29 M29 10.5 Q31 20 28 29', 3, W) + L('M19.5 15 L28.5 15 M19 21 L29 21', 1.6, A);
+        case 'cannon': return C(24, 21, 8, W) + C(24, 21, 5.2, A) + C(24, 21, 2.2, W) + P('24,9.5 27,14 21,14', '#ffd166') + R(15, 28.6, 18, 2.6, 1.3, W);
+        case 'pumpkin': return E(24, 21.5, 9.5, 8, '#f58c28') + '<path d="M18.5 14.5 Q15.5 21.5 18.5 28.5 M24 13.8 Q21.8 21.5 24 29.2 M29.5 14.5 Q32.5 21.5 29.5 28.5" fill="none" stroke="#aa5014" stroke-width="1.3"/>' + P('22.8,13.8 25,9.8 28,10.4 26,13.6', '#56be6e') + E(20, 18, 1.5, 2.4, 'rgba(255,255,255,.55)');
+        case 'bearing': return C(24, 21, 9.5, W) + C(24, 21, 6.8, A) + C(24, 21, 3.4, W) + [0, 60, 120, 180, 240, 300].map(a => { const r = a * Math.PI / 180; return C((24 + 8.1 * Math.cos(r)).toFixed(1), (21 + 8.1 * Math.sin(r)).toFixed(1), 1.15, A); }).join('');
+        case 'flexarm': return P('22,30.5 26,20 31.5,15.5 34.5,20 32.5,30.5', A) + E(25, 19.5, 6, 5.2, W) + R(16.8, 14.5, 4.6, 9.5, 2.3, W) + E(19.1, 12.3, 3.8, 3.1, W) + L('M17.2 11.2 L21 11.2', 1.3, A) + P('30.5,9.8 32.8,13.8 31.2,13.2 34,16.4 29.4,15.4 30.8,12.6', '#ff6e32');
+        case 'peak': return E(24, 22.5, 9, 6.8, W) + P('24,11 28.5,18.5 19.5,18.5', A) + P('24,11 26,14.8 22,14.8', '#ffd166') + L('M17.5 24.5 Q24 27.5 30.5 24.5', 1.6, A) + R(15.5, 28.8, 17, 2.4, 1.2, W);
+        case 'wedge': return P('15,27 33,27 28,15 20,15', W) + P('18.5,24.4 29.5,24.4 26.8,18 21.2,18', A) + E(24, 13.6, 6.5, 3.4, W);
+        case 'horseshoe': return '<path d="M16.5 11.5 Q14 24 19 29.5 Q24 32.5 29 29.5 Q34 24 31.5 11.5 L27.8 11.5 Q29.6 21.5 26.6 25.8 Q24 27.6 21.4 25.8 Q18.4 21.5 20.2 11.5 Z" fill="' + W + '"/>' + [16.8, 20.5, 27.5, 31.2].map((x, i) => C(x, i % 2 ? 20 : 15.5, 1.15, A)).join('');
+        case 'blade': return P('30,9.5 33.5,12 22,27.5 17.5,30.5 18.5,25.5', W) + L('M30 12.5 L21.5 24.5', 1.5, A) + R(14.8, 26.8, 6.4, 2.6, 1.3, '#ffd166') + L('M16.5 31 L14.5 33', 2.4, W);
+        case 'gear': return [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<rect x="22.4" y="10.2" width="3.2" height="5" rx="1.2" fill="${W}" transform="rotate(${a} 24 21)"/>`).join('') + C(24, 21, 7.6, W) + C(24, 21, 4.2, A) + C(24, 21, 1.8, W);
+        case 'fist': return R(17, 15, 14, 12.5, 4.5, W) + [19.8, 23.2, 26.6].map(x => L(`M${x} 15.8 L${x} 20.5`, 1.5, A)).join('') + R(20, 26.4, 8, 4.6, 1.6, A) + L('M17.5 22.5 Q24 25.5 30.5 22.5', 1.6, A);
+        case 'spring': case 'legspring': return L('M17 12 L31 15.5 L17 19 L31 22.5 L17 26 L31 29.5', 2.6, W) + C(15.5, 11.5, 2, A) + C(32.5, 30, 2, A);
+        case 'column': return R(15, 10.8, 18, 3.4, 1.2, W) + P('19,14.2 29,14.2 27.6,27.8 20.4,27.8', A) + L('M22.4 15.5 L21.8 26.5 M25.6 15.5 L26.2 26.5', 1.4, W) + R(15, 27.8, 18, 3.4, 1.2, W);
+        case 'abs4': case 'absLow': {
+          const rows = kind === 'abs4' ? [13.2, 18.6, 24] : [15.5, 21.5];
+          return R(16.5, 10.8, 15, 20.4, 3, W) + rows.map(y => R(18.4, y, 5, 4.2, 1.4, A) + R(24.6, y, 5, 4.2, 1.4, A)).join('');
+        }
+        case 'stripes': return P('18,10.5 30,10.5 28,31 20,31', W) + L('M18.8 16 L29.4 13.4 M19.2 22 L29 19.4 M19.6 28 L28.6 25.4', 2, A);
+        case 'belt': return R(13.5, 16.5, 21, 9, 4.5, W) + R(20.5, 18.4, 7, 5.2, 1.6, A) + C(24, 21, 1.5, W) + [16.5, 31.5].map(x => C(x, 21, 1.2, A)).join('');
+        case 'peach': return E(20, 21.5, 6.2, 7.4, '#ff9696') + E(28, 21.5, 6.2, 7.4, '#ffb096') + '<path d="M24 14.5 Q21.5 21.5 24 29" fill="none" stroke="#be4650" stroke-width="1.5"/>' + P('24,14 27,9.8 32.5,10.6 28.5,14.6 24.8,14.2', '#56be6e') + E(18.6, 18, 1.5, 2.6, 'rgba(255,255,255,.6)');
+        case 'crescent': return '<path d="M30.5 10.5 A11 11 0 1 0 30.5 31.5 A8.6 8.6 0 1 1 30.5 10.5 Z" fill="' + W + '"/>' + P('31.5,14 32.6,17 35.6,17.2 33.2,19 34,22 31.5,20.2 29,22 29.8,19 27.4,17.2 30.4,17', '#ffd166');
+        case 'sail': return L('M24 9.5 L24 30.5', 2.4, W) + P('25.5,11 34,26 25.5,26', A) + P('22.5,13.5 15.5,26 22.5,26', W) + L('M14 29.5 Q19 27 24 29.5 Q29 32 34 29.5', 2, '#7dd3fc');
+        case 'pillar': case 'squarepillar': return R(15.5, 10.5, 17, 3.2, 1.1, W) + P('18.5,13.7 29.5,13.7 28,27.8 20,27.8', A) + L('M21.5 15 L21 26.5 M24 15 L24 26.5 M26.5 15 L27 26.5', 1.3, W) + R(15.5, 27.8, 17, 3.2, 1.1, W) + P('24.8,16 21.8,21 23.8,21 22.4,26 27.2,20.2 25.2,20.2', '#fff0aa');
+        case 'armor': return P('17,10.5 30,13 32.5,24 27,31 19,28.5 15.5,18', W) + P('19.4,13.6 28.4,15.6 30.4,23.4 26.4,28.2 20.8,26.2 18,18.4', A) + L('M21 16 L25.5 25.5', 1.6, W);
+        case 'teardrop': return '<path d="M24 9.5 Q33.5 20 33.5 24.5 A9.5 8 0 1 1 14.5 24.5 Q14.5 20 24 9.5 Z" fill="' + W + '"/>' + E(20.5, 23.5, 2.2, 3.4, A);
+        case 'chain': return L('M17 10.5 Q15 21 19 31 M31 10.5 Q33 21 29 31', 2.8, W) + [15, 20, 25].map(y => L(`M16.8 ${y} L31.2 ${y}`, 1.7, A)).join('');
+        case 'rope2': return L('M20 10.5 Q17.5 21 20 31 M28 10.5 Q30.5 21 28 31', 2.8, W) + L('M19 16 L29 19.5 M29 16 L19 19.5 M19 23.5 L29 27 M29 23.5 L19 27', 1.5, A);
+        case 'clampLeg': return P('15,11 21.5,11 23,24 19,31 15.5,28.5 18.5,23', W) + P('33,11 26.5,11 25,24 29,31 32.5,28.5 29.5,23', A) + P('24,25.5 27,29.5 21,29.5', '#ffd166');
+        case 'sash': return P('15,27.5 28,10.5 34,13.5 21,30.5', W) + L('M19.5 26.5 L30.5 12.5', 2, A) + C(17.5, 13.5, 2.4, A) + C(30.5, 28.5, 2.4, A);
+        case 'string': return L('M24 9.5 L24 31.5', 1.6, W) + L('M24 12 Q31 17 24 21 Q17 25 24 29.5', 2.2, A) + C(24, 9.5, 2, W) + C(24, 31.5, 2, W);
+        case 'fan': return P('24,29 12.5,16 17,11.5 24,14.5 31,11.5 35.5,16', W) + L('M24 28 L16.5 14.5 M24 28 L24 15.5 M24 28 L31.5 14.5', 1.5, A) + C(24, 29, 2.4, A);
+        case 'diamond': case 'diamondOut': return P('16.5,15 20.5,11 27.5,11 31.5,15 24,30.5', '#96e1ff') + P('16.5,15 31.5,15 24,30.5', '#5abef0') + L('M16.5 15 L31.5 15 M20.5 11 L24 15 L27.5 11 M24 15 L24 29', 1.2, W) + (kind === 'diamondOut' ? P('33.5,11 34.4,13.6 37,14.5 34.4,15.4 33.5,18 32.6,15.4 30,14.5 32.6,13.6', '#fff0aa') : '');
+        case 'fin': return P('16,28.5 Q17,15 31,10.5 Q28.5,19 32.5,26.5 Q24,30 16,28.5', W) + L('M19.5 26 Q22,17.5 28.5,13.5 M22.5 27.5 Q25,20.5 30.5,17', 1.6, A) + C(20, 25.5, 1.6, A);
+        case 'shin': return P('19,10.5 29,10.5 30.5,22 24,31 17.5,22', W) + L('M24 13.5 L24 27', 2.2, A) + L('M20.8 19.5 L24 22 L27.2 19.5', 1.7, A);
+        case 'ankle': return L('M20 10.5 Q19 20 21 26 L31 29.5', 3.4, W) + L('M27 11 Q29 19 27.5 25', 2.2, A) + C(21, 26.5, 2.4, A) + L('M15 31 L34 31', 2, W);
+        case 'chestBig': return shield('') + E(20,18.5,3.4,2.8,W) + E(28,18.5,3.4,2.8,W) + L('M24 14 L24 25 M17.5 22.5 Q24 26 30.5 22.5',1.6,A) + P('24,9.5 26.2,13 21.8,13','#ffd166');
+        case 'backBig': return P('24,16 11,9 13.5,16 10.5,18.5 16,20.5 15,26.5 20,22 24,24 28,22 33,26.5 32,20.5 37.5,18.5 34.5,16 37,9',W) + P('18,13.5 30,13.5 24,30.5',A) + L('M24 15 L24 27 M19.5 18 L28.5 18',1.4,W);
+        case 'neckBig': return L('M20 30 Q16 20 22 14 Q27 9.5 31 12',3.4,W) + L('M20 30 Q16 20 22 14 Q27 9.5 31 12',1.4,A) + E(31.5,12,3.4,2.6,W) + P('34.2,11.2 37.5,12.8 34.2,14', '#ffd166') + P('13,10.5 17,14.5 11.5,15.5',A) + P('35,10.5 31,14.5 36.5,15.5',A) + R(14,29,20,2.8,1.4,W);
+        case 'shoulderBig': return E(24,19,10,7.6,'#f58c28') + '<path d="M18 12.8 Q15 19 18 25.2 M24 11.8 Q21.6 19 24 26.2 M30 12.8 Q33 19 30 25.2" fill="none" stroke="#aa5014" stroke-width="1.3"/>' + P('22.8,12 25,8.2 28.2,8.8 26,11.8','#56be6e') + L('M11 29.5 Q16.5 27 22 29.5 Q27.5 32 33 29.5 Q35.5 28.4 37.5 29.5',2,'#7dd3fc');
+        case 'armBig': return P('21,31 25.5,19.5 31.5,14.5 35,19.5 32.5,31',A) + E(24.5,19,6.6,5.8,W) + R(16.2,13.8,5,10.4,2.5,W) + E(18.7,11.6,4.2,3.4,W) + L('M17 10.4 L20.6 10.4',1.4,A) + P('31,8.8 33.6,13.2 31.8,12.4 35,16 29.8,14.8 31.4,11.6','#ff6e32') + L('M14 27 Q24 31 34 27',1.8,'#ffd166');
+        case 'coreBig': return R(16,10.5,16,21,3.4,W) + [13,18.6,24.2].map(y=>R(18, y, 5.2, 4.4, 1.5, A)+R(24.8, y, 5.2, 4.4, 1.5, A)).join('') + L('M14.5 15 Q12.5 21 14.5 27 M33.5 15 Q35.5 21 33.5 27',2,'#ffd166');
+        case 'gluteBig': return E(19.5,21.5,6.6,7.8,'#ff9696') + E(28.5,21.5,6.6,7.8,'#ffb096') + '<path d="M24 14 Q21.5 21.5 24 29.5" fill="none" stroke="#be4650" stroke-width="1.6"/>' + C(24,21.5,3.6,'#475569') + C(24,21.5,1.7,'#fde68a') + [0,60,120,180,240,300].map(a=>{const r=a*Math.PI/180;return C((24+4.6*Math.cos(r)).toFixed(1),(21.5+4.6*Math.sin(r)).toFixed(1),1.05,'#64748b');}).join('') + P('24,13.5 27.5,9.2 33.5,10.2 29,14.2 24.8,13.8','#56be6e');
+        case 'thighBig': return P('20.5,31 22,18 24,12 26,18 27.5,31',A) + L('M24 14 L18.5 9.5 M24 16 L30 10.5 M24 20 L17 16.5 M24 20 L31 16.5',2.2,W) + E(17.5,10.5,4.6,3.6,'#56be6e') + E(30.5,10.5,4.6,3.6,'#56be6e') + E(24,8.8,5.2,3.8,'#7ed491') + L('M20.5 31 Q17 29 14.5 30.5 M27.5 31 Q31 29 33.5 30.5 M24 31 L24 28',2,W);
+        case 'calfBig': return P('16,14.5 20.5,10.5 27.5,10.5 31.5,14.5 24,27','#96e1ff') + P('16,14.5 31.5,14.5 24,27','#5abef0') + L('M16 14.5 L31.5 14.5 M20.5 10.5 L24 14.5 L27.5 10.5',1.2,W) + L('M13 30.5 L19 30.5 L21.5 26.5 L24.5 33 L27 30.5 L35 30.5',2,'#fb7185');
+        default: return C(24, 21, 8, W) + C(24, 21, 4.5, A);
+      }
+    }
+
+    function muscleBadgeBody(kind, accent, hx, hy) {
+      const skin='rgba(226,232,240,.52)', shade='rgba(148,163,184,.42)', line='rgba(71,85,105,.55)';
+      const P=(pts,fill)=>`<polygon points="${pts}" fill="${fill}"/>`;
+      const E=(cx,cy,rx,ry,fill)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+      const L=(d,w,st)=>`<path d="${d}" fill="none" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      let b='';
+      if(kind==='torsoF'||kind==='torsoB') b=P('15,12 20,10.5 28,10.5 33,12 35,18 32,20 31,32 17,32 16,20 13,18',skin)+E(24,10,4.5,3,skin)+L('M17 16 Q24 19 31 16 M24 13 L24 31',1,line)+(kind==='torsoB'?L('M18 14 L24 20 L30 14 M18 25 Q24 28 30 25',1.1,line):L('M19 22 L29 22 M19 26 L29 26',1,line));
+      else if(kind==='neck') b=E(24,13,6,6.5,skin)+P('20,18 28,18 29,24 35,27 35,32 13,32 13,27 19,24',skin)+L('M20 18 L22 25 M28 18 L26 25',1.2,line);
+      else if(kind==='shoulder') b=E(24,11,4.5,4,skin)+P('14,20 20,14 30,14 34,20 32,32 25,32 24,24 18,32 15,32',skin)+E(24,18,9,6,shade);
+      else if(kind==='armF'||kind==='armB') b=P('18,10 29,10 31,20 28,32 20,32 17,20',skin)+E(24,17,7.5,6.5,shade)+L(kind==='armF'?'M24 12 L24 30':'M19 15 Q24 20 29 15 M24 20 L24 30',1.1,line);
+      else if(kind==='forearm') b=P('19,10 29,10 27,24 25,32 20,32 19,24',skin)+E(24,18,5.5,7,shade)+L('M21 13 L22 29 M27 13 L26 29',1,line);
+      else if(kind==='glute') b=P('16,11 32,11 34,20 30,31 25,28 24,31 23,28 18,31 14,20',skin)+E(19.5,21,5.5,6.5,shade)+E(28.5,21,5.5,6.5,shade)+L('M24 13 L24 28',1.2,line);
+      else if(kind==='thighF'||kind==='thighB') b=P('15,10 33,10 31,22 28,32 25,32 24,24 23,32 20,32 17,22',skin)+L(kind==='thighF'?'M24 12 L24 23 M18 15 L21 27 M30 15 L27 27':'M24 12 L24 23 M19 14 Q24 18 29 14',1.1,line);
+      else if(kind==='calf') b=P('17,10 31,10 29,20 26,27 26,32 22,32 22,27 19,20',skin)+E(20.5,18,4.5,6,shade)+E(27.5,18,4.5,6,shade)+L('M24 12 L24 29',1.1,line);
+      else b=P('18,10 30,10 28,22 26,32 22,32 20,22',skin)+L('M24 12 L24 30',1.4,line); // shin
+      return b+`<ellipse cx="${hx}" cy="${hy}" rx="6.2" ry="5" fill="${accent}" opacity=".5"/><ellipse cx="${hx}" cy="${hy}" rx="3.6" ry="2.8" fill="${accent}" opacity=".85"/>`;
+    }
+    function muscleBadgeEvolution(tier) {
+      const P=(pts,fill)=>`<polygon points="${pts}" fill="${fill}"/>`;
+      if(tier===1) return P('11,13 11.8,15 13.8,15.8 11.8,16.6 11,18.6 10.2,16.6 8.2,15.8 10.2,15', '#fde68a')+P('37,13 37.8,15 39.8,15.8 37.8,16.6 37,18.6 36.2,16.6 34.2,15.8 36.2,15','#fde68a');
+      if(tier===2) return P('14,18 6,13 9,19 6.5,20 11,22 10,26 14,23','#e2e8f0')+P('34,18 42,13 39,19 41.5,20 37,22 38,26 34,23','#e2e8f0')+'<path d="M13 30c1-3 3.4-4.4 3.4-7.6 1.8 2 1.4 4.6.2 6.4.8-.2 1.4-.8 1.8-1.6.6 2.2-.8 4-3 4.6z" fill="#fb923c"/><path d="M35 30c-1-3-3.4-4.4-3.4-7.6-1.8 2-1.4 4.6-.2 6.4-.8-.2-1.4-.8-1.8-1.6-.6 2.2.8 4 3 4.6z" fill="#fb923c"/>';
+      return '<ellipse cx="24" cy="7.2" rx="7" ry="2.2" fill="none" stroke="#fde68a" stroke-width="1.6"/>'+P('16,12 18,7.5 21.5,10.5 24,6.8 26.5,10.5 30,7.5 32,12 31,14 17,14','#fbbf24')+P('13,20 4.5,14 8,20.5 5,22 10.5,24 9.5,28.5 14,25','#fde68a')+P('35,20 43.5,14 40,20.5 43,22 37.5,24 38.5,28.5 34,25','#fde68a')+'<path d="M12 31c1.2-3.6 4-5.2 4-9 2.2 2.4 1.7 5.4.2 7.6 1-.2 1.7-1 2.2-1.9.7 2.6-1 4.8-3.6 5.5z" fill="#f97316"/><path d="M36 31c-1.2-3.6-4-5.2-4-9-2.2 2.4-1.7 5.4-.2 7.6-1-.2-1.7-1-2.2-1.9-.7 2.6 1 4.8 3.6 5.5z" fill="#f97316"/>';
+    }
+    function muscleBadgeSvg(m) {
+      const t = MUSCLE_BADGE_TIERS[m.tier - 1];
+      const gid = 'mbGrad-' + m.id;
+      const gems = m.tier === 3 ? '' : Array.from({ length: m.tier }, (_, i) => {
+        const gx = 24 + (i - (m.tier - 1) / 2) * 5.4;
+        return `<polygon points="${gx},4.6 ${gx + 2},7 ${gx},9.4 ${gx - 2},7" fill="${t.gem}" stroke="#ffffff" stroke-width=".7"/>`;
+      }).join('');
+      return '<svg class="badge-svg" viewBox="0 0 48 48" role="img" aria-label="' + escapeHtml(m.title) + '" focusable="false">'
+        + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">'
+        + '<stop offset="0" stop-color="' + t.rim[0] + '"/><stop offset="1" stop-color="' + t.rim[1] + '"/></linearGradient></defs>'
+        + `<polygon points="17,33 12.5,45.5 17.5,42.6 20.5,46 22,34.5" fill="${t.ribbon}"/>`
+        + `<polygon points="31,33 35.5,45.5 30.5,42.6 27.5,46 26,34.5" fill="${t.ribbon}"/>`
+        + '<circle cx="24" cy="21" r="17.6" fill="url(#' + gid + ')"/>'
+        + '<circle cx="24" cy="21" r="17.6" fill="none" stroke="rgba(15,23,42,.18)"/>'
+        + '<circle cx="24" cy="21" r="15.4" fill="#1c2748"/>'
+        + '<circle cx="24" cy="21" r="15.4" fill="' + m.regionColor + '" opacity=".38"/>'
+        + '<circle cx="24" cy="21" r="13.9" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1" stroke-dasharray="1.6 2.2"/>'
+        + '<ellipse cx="17.5" cy="11.5" rx="7" ry="3.6" fill="rgba(255,255,255,.20)" transform="rotate(-22 17.5 11.5)"/>'
+        + muscleBadgeBody(m.bodyKind, m.regionColor, m.hx, m.hy)
+        + (m.bigKey ? '<circle cx="24" cy="21" r="16.6" fill="none" stroke="#fde68a" stroke-width="1.1" stroke-dasharray="3 2"/>' : '')
+        + '<g transform="translate(24 21) scale(' + (m.bigKey ? [0.78,0.88,0.98][m.tier-1] : [0.70,0.80,0.90][m.tier-1]) + ') translate(-24 -21)">' + muscleBadgeIconInner(m.iconKind, m.regionColor) + '</g>'
+        + muscleBadgeEvolution(m.tier)
+        + gems
+        + '<rect x="8.6" y="33.4" width="30.8" height="8.6" rx="4.3" fill="' + t.ribbon + '" stroke="rgba(255,255,255,.65)" stroke-width=".8"/>'
+        + '<text x="24" y="39.6" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="' + (m.nickname.length > 5 ? '4.4' : m.nickname.length > 4 ? '5.1' : '6.1') + '" font-weight="800" letter-spacing=".3" fill="#ffffff">' + escapeHtml(m.nickname) + '</text>'
+        + '</svg>';
+    }
+    // 浮雕徽章图懒加载：只写 data-src 不写 src，IntersectionObserver 进入视口附近才真正加载；
+    // 徽章网格仅在点开徽章页/日历展开/解锁弹窗时渲染，未点开零加载。加载失败回退原 SVG。
+    const badgeImgObserver = (typeof IntersectionObserver !== 'undefined') ? new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        const img = en.target;
+        badgeImgObserver.unobserve(img);
+        if (!img.getAttribute('src') && img.dataset.badgeSrc) loadBadgeImg(img);
+      });
+    }, { rootMargin: '240px 0px' }) : null;
+    function loadBadgeImg(img) {
+      const id = img.dataset.badgeId;
+      const apply = () => { const u = (window.__BADGE_IMG || {})[id]; if (u) img.src = u; else badgeImgError(img); };
+      if ((window.__BADGE_IMG || {})[id]) { apply(); return; }
+      const sc = document.createElement('script');
+      sc.src = 'data/badges/' + encodeURIComponent(id) + '.js';
+      sc.onload = apply; sc.onerror = () => badgeImgError(img);
+      document.head.appendChild(sc);
+    }
+    function observeBadgeImgs(root) {
+      (root || document).querySelectorAll('img.badge-img[data-badge-src]:not([src])').forEach(img => {
+        if (badgeImgObserver) badgeImgObserver.observe(img);
+        else loadBadgeImg(img);
+      });
+    }
+    function badgeImgError(img) {
+      const m = (window.__badgeFallback || {})[img.dataset.badgeId];
+      if (m) img.outerHTML = badgeSvgFallback(m);
+    }
+    function badgeIconSvg(m) {
+      if (m && m.id) {
+        (window.__badgeFallback = window.__badgeFallback || {})[m.id] = m;
+        return '<img class="badge-img" data-badge-id="' + escapeHtml(m.id) + '" data-badge-src="' + encodeURIComponent(m.id) + '" alt="' + escapeHtml(m.title || '徽章') + '" loading="lazy" decoding="async" draggable="false" onerror="badgeImgError(this)">';
+      }
+      return badgeSvgFallback(m);
+    }
+    function badgeSvgFallback(m) {
+      if (m && (m.muscleKey || m.bigKey)) return muscleBadgeSvg(m);
+      const a = m && BADGE_ART[m.id];
+      if (!a) return '<span aria-hidden="true">' + escapeHtml((m && m.icon) || '🏅') + '</span>';
+      const gid = 'badgeGrad-' + m.id;
+      return '<svg class="badge-svg" viewBox="0 0 48 48" role="img" aria-label="' + escapeHtml(m.title || '徽章') + '" focusable="false">'
+        + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">'
+        + '<stop offset="0" stop-color="' + a[0] + '"/><stop offset="1" stop-color="' + a[1] + '"/></linearGradient></defs>'
+        + '<circle cx="24" cy="24" r="22.6" fill="url(#' + gid + ')"/>'
+        + '<circle cx="24" cy="24" r="22.6" fill="none" stroke="rgba(15,23,42,.14)"/>'
+        + '<circle cx="24" cy="24" r="19.4" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.1"/>'
+        + '<ellipse cx="16.5" cy="12.5" rx="10" ry="5.5" fill="rgba(255,255,255,.20)" transform="rotate(-22 16.5 12.5)"/>'
+        + a[2] + '</svg>';
+    }
+    function badgeLockSvg() {
+      return '<svg class="lock-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M7 10V8a5 5 0 0 1 10 0v2h1.2A1.8 1.8 0 0 1 20 11.8v7.4a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 19.2v-7.4A1.8 1.8 0 0 1 5.8 10H7zm2.6 0h4.8V8a2.4 2.4 0 1 0-4.8 0v2z" fill="currentColor"/></svg>';
+    }
+
     function computeMilestones(user) {
       const all = state.checkins[user.id] || [];
       const streak = computeStreakStats(all);
       const agg = aggregateExerciseSets(user, all);
       const maxExSets = agg.list.length ? agg.list[0].sets : 0;
       const defs = [
-        { id: 'streak_3', icon: '🔥', title: '初燃火苗', desc: '连续打卡 3 天', unlocked: streak.bestStreak >= 3, progress: `${Math.min(streak.bestStreak, 3)}/3 天` },
-        { id: 'streak_7', icon: '⚡', title: '一周铁律', desc: '连续打卡 7 天', unlocked: streak.bestStreak >= 7, progress: `${Math.min(streak.bestStreak, 7)}/7 天` },
-        { id: 'streak_30', icon: '🏆', title: '月度坚持', desc: '连续打卡 30 天', unlocked: streak.bestStreak >= 30, progress: `${Math.min(streak.bestStreak, 30)}/30 天` },
-        { id: 'streak_100', icon: '👑', title: '百日王者', desc: '连续打卡 100 天', unlocked: streak.bestStreak >= 100, progress: `${Math.min(streak.bestStreak, 100)}/100 天` },
-        { id: 'checkin_10', icon: '📅', title: '习惯养成', desc: '累计打卡 10 次', unlocked: all.length >= 10, progress: `${Math.min(all.length, 10)}/10 次` },
-        { id: 'ex_50', icon: '💪', title: '单项精通', desc: '单动作累计满 50 组', unlocked: maxExSets >= 50, progress: `${Math.min(maxExSets, 50)}/50 组` },
-        { id: 'ex_100', icon: '🥇', title: '百组宗师', desc: '单动作累计满 100 组', unlocked: maxExSets >= 100, progress: `${Math.min(maxExSets, 100)}/100 组` },
-        { id: 'sets_500', icon: '🚀', title: '五百组铁人', desc: '总累计完成 500 组', unlocked: agg.totalSets >= 500, progress: `${Math.min(agg.totalSets, 500)}/500 组` }
+        { id: 'streak_3', icon: '🔥', title: '初燃火苗', desc: '连续打卡 14 天', unlocked: streak.bestStreak >= 14, progress: `${Math.min(streak.bestStreak, 14)}/14 天` },
+        { id: 'streak_7', icon: '⚡', title: '一周铁律', desc: '连续打卡 30 天', unlocked: streak.bestStreak >= 30, progress: `${Math.min(streak.bestStreak, 30)}/30 天` },
+        { id: 'streak_30', icon: '🏆', title: '百日坚持', desc: '连续打卡 100 天', unlocked: streak.bestStreak >= 100, progress: `${Math.min(streak.bestStreak, 100)}/100 天` },
+        { id: 'streak_100', icon: '👑', title: '两百日王者', desc: '连续打卡 200 天', unlocked: streak.bestStreak >= 200, progress: `${Math.min(streak.bestStreak, 200)}/200 天` },
+        { id: 'checkin_10', icon: '📅', title: '三十次习惯', desc: '累计打卡 30 次', unlocked: all.length >= 30, progress: `${Math.min(all.length, 30)}/30 次` },
+        { id: 'ex_50', icon: '💪', title: '单项精通', desc: '单动作累计满 150 组', unlocked: maxExSets >= 150, progress: `${Math.min(maxExSets, 150)}/150 组` },
+        { id: 'ex_100', icon: '🥇', title: '三百组宗师', desc: '单动作累计满 300 组', unlocked: maxExSets >= 300, progress: `${Math.min(maxExSets, 300)}/300 组` },
+        { id: 'sets_500', icon: '🚀', title: '两千组铁人', desc: '总累计完成 2000 组', unlocked: agg.totalSets >= 2000, progress: `${Math.min(agg.totalSets, 2000)}/2000 组` }
       ];
       // v1.8.0 徽章扩充（+13）：全部可由既有历史回溯计算，解锁状态另行持久化
       const cardioSessions = all.filter(c => c && (c.isCardio || c.mode === 'cardio')).length;
@@ -4130,16 +4557,16 @@
       const earlyCnt = hours.filter(h => h < 8).length;
       const nightCnt = hours.filter(h => h >= 21).length;
       defs.push(
-        { id: 'sets_100', icon: '🧱', title: '百组奠基', desc: '总累计完成 100 组', unlocked: agg.totalSets >= 100, progress: `${Math.min(agg.totalSets, 100)}/100 组` },
-        { id: 'sets_1000', icon: '🌋', title: '千组熔炉', desc: '总累计完成 1000 组', unlocked: agg.totalSets >= 1000, progress: `${Math.min(agg.totalSets, 1000)}/1000 组` },
-        { id: 'pr_first', icon: '📈', title: '首次突破', desc: '任意动作重量刷新个人纪录（PR）1 次', unlocked: prCount >= 1, progress: `${Math.min(prCount, 1)}/1 次` },
-        { id: 'pr_5', icon: '🎯', title: '五度登顶', desc: '累计刷新 PR 5 次', unlocked: prCount >= 5, progress: `${Math.min(prCount, 5)}/5 次` },
-        { id: 'cardio_10', icon: '🫀', title: '燃脂入门', desc: '完成燃脂日 10 次', unlocked: cardioSessions >= 10, progress: `${Math.min(cardioSessions, 10)}/10 次` },
-        { id: 'cardio_30', icon: '🔥', title: '燃脂引擎', desc: '完成燃脂日 30 次', unlocked: cardioSessions >= 30, progress: `${Math.min(cardioSessions, 30)}/30 次` },
-        { id: 'balance_1', icon: '⚖️', title: '部位均衡', desc: '每个部位累计都达到 10 组', unlocked: catMin >= 10, progress: `最弱部位 ${Math.min(catMin, 10)}/10 组` },
-        { id: 'balance_2', icon: '🧭', title: '均衡大师', desc: '每个部位累计 30 组且最弱不低于最强 40%', unlocked: catMin >= 30 && catMax > 0 && catMin >= catMax * 0.4, progress: `最弱部位 ${Math.min(catMin, 30)}/30 组` },
-        { id: 'early_bird', icon: '🌅', title: '清晨开练', desc: '在早上 8 点前完成 1 次打卡', unlocked: earlyCnt >= 1, progress: `${Math.min(earlyCnt, 1)}/1 次` },
-        { id: 'night_owl', icon: '🌙', title: '夜练达人', desc: '在晚上 21 点后完成 1 次打卡', unlocked: nightCnt >= 1, progress: `${Math.min(nightCnt, 1)}/1 次` }
+        { id: 'sets_100', icon: '🧱', title: '五百组奠基', desc: '总累计完成 500 组', unlocked: agg.totalSets >= 500, progress: `${Math.min(agg.totalSets, 500)}/500 组` },
+        { id: 'sets_1000', icon: '🌋', title: '五千组熔炉', desc: '总累计完成 5000 组', unlocked: agg.totalSets >= 5000, progress: `${Math.min(agg.totalSets, 5000)}/5000 组` },
+        { id: 'pr_first', icon: '📈', title: '首次突破', desc: '任意动作重量刷新个人纪录（PR）3 次', unlocked: prCount >= 3, progress: `${Math.min(prCount, 3)}/3 次` },
+        { id: 'pr_5', icon: '🎯', title: '十五度登顶', desc: '累计刷新 PR 15 次', unlocked: prCount >= 15, progress: `${Math.min(prCount, 15)}/15 次` },
+        { id: 'cardio_10', icon: '🫀', title: '燃脂进阶', desc: '完成燃脂日 30 次', unlocked: cardioSessions >= 30, progress: `${Math.min(cardioSessions, 30)}/30 次` },
+        { id: 'cardio_30', icon: '🔥', title: '燃脂引擎', desc: '完成燃脂日 100 次', unlocked: cardioSessions >= 100, progress: `${Math.min(cardioSessions, 100)}/100 次` },
+        { id: 'balance_1', icon: '⚖️', title: '部位均衡', desc: '每个部位累计都达到 30 组', unlocked: catMin >= 30, progress: `最弱部位 ${Math.min(catMin, 30)}/30 组` },
+        { id: 'balance_2', icon: '🧭', title: '均衡大师', desc: '每个部位累计 100 组且最弱不低于最强 60%', unlocked: catMin >= 100 && catMax > 0 && catMin >= catMax * 0.6, progress: `最弱部位 ${Math.min(catMin, 100)}/100 组` },
+        { id: 'early_bird', icon: '🌅', title: '清晨开练', desc: '在早上 8 点前完成 20 次打卡', unlocked: earlyCnt >= 20, progress: `${Math.min(earlyCnt, 20)}/20 次` },
+        { id: 'night_owl', icon: '🌙', title: '夜练达人', desc: '在晚上 21 点后完成 20 次打卡', unlocked: nightCnt >= 20, progress: `${Math.min(nightCnt, 20)}/20 次` }
       );
       // v1.9.4 单人徽章（双人徽章已去掉：数据不联网、两人分开练）
       const totalDays = streak.totalDays || 0;
@@ -4170,33 +4597,86 @@
       const baseVals = BASE_GROUPS.map(([k]) => baseCover[k] || 0);
       const baseMin = Math.min(...baseVals);
       const baseMax = Math.max(...baseVals);
-      const baseCovered = baseVals.filter(v => v >= 5).length;
-      const catsCovered = Object.keys(user.categories).filter(k => (catCover[k] || 0) >= 5).length;
+      const baseCovered = baseVals.filter(v => v >= 30).length;
+      const catsCovered = Object.keys(user.categories).filter(k => (catCover[k] || 0) >= 30).length;
       const catsTotal = Object.keys(user.categories).length;
       const postureSessions = all.filter(c => c && c.mode === 'posture').length;
       defs.push(
-        { id: 'days_30', icon: '🗓️', title: '三十天积累', desc: '累计训练 30 天', unlocked: totalDays >= 30, progress: `${Math.min(totalDays, 30)}/30 天` },
-        { id: 'days_100', icon: '💯', title: '百日积累', desc: '累计训练 100 天', unlocked: totalDays >= 100, progress: `${Math.min(totalDays, 100)}/100 天` },
-        { id: 'streak_14', icon: '🔥', title: '双周连练', desc: '连续打卡 14 天', unlocked: streak.bestStreak >= 14, progress: `${Math.min(streak.bestStreak, 14)}/14 天` },
-        { id: 'weeks_4', icon: '📆', title: '月月有练', desc: '连续 4 周每周至少练 2 天', unlocked: bestWeeks >= 4, progress: `${Math.min(bestWeeks, 4)}/4 周` },
-        { id: 'weeks_12', icon: '🏅', title: '季度铁律', desc: '连续 12 周每周至少练 2 天', unlocked: bestWeeks >= 12, progress: `${Math.min(bestWeeks, 12)}/12 周` },
-        { id: 'cats_all', icon: '🧩', title: '部位全覆盖', desc: '9 个部位每个累计都达到 5 组', unlocked: catsCovered >= catsTotal, progress: `${catsCovered}/${catsTotal} 部位` },
-        { id: 'pro_20', icon: '🔬', title: '细分探索者', desc: '练到 20 个细分肌群', unlocked: proCover.size >= 20, progress: `${Math.min(proCover.size, 20)}/20 肌群` },
+        { id: 'days_30', icon: '🗓️', title: '百日积累', desc: '累计训练 100 天', unlocked: totalDays >= 100, progress: `${Math.min(totalDays, 100)}/100 天` },
+        { id: 'days_100', icon: '💯', title: '三百日积累', desc: '累计训练 300 天', unlocked: totalDays >= 300, progress: `${Math.min(totalDays, 300)}/300 天` },
+        { id: 'streak_14', icon: '🔥', title: '双月连练', desc: '连续打卡 60 天', unlocked: streak.bestStreak >= 60, progress: `${Math.min(streak.bestStreak, 60)}/60 天` },
+        { id: 'weeks_4', icon: '📆', title: '双月有练', desc: '连续 8 周每周至少练 2 天', unlocked: bestWeeks >= 8, progress: `${Math.min(bestWeeks, 8)}/8 周` },
+        { id: 'weeks_12', icon: '🏅', title: '半年铁律', desc: '连续 26 周每周至少练 2 天', unlocked: bestWeeks >= 26, progress: `${Math.min(bestWeeks, 26)}/26 周` },
+        { id: 'cats_all', icon: '🧩', title: '部位全覆盖', desc: '9 个部位每个累计都达到 30 组', unlocked: catsCovered >= catsTotal, progress: `${catsCovered}/${catsTotal} 部位` },
+        { id: 'pro_20', icon: '🔬', title: '细分探索者', desc: '练到 40 个细分肌群', unlocked: proCover.size >= 40, progress: `${Math.min(proCover.size, 40)}/40 肌群` },
         { id: 'pro_all', icon: '🗺️', title: '肌群全图', desc: '练遍全部细分肌群', unlocked: proCover.size >= PRO_GROUPS.length, progress: `${proCover.size}/${PRO_GROUPS.length} 肌群` },
-        { id: 'pr_10', icon: '🚀', title: '十度登顶', desc: '累计刷新 PR 10 次', unlocked: prCount >= 10, progress: `${Math.min(prCount, 10)}/10 次` },
-        { id: 'cardio_50', icon: '🌪️', title: '燃脂风暴', desc: '完成燃脂日 50 次', unlocked: cardioSessions >= 50, progress: `${Math.min(cardioSessions, 50)}/50 次` },
-        { id: 'posture_10', icon: '🧘', title: '体态坚持', desc: '完成体态调整 10 次', unlocked: postureSessions >= 10, progress: `${Math.min(postureSessions, 10)}/10 次` },
-        { id: 'posture_30', icon: '🌿', title: '体态养成', desc: '完成体态调整 30 次', unlocked: postureSessions >= 30, progress: `${Math.min(postureSessions, 30)}/30 次` },
-        { id: 'sets_2000', icon: '🏔️', title: '两千组高山', desc: '总累计完成 2000 组', unlocked: agg.totalSets >= 2000, progress: `${Math.min(agg.totalSets, 2000)}/2000 组` },
-        { id: 'ex_200', icon: '⚔️', title: '两百组专精', desc: '单动作累计满 200 组', unlocked: maxExSets >= 200, progress: `${Math.min(maxExSets, 200)}/200 组` }
+        { id: 'pr_10', icon: '🚀', title: '三十度登顶', desc: '累计刷新 PR 30 次', unlocked: prCount >= 30, progress: `${Math.min(prCount, 30)}/30 次` },
+        { id: 'cardio_50', icon: '🌪️', title: '燃脂风暴', desc: '完成燃脂日 200 次', unlocked: cardioSessions >= 200, progress: `${Math.min(cardioSessions, 200)}/200 次` },
+        { id: 'posture_10', icon: '🧘', title: '体态坚持', desc: '完成体态调整 30 次', unlocked: postureSessions >= 30, progress: `${Math.min(postureSessions, 30)}/30 次` },
+        { id: 'posture_30', icon: '🌿', title: '体态养成', desc: '完成体态调整 100 次', unlocked: postureSessions >= 100, progress: `${Math.min(postureSessions, 100)}/100 次` },
+        { id: 'sets_2000', icon: '🏔️', title: '万组高山', desc: '总累计完成 10000 组', unlocked: agg.totalSets >= 10000, progress: `${Math.min(agg.totalSets, 10000)}/10000 组` },
+        { id: 'ex_200', icon: '⚔️', title: '六百组专精', desc: '单动作累计满 600 组', unlocked: maxExSets >= 600, progress: `${Math.min(maxExSets, 600)}/600 组` }
       );
       // v1.9.6 徽章新增（单人）：打卡 25/50、12 大部位全覆盖、弱项补齐
       defs.push(
-        { id: 'checkin_25', icon: '🎖️', title: '二十五次坚持', desc: '累计打卡 25 次', unlocked: all.length >= 25, progress: `${Math.min(all.length, 25)}/25 次` },
-        { id: 'checkin_50', icon: '🏵️', title: '五十次打卡', desc: '累计打卡 50 次', unlocked: all.length >= 50, progress: `${Math.min(all.length, 50)}/50 次` },
-        { id: 'cats12_all', icon: '🌐', title: '十二部位全覆盖', desc: '12 个大部位（9 肌肉部位+核心/有氧/拉伸）每个累计都达到 5 组', unlocked: baseCovered >= 12, progress: `${baseCovered}/12 部位` },
-        { id: 'weak_catchup', icon: '🌱', title: '弱项补齐', desc: '最弱大部位累计 20 组且不低于最强部位的 50%', unlocked: baseMin >= 20 && baseMax > 0 && baseMin >= baseMax * 0.5, progress: `最弱部位 ${Math.min(baseMin, 20)}/20 组` }
+        { id: 'checkin_25', icon: '🎖️', title: '七十五次坚持', desc: '累计打卡 75 次', unlocked: all.length >= 75, progress: `${Math.min(all.length, 75)}/75 次` },
+        { id: 'checkin_50', icon: '🏵️', title: '一百五十次打卡', desc: '累计打卡 150 次', unlocked: all.length >= 150, progress: `${Math.min(all.length, 150)}/150 次` },
+        { id: 'cats12_all', icon: '🌐', title: '十二部位全覆盖', desc: '12 个大部位（9 肌肉部位+核心/有氧/拉伸）每个累计都达到 30 组', unlocked: baseCovered >= 12, progress: `${baseCovered}/12 部位` },
+        { id: 'weak_catchup', icon: '🌱', title: '弱项补齐', desc: '最弱大部位累计 80 组且不低于最强部位的 60%', unlocked: baseMin >= 80 && baseMax > 0 && baseMin >= baseMax * 0.6, progress: `最弱部位 ${Math.min(baseMin, 80)}/80 组` }
       );
+      // 50 肌群徽章 150 枚：累计有效组（力量组数×发力占比，有氧/拉伸不计）50/200/500
+      const muscleSets = {};
+      agg.list.forEach(it => {
+        const ex = user.exercises.find(e => e.id === it.exId);
+        if (!ex || ex.cat === 'cardio' || ex.cat === 'mobility') return;
+        Object.entries(exShareMap50(ex)).forEach(([k, share]) => {
+          muscleSets[k] = (muscleSets[k] || 0) + it.sets * share;
+        });
+      });
+      const fmtSets = v => (Math.round(v * 10) / 10).toString().replace(/\.0$/, '');
+      // 大部位徽章 27 枚：每动作按该部位最高占比折算有效组 150/600/1500
+      const groupSets = {};
+      agg.list.forEach(it => {
+        const ex = user.exercises.find(e => e.id === it.exId);
+        if (!ex || ex.cat === 'cardio' || ex.cat === 'mobility') return;
+        const best = {};
+        Object.entries(exShareMap50(ex)).forEach(([k, share]) => {
+          const r = REGION_BY_KEY[k];
+          if (r && share > (best[r.group] || 0)) best[r.group] = share;
+        });
+        Object.entries(best).forEach(([g, share]) => { groupSets[g] = (groupSets[g] || 0) + it.sets * share; });
+      });
+      BIG_BADGE_DEF.forEach(b => {
+        const got = groupSets[b.group] || 0;
+        BIG_BADGE_TIERS.forEach(t => {
+          defs.push({
+            id: `big_${b.slug}_${t.tier}`, icon: '🏅',
+            title: b.nick[t.tier - 1], nickname: b.nick[t.tier - 1], iconKind: b.iconKind, bodyKind: b.bodyKind, hx: b.hx, hy: b.hy,
+            bigKey: b.slug, tier: t.tier, regionColor: b.color,
+            badgeGroup: `大部位徽章 · ${b.group}`,
+            desc: `${b.group}累计有效 ${t.need} 组（每动作按该部位最高发力占比折算，100%记1组）`,
+            unlocked: got >= t.need,
+            progress: `${fmtSets(Math.min(got, t.need))}/${t.need} 有效组`
+          });
+        });
+      });
+      REGIONS50.slice()
+        .sort((a, b) => (REGION_GROUP_ORDER.indexOf(a.group) - REGION_GROUP_ORDER.indexOf(b.group)) || (a.id - b.id))
+        .forEach(r => {
+          const nick = MUSCLE_BADGE_NICK[r.key] || [[r.name, r.name, r.name], 'shield', 'torsoF', 24, 21];
+          const got = muscleSets[r.key] || 0;
+          MUSCLE_BADGE_TIERS.forEach(t => {
+            defs.push({
+              id: `muscle_${r.key}_${t.tier}`, icon: '🏅',
+              title: nick[0][t.tier - 1], nickname: nick[0][t.tier - 1], iconKind: nick[1], bodyKind: nick[2], hx: nick[3], hy: nick[4],
+              muscleKey: r.key, tier: t.tier, regionColor: r.color,
+              badgeGroup: `50肌群徽章 · ${r.group}`,
+              desc: `${r.name}累计有效 ${t.need} 组（力量组数按发力占比折算）· 恢复基准 ${r.baseH} 小时`,
+              unlocked: got >= t.need,
+              progress: `${fmtSets(Math.min(got, t.need))}/${t.need} 有效组`
+            });
+          });
+        });
       return defs;
     }
     // 持久化解锁状态；返回本次新解锁列表（回溯解锁在初始化时静默落盘）
@@ -4315,12 +4795,221 @@
     function isPeriodDay(dateKey) {
       return Array.isArray(state.periodDays) && state.periodDays.includes(dateKey);
     }
-    function togglePeriodDay(dateKey) {
+    /* 生理期逐日确认（不自动延续）：标记第一天后，之后每天进入首页弹窗问
+       「今天还是生理期吗」，是=选轻/中/重档后把今天加为生理期（玫瑰色标记+按档推荐），
+       不是=结束本次生理期、不再询问，直到下次重新标记。同一天只问一次。
+       periodMeta.active: true=本次进行中 / false=已结束 / null=旧数据待推断；
+       lastAskedDate: 上次弹窗询问（或手动确认今天）的日期；
+       levels: { 日期: 'light'|'medium'|'heavy' } 当天档位存档，随备份同步，
+       旧数据无档位时为空（日历可补选）。 */
+    function sanitizePeriodMeta(raw) {
+      const src = (raw && typeof raw === 'object') ? raw : {};
+      const levels = {};
+      if (src.levels && typeof src.levels === 'object') {
+        Object.keys(src.levels).sort().slice(-400).forEach(k => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k) && PERIOD_LEVEL_KEYS.includes(src.levels[k])) levels[k] = src.levels[k];
+        });
+      }
+      return {
+        active: (src.active === true || src.active === false) ? src.active : null,
+        lastAskedDate: (typeof src.lastAskedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(src.lastAskedDate)) ? src.lastAskedDate : null,
+        levels
+      };
+    }
+    function ensurePeriodMeta() {
+      if (!state.periodMeta || typeof state.periodMeta !== 'object') state.periodMeta = sanitizePeriodMeta(null);
+      if (!state.periodMeta.levels || typeof state.periodMeta.levels !== 'object') state.periodMeta.levels = {};
+      return state.periodMeta;
+    }
+    function savePeriodMeta() {
+      const meta = ensurePeriodMeta();
+      // 档位只保留在仍标记为生理期的日期上，取消标记即清档
+      const days = new Set(sanitizePeriodDays(state.periodDays));
+      Object.keys(meta.levels).forEach(k => { if (!days.has(k)) delete meta.levels[k]; });
+      state.periodMeta = sanitizePeriodMeta(meta);
+      writeJSON(STORAGE_KEYS.PERIOD_META, state.periodMeta);
+    }
+    function periodLevelOf(dateKey) {
+      if (!isPeriodDay(dateKey)) return null;
+      const lv = ensurePeriodMeta().levels[dateKey];
+      return PERIOD_LEVEL_KEYS.includes(lv) ? lv : null;
+    }
+    function todayPeriodLevel() {
+      return periodLevelOf(periodTodayKey());
+    }
+    function periodLevelInfoOf(dateKey) {
+      const lv = periodLevelOf(dateKey);
+      return lv ? PERIOD_LEVELS[lv] : null;
+    }
+    /* 改某天档位（日历补选/改档）；非生理期日期不存档 */
+    function setPeriodLevel(dateKey, level) {
+      if (!isPeriodDay(dateKey) || !PERIOD_LEVEL_KEYS.includes(level)) return false;
+      ensurePeriodMeta().levels[dateKey] = level;
+      savePeriodMeta();
+      return true;
+    }
+    /* 生理期模式在首页/训练页的显示名：今天有档位按档位，否则原名 */
+    function menstrualModeLabel(mode) {
+      if (!mode || !mode.isMenstrual) return mode ? mode.label : '';
+      const lv = todayPeriodLevel();
+      return lv ? PERIOD_LEVELS[lv].title : mode.label;
+    }
+    /* 编辑生理期编排时按当天档位存 override（menstrual:light/medium/heavy），
+       非生理期日编辑存旧键 menstrual（视为轻档编排）。 */
+    function menstrualEditorOverrideKey() {
+      const lv = todayPeriodLevel();
+      return lv ? 'menstrual:' + lv : 'menstrual';
+    }
+    /* 选档位弹窗（App 内中文弹窗）：轻/中/重三选一，带每档可做动作数。
+       allowCancel=false 时必须选一档（逐日弹窗答「是」后），点遮罩不关闭。 */
+    function showPeriodLevelDialog(opts) {
+      return new Promise(resolve => {
+        const mask = document.createElement('div');
+        mask.className = 'app-dialog-mask';
+        mask.innerHTML = `<div class="app-dialog" role="dialog" aria-modal="true">
+          <div class="app-dialog-title">${escapeHtml(opts.title || '选生理期档位')}</div>
+          ${opts.message ? `<div class="app-dialog-msg">${escapeHtml(opts.message)}</div>` : ''}
+          <div class="period-level-opts">
+            ${PERIOD_LEVEL_KEYS.map(lv => {
+              const info = PERIOD_LEVELS[lv];
+              return `<button class="period-level-opt${opts.current === lv ? ' on' : ''}" data-period-level="${lv}" type="button">
+                <span class="plo-title">${info.label} · ${escapeHtml(info.plan)}（可做 ${menstrualLevelCount(lv)} 个动作）</span>
+                <span class="plo-desc">${escapeHtml(info.desc)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          ${opts.allowCancel ? '<div class="app-dialog-actions"><button class="app-dialog-btn cancel" type="button">取消，不标记</button></div>' : ''}
+        </div>`;
+        document.body.appendChild(mask);
+        const done = val => { mask.remove(); resolve(val); };
+        mask.querySelectorAll('[data-period-level]').forEach(btn => {
+          btn.addEventListener('click', () => done(btn.dataset.periodLevel));
+        });
+        const cancelBtn = mask.querySelector('.cancel');
+        if (cancelBtn) cancelBtn.addEventListener('click', () => done(null));
+        mask.addEventListener('click', e => { if (e.target === mask && opts.allowCancel) done(null); });
+      });
+    }
+    function periodTodayKey() {
+      const n = new Date();
+      return toDateKey(n.getFullYear(), n.getMonth(), n.getDate());
+    }
+    function latestPeriodDayBefore(dateKey) {
+      const past = sanitizePeriodDays(state.periodDays).filter(k => k < dateKey);
+      return past.length ? past[past.length - 1] : null;
+    }
+    /* 判断今天要不要弹窗询问；顺带做旧数据推断与「今天已标记」的同步。
+       旧数据（无 periodMeta）：仅当昨天标了生理期才视为进行中并在今天询问，
+       更早的标记视为已结束的历史，不突然弹窗。 */
+    function shouldAskPeriodToday(todayKey) {
+      const meta = ensurePeriodMeta();
+      if (isPeriodDay(todayKey)) {
+        // 今天已手动标记/提前标记/已答「是」：视为今天已确认，明天再问
+        if (meta.active !== true || meta.lastAskedDate !== todayKey) {
+          meta.active = true; meta.lastAskedDate = todayKey; savePeriodMeta();
+        }
+        return false;
+      }
+      if (meta.active === null) {
+        meta.active = isPeriodDay(addDaysToDateKey(todayKey, -1));
+        savePeriodMeta();
+        if (!meta.active) return false;
+      }
+      if (!meta.active) return false;
+      if (meta.lastAskedDate === todayKey) return false; // 同一天只问一次
+      if (!latestPeriodDayBefore(todayKey)) {
+        meta.active = false; savePeriodMeta(); // 进行中却没有任何已标记日：自愈为结束
+        return false;
+      }
+      return true;
+    }
+    /* 弹窗答案落盘：是=今天加一天并存当天档位；不是=结束本次，今天不标记 */
+    function answerPeriodPrompt(isStillPeriod, todayKey, level) {
+      const meta = ensurePeriodMeta();
+      const set = new Set(sanitizePeriodDays(state.periodDays));
+      if (isStillPeriod) set.add(todayKey); else set.delete(todayKey);
+      state.periodDays = Array.from(set).sort();
+      writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
+      if (isStillPeriod && PERIOD_LEVEL_KEYS.includes(level)) meta.levels[todayKey] = level;
+      else delete meta.levels[todayKey];
+      meta.active = !!isStillPeriod;
+      meta.lastAskedDate = todayKey;
+      savePeriodMeta();
+      return !!isStillPeriod;
+    }
+    /* 日历标记/取消：添加时必须带档位 level 一并存档，取消时清档 */
+    function togglePeriodDay(dateKey, level) {
+      const today = periodTodayKey();
+      const yesterday = addDaysToDateKey(today, -1);
       const set = new Set(sanitizePeriodDays(state.periodDays));
       if (set.has(dateKey)) set.delete(dateKey); else set.add(dateKey);
       state.periodDays = Array.from(set).sort();
       writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
-      return set.has(dateKey);
+      const on = set.has(dateKey);
+      const meta = ensurePeriodMeta();
+      if (on && PERIOD_LEVEL_KEYS.includes(level)) meta.levels[dateKey] = level;
+      else if (!on) delete meta.levels[dateKey];
+      if (on && dateKey === today) {
+        // 标记今天（第一天或续上）：明天进入首页再询问，不自动延续
+        meta.active = true; meta.lastAskedDate = today; savePeriodMeta();
+      } else if (on && dateKey === yesterday) {
+        // 补标昨天：今天仍待确认，回首页弹窗询问（今天已问过则不重复问）
+        meta.active = true;
+        if (isPeriodDay(today)) meta.lastAskedDate = today;
+        else if (meta.lastAskedDate !== today) meta.lastAskedDate = yesterday;
+        savePeriodMeta();
+      } else if (!on && dateKey === today) {
+        // 取消今天标记：结束本次生理期，不再询问
+        meta.active = false; meta.lastAskedDate = today; savePeriodMeta();
+      } else if (!on && dateKey === yesterday && !isPeriodDay(today)) {
+        // 取消昨天标记且今天未标记：视为本次已结束，不再询问
+        meta.active = false; meta.lastAskedDate = today; savePeriodMeta();
+      }
+      // 更早日期的补标/取消、未来日期的提前标记只改日历记录，不动询问状态；
+      // 提前标记的那天到来时，shouldAskPeriodToday 会把它同步为进行中。
+      savePeriodMeta();
+      return on;
+    }
+    let periodPromptInFlight = false;
+    /* 进入 App / 首页时调用：柳 + 首页（今日开练列表）+ 本次生理期进行中
+       + 今天未标记未询问，才弹窗。点遮罩不关闭，必须二选一，避免误触结束。 */
+    function maybePromptPeriodToday() {
+      if (periodPromptInFlight) return;
+      if (state.activeUser !== 'liu') return;
+      if (state.activeTab !== 'workout' || state.workoutView === 'session' || state.activeSubpage) return;
+      const ob = document.getElementById('onboardingModal');
+      if (ob && !ob.classList.contains('hidden')) return;
+      const today = periodTodayKey();
+      if (!shouldAskPeriodToday(today)) return;
+      const last = latestPeriodDayBefore(today);
+      const lp = last ? last.split('-') : null;
+      const lastLabel = lp ? `${parseInt(lp[1], 10)}月${parseInt(lp[2], 10)}日` : '之前';
+      periodPromptInFlight = true;
+      (async () => {
+        // showAppDialog 约定：确定=true，取消=null；遮罩已禁用，null 即「不是」
+        const ok = await showAppDialog({
+          title: '柳，今天还是生理期吗？',
+          message: `上次标记生理期是${lastLabel}，不会自动延续到今天。选「是」：再选今天轻/中/重档，今天日历玫瑰色标记、按档位推荐，明天再问一次。选「不是」：结束这次生理期，不再询问，直到下次重新标记。`,
+          confirmText: '是，今天还是',
+          cancelText: '不是，已结束',
+          danger: true,
+          dismissable: false
+        });
+        let level = null;
+        if (ok === true) {
+          level = await showPeriodLevelDialog({
+            title: '今天生理期是哪一档？',
+            message: '按今天状态选，推荐和可做动作按档位走；选错了可在日历里改档。',
+            allowCancel: false
+          });
+        }
+        periodPromptInFlight = false;
+        const still = answerPeriodPrompt(ok === true, today, level);
+        if (state.activeUser === 'liu' && state.activeTab === 'workout' && !state.activeSubpage) renderWorkoutTab();
+        showToast(still
+          ? `已标记今天为生理期${PERIOD_LEVELS[level].label}，推荐${PERIOD_LEVELS[level].title}`
+          : '已结束本次生理期，今天按原计划推荐', 'success');
+      })().catch(() => { periodPromptInFlight = false; });
     }
     function parseRepRange(setsLabel) {
       const s = String(setsLabel || '');
@@ -4459,14 +5148,21 @@
           note: ''
         };
       });
-      // v1.9.6 生理期日期：柳标记的日期推荐改走生理期轻练（已打卡日不改）
+      // 生理期日期：柳标记的日期编排按当天档位改走生理期（已打卡日不改编排，只标档位）
       if (user.id === 'liu') {
         days.forEach(d => {
-          if (!d.done && isPeriodDay(d.dateKey)) {
-            d.modeKey = 'menstrual'; d.label = '生理期轻练'; d.tag = '生理期'; d.isRest = false; d.isPeriod = true;
-            d.note = '已标记生理期：轻练降强度，状态好可按原计划';
-          } else if (isPeriodDay(d.dateKey)) {
-            d.isPeriod = true;
+          if (!isPeriodDay(d.dateKey)) return;
+          d.isPeriod = true;
+          d.periodLevel = periodLevelOf(d.dateKey);
+          const info = d.periodLevel ? PERIOD_LEVELS[d.periodLevel] : null;
+          if (!d.done) {
+            d.modeKey = 'menstrual';
+            d.label = info ? info.title : '生理期轻练';
+            d.tag = info ? `生理期·${info.label}` : '生理期';
+            d.isRest = false;
+            d.note = info ? `${info.label}：${info.plan}` : '已标记生理期（未选档位）：轻练降强度';
+          } else {
+            d.note = info ? `生理期${info.label}` : '生理期';
           }
         });
       }
@@ -5988,7 +6684,7 @@
         const variant = mode.isCardio ? 'cardio' : (mode.isAlt ? 'alt' : '');
         const badgeEl = document.getElementById('sessionModeBadge');
         if (badgeEl) {
-          badgeEl.textContent = mode.label;
+          badgeEl.textContent = menstrualModeLabel(mode);
           badgeEl.className = 'mini-badge' + (variant ? ' ' + variant : '');
         }
         return;
@@ -6605,11 +7301,11 @@
         recEl.classList.toggle('is-menstrual', !!rec.isMenstrual);
         recEl.innerHTML = `
           <div class="today-rec-main">
-            <div class="today-rec-kicker">${rec.isMenstrual ? '今日推荐 · 生理期' : '今日推荐'}</div>
+            <div class="today-rec-kicker">${rec.isMenstrual ? `今日推荐 · 生理期${rec.periodLevelLabel || ''}` : '今日推荐'}</div>
             <div class="today-rec-title">${escapeHtml(rec.label)}</div>
             <div class="today-rec-reason">${escapeHtml(rec.reason)}</div>
           </div>
-          ${rec.modeKey ? `<button id="btnTodayRecommend" class="today-rec-btn" type="button">${rec.isRest ? '做每日复位' : '一键开练'} ›</button>` : ''}
+          ${rec.modeKey ? `<button id="btnTodayRecommend" class="today-rec-btn" type="button">${rec.isRest ? '做每日复位' : (rec.btnText || '一键开练')} ›</button>` : ''}
         `;
         const recBtn = document.getElementById('btnTodayRecommend');
         if (recBtn) recBtn.addEventListener('click', () => {
@@ -6629,7 +7325,9 @@
       listEl.innerHTML = modes.map(m => {
         const variantCls = m.isMenstrual ? 'is-menstrual' : (m.isCardio ? 'is-cardio' : (m.isAlt ? 'is-alt' : (m.isCustom ? 'is-custom' : '')));
         const fillVariant = m.isCardio ? 'cardio' : (m.isAlt ? 'alt' : '');
-        const subText = m.isCardio ? `${getCardioPlan(user.id).length} 动作自由编排 · 语音跟练` : m.sub;
+        const menLv = m.isMenstrual ? todayPeriodLevel() : null;
+        const subText = m.isCardio ? `${getCardioPlan(user.id).length} 动作自由编排 · 语音跟练`
+          : (menLv ? `今日${PERIOD_LEVELS[menLv].label} · ${PERIOD_LEVELS[menLv].plan} · 可做 ${menstrualLevelCount(menLv)} 个动作` : m.sub);
         const { done, total } = getModeProgress(user, m);
         const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         const unitLabel = m.isCardio ? '轮次' : '组';
@@ -6639,7 +7337,7 @@
             <div class="mp-head">
               <div class="mp-titles">
                 <div class="mp-title-row">
-                  <span class="mp-title">${escapeHtml(m.label)}</span>
+                  <span class="mp-title">${escapeHtml(menstrualModeLabel(m))}</span>
                 </div>
                 <div class="mp-sub">${escapeHtml(subText)}</div>
               </div>
@@ -6693,6 +7391,8 @@
       });
       renderReminderBanner(user);
       renderWeekPlan(user);
+      state._homeRenderedDate = periodTodayKey();
+      maybePromptPeriodToday(); // 进入首页：柳生理期逐日确认（同一天只问一次）
       const createBtn = document.getElementById('btnCreateCustomPlan');
       if (createBtn) {
         const customCount = getUserCustomPlans(user.id).length;
@@ -6737,7 +7437,10 @@
       editBtn.textContent = '编辑动作';
       const noteEl = document.getElementById('sessionPlanNote');
       if (noteEl) {
-        const noteText = mode.note || (mode.isCustom ? '从自己的动作库编排动作，按组打卡并使用组间休息计时。' : '');
+        const menLv = mode.isMenstrual ? todayPeriodLevel() : null;
+        const noteText = menLv
+          ? `今天生理期${PERIOD_LEVELS[menLv].label}：${PERIOD_LEVELS[menLv].desc}本编排可点「编辑动作」从${PERIOD_LEVELS[menLv].label}可做的 ${menstrualLevelCount(menLv)} 个动作里自选（按档保存）。`
+          : (mode.note || (mode.isCustom ? '从自己的动作库编排动作，按组打卡并使用组间休息计时。' : ''));
         noteEl.textContent = noteText;
         noteEl.classList.toggle('hidden', !noteText);
       }
@@ -6745,7 +7448,7 @@
 
       const { done, total } = getModeProgress(user, mode);
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-      document.getElementById('sessionProgressTitle').textContent = `本轮进度 · ${mode.label}`;
+      document.getElementById('sessionProgressTitle').textContent = `本轮进度 · ${menstrualModeLabel(mode)}`;
       const countEl = document.getElementById('sessionProgressText');
       countEl.textContent = mode.isCardio ? `已完成 ${done} / ${total} 轮次` : `已完成 ${done} / ${total} 组`;
       countEl.className = 'progress-count mono' + (variant ? ' ' + variant : '');
@@ -6756,7 +7459,7 @@
 
       const finishBtn = document.getElementById('btnFinishWorkout');
       finishBtn.className = 'finish-btn' + (variant ? ' ' + variant : '');
-      document.getElementById('finishBtnLabel').textContent = `完成「${mode.label}」并打卡`;
+      document.getElementById('finishBtnLabel').textContent = `完成「${menstrualModeLabel(mode)}」并打卡`;
 
       const list = document.getElementById('workoutList');
       const renderWorkoutCardHTML = (item, itemIdx, isCompletedCard = false) => {
@@ -6921,7 +7624,8 @@
         return;
       }
       if (state.editorKind === 'mode') {
-        savePlanOverride(user.id, state.editingModeKey, next);
+        savePlanOverride(user.id,
+          state.editingModeKey === 'menstrual' ? menstrualEditorOverrideKey() : state.editingModeKey, next);
         return;
       }
       saveCardioPlan(user.id, next);
@@ -6936,7 +7640,7 @@
       const { isCustom, isMode, mode, maxSlots, minSlots, plan } = getEditorPlanState(user);
       const customPlan = isCustom ? getCustomPlanById(user.id, state.editingCustomPlanId) : null;
       const planLabel = isCustom ? (customPlan ? customPlan.name : '自定义计划')
-        : (isMode ? (mode ? mode.label : '训练日') : '燃脂日');
+        : (isMode ? (mode ? menstrualModeLabel(mode) : '训练日') : '燃脂日');
       document.getElementById('btnCardioEditorBack').textContent = `‹ ${planLabel}`;
       document.getElementById('cardioEditorTitle').textContent = `${user.name} · 编辑「${planLabel}」`;
       document.getElementById('cardioEditorCount').textContent = `${plan.length} / ${maxSlots} 项`;
@@ -7025,18 +7729,22 @@
         </button>`;
       const methodRowHtml = '<div class="ed-cat-scroll" role="tablist" aria-label="分类方法">' +
         libMethodsFor(user).map(m => `<button class="ed-cat-chip${state.editorMethod === m.key ? ' on' : ''}" data-ed-method="${m.key}" type="button">${m.label}</button>`).join('') + '</div>';
+      const edMenLevel = state.editorMethod === 'menstrual'
+        ? effectivePeriodViewLevel(state.editorPeriodLevel, state.editorPeriodLevelDate) : null;
+      const levelRowHtml = edMenLevel ? periodLevelChipsHtml(edMenLevel, 'data-ed-period-level') : '';
       if (query) {
-        const items = user.exercises.filter(ex => matchExerciseQuery(ex, query)).slice(0, 100);
-        poolEl.innerHTML = methodRowHtml + (items.length
+        const items = user.exercises.filter(ex => matchExerciseQuery(ex, query)
+          && (!edMenLevel || menstrualLevelAllows(ex, edMenLevel))).slice(0, 100);
+        poolEl.innerHTML = methodRowHtml + levelRowHtml + (items.length
           ? `<div style="display:flex;flex-direction:column;gap:6px;">${items.map(addRowHtml).join('')}</div>`
           : `<div class="lib-empty">没有找到相关动作</div>`);
       } else {
-        const groups = getLibraryGroups(user, state.editorMethod);
+        const groups = getLibraryGroups(user, state.editorMethod, edMenLevel);
         if (!state.editorCat || !groups.some(g => g.key === state.editorCat)) {
           state.editorCat = groups.length ? groups[0].key : null;
         }
         const group = groups.find(g => g.key === state.editorCat);
-        poolEl.innerHTML = methodRowHtml +
+        poolEl.innerHTML = methodRowHtml + levelRowHtml +
           '<div class="ed-cat-scroll" aria-label="滑动选择分类">' +
           groups.map(g => `<button class="ed-cat-chip${g.key === state.editorCat ? ' on' : ''}" data-ed-catpick="${escapeHtml(g.key)}" type="button">${escapeHtml(g.label)} ${g.items.length}</button>`).join('') +
           '</div>' +
@@ -7050,6 +7758,12 @@
       poolEl.querySelectorAll('[data-ed-method]').forEach(btn => btn.addEventListener('click', () => {
         state.editorMethod = btn.dataset.edMethod;
         state.editorCat = null;
+        if (state.editorMethod === 'menstrual') { state.editorPeriodLevel = null; state.editorPeriodLevelDate = null; }
+        renderCardioEditorPage();
+      }));
+      poolEl.querySelectorAll('[data-ed-period-level]').forEach(btn => btn.addEventListener('click', () => {
+        state.editorPeriodLevel = btn.dataset.edPeriodLevel;
+        state.editorPeriodLevelDate = periodTodayKey();
         renderCardioEditorPage();
       }));
       observeThumbs(poolEl);
@@ -7085,6 +7799,13 @@
       if (mode.isCardio) { openCardioEditorPage(); return; }
       state.editorKind = 'mode';
       state.editingModeKey = mode.key;
+      if (mode.isMenstrual) {
+        // 编辑生理期编排：动作池默认生理期库 + 当天档位筛选
+        state.editorMethod = 'menstrual';
+        state.editorCat = null;
+        state.editorPeriodLevel = null;
+        state.editorPeriodLevelDate = null;
+      }
       state.editingCustomPlanId = null;
       state.editorQuery = '';
       state.editorOpenCats = {};
@@ -7169,25 +7890,43 @@
         methodRow.querySelectorAll('[data-lib-method]').forEach(b => b.onclick = () => {
           state.libraryMethod = b.dataset.libMethod;
           state.libraryCat = null;
+          // 进入生理期库默认按当天档位筛选（手动切换只在当天有效）
+          if (state.libraryMethod === 'menstrual') { state.libraryPeriodLevel = null; state.libraryPeriodLevelDate = null; }
           renderLibraryTab();
           window.scrollTo(0, 0);
         });
       }
       const wrap = document.getElementById('libraryListWrap');
+      const libMenLevel = state.libraryMethod === 'menstrual'
+        ? effectivePeriodViewLevel(state.libraryPeriodLevel, state.libraryPeriodLevelDate) : null;
+      const libMenChips = libMenLevel ? periodLevelChipsHtml(libMenLevel, 'data-lib-period-level') : '';
+      const bindLibMenChips = () => {
+        wrap.querySelectorAll('[data-lib-period-level]').forEach(b => b.onclick = () => {
+          state.libraryPeriodLevel = b.dataset.libPeriodLevel;
+          state.libraryPeriodLevelDate = periodTodayKey();
+          const groups = getLibraryGroups(user, 'menstrual', state.libraryPeriodLevel);
+          if (state.libraryCat && !groups.some(g => g.key === state.libraryCat)) state.libraryCat = null;
+          renderLibraryTab();
+        });
+      };
       const query = String(state.libraryQuery || '').trim().toLowerCase();
       const clearBtn = document.getElementById('librarySearchClear');
       if (clearBtn) clearBtn.classList.toggle('hidden', !query);
       const searchInput = document.getElementById('librarySearchInput');
       if (searchInput && searchInput.value !== String(state.libraryQuery || '')) searchInput.value = String(state.libraryQuery || '');
       if (query) {
-        const items = user.exercises.filter(ex => matchExerciseQuery(ex, query)).slice(0, 200);
-        wrap.innerHTML = items.length ? items.map(ex => libItemHtml(ex)).join('') : `<div class="lib-empty">没有找到相关动作</div>`;
+        const items = user.exercises.filter(ex => matchExerciseQuery(ex, query)
+          && (!libMenLevel || menstrualLevelAllows(ex, libMenLevel))).slice(0, 200);
+        wrap.innerHTML = libMenChips + (items.length ? items.map(ex => libItemHtml(ex)).join('')
+          : `<div class="lib-empty">没有找到相关动作${libMenLevel ? `（当前${PERIOD_LEVELS[libMenLevel].label}筛选）` : ''}</div>`);
+        bindLibMenChips();
       } else if (!state.libraryCat) {
-        const groups = getLibraryGroups(user, state.libraryMethod);
+        const groups = getLibraryGroups(user, state.libraryMethod, libMenLevel);
+        const todayLv = todayPeriodLevel();
         const menNote = state.libraryMethod === 'menstrual'
-          ? '<div class="lib-note">柳生理期动作库共 293 个（682 个逐个筛过）：拉伸活动度、温和核心、轻力量与低冲击有氧。经期运动总体安全、规律运动还可能减轻经痛，不必一律停练；这份清单是偏保守的舒适向筛选，不适时优先从这里选，负荷约平时 40–60%、RPE 4–6、不力竭不憋气。状态好可按原计划；腹痛加重、头晕恶心或出血异常增多时停练，持续异常就医。</div>'
+          ? `<div class="lib-note">柳生理期动作库按档位分：轻档 ${menstrualLevelCount('light')} 个（轻力量可练，293 全部合规）、中档 ${menstrualLevelCount('medium')} 个（拉伸+低冲击有氧+温和核心）、重档 ${menstrualLevelCount('heavy')} 个（只拉伸呼吸）。当前看${PERIOD_LEVELS[libMenLevel].label}：${PERIOD_LEVELS[libMenLevel].desc}${todayLv ? `今天是${PERIOD_LEVELS[todayLv].label}，已默认按当天档位筛选，可点上方切换查看。` : '今天未标记生理期，默认看轻档全部，可点上方切换。'}经期运动总体安全、规律运动还可能减轻经痛，不必一律停练；腹痛加重、头晕恶心或出血异常增多时停练，持续异常就医。</div>`
           : '';
-        wrap.innerHTML = menNote + '<div class="lib-cat-grid">' + groups.map(g =>
+        wrap.innerHTML = libMenChips + menNote + '<div class="lib-cat-grid">' + groups.map(g =>
           `<button class="lib-cat-card" data-lib-cat="${escapeHtml(g.key)}" type="button"><div class="lib-cat-name">${escapeHtml(g.label)}</div><div class="lib-cat-count">${g.items.length} 个动作 ›</div></button>`
         ).join('') + '</div>';
         wrap.querySelectorAll('[data-lib-cat]').forEach(b => b.onclick = () => {
@@ -7195,13 +7934,15 @@
           renderLibraryTab();
           window.scrollTo(0, 0);
         });
+        bindLibMenChips();
         return;
       } else {
-        const groups = getLibraryGroups(user, state.libraryMethod);
+        const groups = getLibraryGroups(user, state.libraryMethod, libMenLevel);
         const group = groups.find(g => g.key === state.libraryCat);
         if (!group) { state.libraryCat = null; renderLibraryTab(); return; }
-        wrap.innerHTML = `<button class="lib-item" id="libBackCat" type="button"><div class="lib-body"><div class="lib-name">‹ 返回分类</div><div class="lib-meta">${escapeHtml(group.label)} · ${group.items.length} 个动作（复合动作多分类出现）</div></div></button>`
+        wrap.innerHTML = libMenChips + `<button class="lib-item" id="libBackCat" type="button"><div class="lib-body"><div class="lib-name">‹ 返回分类</div><div class="lib-meta">${libMenLevel ? `生理期${PERIOD_LEVELS[libMenLevel].label} · ` : ''}${escapeHtml(group.label)} · ${group.items.length} 个动作（复合动作多分类出现）</div></div></button>`
           + group.items.map(ex => libItemHtml(ex)).join('');
+        bindLibMenChips();
         const back = document.getElementById('libBackCat');
         if (back) back.onclick = () => { state.libraryCat = null; renderLibraryTab(); window.scrollTo(0, 0); };
       }
@@ -7209,7 +7950,7 @@
       wrap.querySelectorAll('[data-lib-ex]').forEach(btn => btn.addEventListener('click', () => openDetailPage(btn.dataset.libEx, 'library')));
     }
     function libItemHtml(ex) {
-      return `<button data-lib-ex="${ex.id}" class="lib-item" type="button">${thumbHtml(ex)}<div class="lib-body"><div class="lib-name">${escapeHtml(ex.name)}</div><div class="lib-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)} · ${escapeHtml(ex.catLabels.join('/'))}</div><div class="lib-tags">${(getUser().id === 'liu' && isMenstrualEx(ex)) ? '<span class="lib-tag" style="color:#dc2626;background:#fef2f2">生理期可练</span>' : ''}${ex.tags.slice(0, 3).map(t => `<span class="lib-tag">${escapeHtml(t)}</span>`).join('')}</div></div><span class="lib-arrow">›</span></button>`;
+      return `<button data-lib-ex="${ex.id}" class="lib-item" type="button">${thumbHtml(ex)}<div class="lib-body"><div class="lib-name">${escapeHtml(ex.name)}</div><div class="lib-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)} · ${escapeHtml(ex.catLabels.join('/'))}</div><div class="lib-tags">${(getUser().id === 'liu' && isMenstrualEx(ex)) ? `<span class="lib-tag" style="color:#dc2626;background:#fef2f2">生理期·${menstrualLevelsOf(ex).map(lv => PERIOD_LEVELS[lv].short).join('')}档可练</span>` : ''}${ex.tags.slice(0, 3).map(t => `<span class="lib-tag">${escapeHtml(t)}</span>`).join('')}</div></div><span class="lib-arrow">›</span></button>`;
     }
     /* =========================================================================
        8. TAB 3: 设置菜单 & 3 个整页子界面
@@ -7258,9 +7999,11 @@
       const listEl = document.getElementById('msModalList');
       if (!modal || !listEl) return;
       if (titleEl) titleEl.textContent = list.length > 1 ? `一次解锁 ${list.length} 枚新徽章！` : '解锁新里程碑！';
+      const heroEl = document.getElementById('msModalHero');
+      if (heroEl) heroEl.innerHTML = badgeIconSvg(list[0]);
       listEl.innerHTML = list.map(m => `
         <div class="ms-modal-row">
-          <span class="ms-modal-row-icon" aria-hidden="true">${m.icon}</span>
+          <span class="ms-modal-row-icon">${badgeIconSvg(m)}</span>
           <div style="min-width:0;">
             <div class="ms-modal-row-title">${escapeHtml(m.title)}</div>
             <div class="ms-modal-row-desc">${escapeHtml(m.desc)}</div>
@@ -7268,6 +8011,7 @@
         </div>
       `).join('');
       modal.classList.remove('hidden');
+      observeBadgeImgs(modal);
       playTimerFeedback('finish');
     }
     function closeMilestoneModal() {
@@ -7313,7 +8057,9 @@
           hiitSettings: state.hiitSettings,
           prefs: state.prefs,
           unlockedBadges: state.unlockedBadges,
-          periodDays: sanitizePeriodDays(state.periodDays)
+          periodDays: sanitizePeriodDays(state.periodDays),
+          // periodMeta 含 levels（每天轻/中/重档位），随备份同步
+          periodMeta: sanitizePeriodMeta(state.periodMeta)
         }
       };
       return JSON.stringify(payload, null, 2);
@@ -7447,6 +8193,9 @@
       // 旧备份若含已移除模块字段直接忽略；unlockedBadges 可选，缺失时按打卡历史回溯解锁
       state.periodDays = sanitizePeriodDays(d.periodDays);
       writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
+      // 旧备份无 periodMeta/levels：档位为空可日历补选，之后按「昨天是否标记」推断是否继续询问
+      state.periodMeta = sanitizePeriodMeta(d.periodMeta);
+      savePeriodMeta();
       state.unlockedBadges = normalized.unlockedBadges;
       writeJSON(STORAGE_KEYS.UNLOCKED_BADGES, state.unlockedBadges);
       ensureUserBuckets('youhu');
@@ -7847,19 +8596,29 @@
       openSubpage(pageId);
       if (pageId === 'bodymodel') renderBodyModelPage();
     }
+    function badgeGridHtml(milestones) {
+      let lastGroup = null;
+      return milestones.map(m => {
+        const g = m.badgeGroup || '成就徽章';
+        const head = g !== lastGroup ? `<div class="ms-group-head">${escapeHtml(g)}</div>` : '';
+        lastGroup = g;
+        return head + `
+        <div class="milestone-item${m.unlocked ? ' unlocked' : ''}">
+          <div class="ms-head">
+            <span class="ms-icon">${badgeIconSvg(m)}</span>
+            <span class="ms-status">${m.unlocked ? '已解锁' : badgeLockSvg() + escapeHtml(m.progress)}</span>
+          </div>
+          <div class="ms-title">${escapeHtml(m.title)}</div>
+          <div class="ms-desc">${escapeHtml(m.desc)}</div>
+        </div>`;
+      }).join('');
+    }
     function renderBadgesPage() {
       const user = getUser();
       syncUnlockedBadges(user);
       const milestones = computeMilestones(user);
-      document.getElementById('badgeGrid').innerHTML = milestones.map(m => `
-        <div class="milestone-item${m.unlocked ? ' unlocked' : ''}">
-          <div class="ms-head">
-            <span class="ms-icon" aria-hidden="true">${m.icon}</span>
-            <span class="ms-status">${m.unlocked ? '已解锁' : '🔒 ' + escapeHtml(m.progress)}</span>
-          </div>
-          <div class="ms-title">${escapeHtml(m.title)}</div>
-          <div class="ms-desc">${escapeHtml(m.desc)}</div>
-        </div>`).join('');
+      document.getElementById('badgeGrid').innerHTML = badgeGridHtml(milestones);
+      observeBadgeImgs(document.getElementById('badgeGrid'));
     }
     function renderPlansPage() {
       const user = getUser();
@@ -7895,8 +8654,8 @@
       el.innerHTML = user.modes.map(mode => `
         <button class="model-ex-row" data-edit-day="${mode.key}" type="button">
           <span style="min-width:0;flex:1;">
-            <span class="editor-name" style="display:block;">${escapeHtml(mode.label)}</span>
-            <span class="editor-sub" style="display:block;">${getModeItems(user, mode).length} 个动作 · 点开增删与设组数</span>
+            <span class="editor-name" style="display:block;">${escapeHtml(menstrualModeLabel(mode))}</span>
+            <span class="editor-sub" style="display:block;">${getModeItems(user, mode).length} 个动作 · 点开增删与设组数${mode.isMenstrual && todayPeriodLevel() ? `（按今天${PERIOD_LEVELS[todayPeriodLevel()].label}保存）` : ''}</span>
           </span>
           <span class="lib-arrow">›</span>
         </button>`).join('');
@@ -7943,7 +8702,7 @@
           <span class="week-wd">${d.weekdayLabel}</span>
           <span class="week-date mono">${escapeHtml(d.dateKey.slice(5))}</span>
           <span class="week-mode">${escapeHtml(d.done && d.doneLabel ? d.doneLabel : d.label)}${d.note ? `<br/><span class="week-note">${escapeHtml(d.note)}</span>` : ''}</span>
-          ${d.isPeriod && !d.done ? '<span class="week-tag period">生理期</span>' : (d.done ? '<span class="week-tag done">✓ 已打卡</span>' : (d.isToday ? '<span class="week-tag today">今天</span>' : `<span class="week-tag">${escapeHtml(d.tag)}</span>`))}
+          ${d.isPeriod && !d.done ? `<span class="week-tag period">${escapeHtml(d.tag)}</span>` : (d.done ? '<span class="week-tag done">✓ 已打卡</span>' : (d.isToday ? '<span class="week-tag today">今天</span>' : `<span class="week-tag">${escapeHtml(d.tag)}</span>`))}
         </button>`).join('');
       listEl.querySelectorAll('[data-week-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -8193,16 +8952,8 @@
       if (stBtn) stBtn.textContent = `徽章 ${unlockedCnt}/${milestones.length} ${state.calBadgesExpanded ? '▴' : '▾'}`;
       if (msGrid) {
         msGrid.classList.toggle('hidden', !state.calBadgesExpanded);
-        msGrid.innerHTML = milestones.map(m => `
-          <div class="milestone-item${m.unlocked ? ' unlocked' : ''}">
-            <div class="ms-head">
-              <span class="ms-icon" aria-hidden="true">${m.icon}</span>
-              <span class="ms-status">${m.unlocked ? '已解锁' : '🔒 ' + escapeHtml(m.progress)}</span>
-            </div>
-            <div class="ms-title">${escapeHtml(m.title)}</div>
-            <div class="ms-desc">${escapeHtml(m.desc)}</div>
-          </div>
-        `).join('');
+        msGrid.innerHTML = badgeGridHtml(milestones);
+        if (state.calBadgesExpanded) observeBadgeImgs(msGrid);
       }
 
       // 统计条（2x2，含本月训练时长）
@@ -8243,7 +8994,7 @@
 
       // 图例
       document.getElementById('calLegend').innerHTML = user.id === 'liu'
-        ? `<span class="cal-legend-item"><span class="dot"></span>力量训练</span><span class="cal-legend-item"><span class="dot amber"></span>燃脂日</span><span class="cal-legend-item"><span class="dot teal"></span>每日复位</span><span class="cal-legend-item"><span class="dot" style="background:#dc2626"></span>生理期（整格红）</span>`
+        ? `<span class="cal-legend-item"><span class="dot"></span>力量训练</span><span class="cal-legend-item"><span class="dot amber"></span>燃脂日</span><span class="cal-legend-item"><span class="dot teal"></span>每日复位</span><span class="cal-legend-item"><span class="dot period"></span>生理期（轻/中/重档）</span>`
         : `<span class="cal-legend-item"><span class="dot"></span>力量训练</span><span class="cal-legend-item"><span class="dot amber"></span>燃脂日</span>`;
 
       // 日历网格（周一为每周第一天）
@@ -8258,11 +9009,20 @@
         const hasNormal = recs.some(r => !r.c.isAlt && !isCardioRec(r.c));
         const hasCardio = recs.some(r => isCardioRec(r.c));
         const hasAlt = recs.some(r => r.c.isAlt);
+        const isPer = user.id === 'liu' && isPeriodDay(key);
+        const perPrev = isPer && isPeriodDay(addDaysToDateKey(key, -1));
+        const perNext = isPer && isPeriodDay(addDaysToDateKey(key, 1));
+        const dowIdx = (firstDow + d - 1) % 7;
         const cls = [
           'cal-day',
           key === todayKey ? 'is-today' : '',
           recs.length > 0 ? 'has-record' : '',
-          (user.id === 'liu' && isPeriodDay(key)) ? 'is-period' : '',
+          isPer ? 'is-period' : '',
+          isPer && !perPrev && perNext ? 'p-start' : '',
+          isPer && perPrev && perNext ? 'p-mid' : '',
+          isPer && perPrev && !perNext ? 'p-end' : '',
+          isPer && dowIdx === 0 ? 'p-edge-l' : '',
+          isPer && dowIdx === 6 ? 'p-edge-r' : '',
           key === state.calSelectedDate ? 'is-selected' : ''
         ].filter(Boolean).join(' ');
         const dotsHtml = [
@@ -8270,7 +9030,8 @@
           hasCardio ? '<span class="cal-dot amber"></span>' : '',
           hasAlt ? '<span class="cal-dot teal"></span>' : ''
         ].join('');
-        cells.push(`<button data-cal-day="${key}" class="${cls}" type="button"><span>${d}</span><span class="cal-dots">${dotsHtml}</span></button>`);
+        const calLv = user.id === 'liu' ? periodLevelOf(key) : null;
+        cells.push(`<button data-cal-day="${key}" class="${cls}" type="button"${calLv ? ` title="生理期${PERIOD_LEVELS[calLv].label}" aria-label="${d}日 生理期${PERIOD_LEVELS[calLv].label}"` : ''}><span>${d}</span><span class="cal-dots">${dotsHtml}</span>${calLv ? `<span class="cal-period-lv">${PERIOD_LEVELS[calLv].short}</span>` : ''}</button>`);
       }
 
       const gridEl = document.getElementById('calGrid');
@@ -8282,20 +9043,53 @@
         });
       });
 
-      // 柳生理期标记：选中日期一键标/取消，整格红色；标记当天首页推荐自动改生理期轻练
+      // 柳生理期标记：添加时选轻/中/重档并存档，玫瑰色标记+档位字；已标记可直接改档
       const periodBar = document.getElementById('calPeriodBar');
       if (periodBar) {
         if (user.id !== 'liu') {
           periodBar.innerHTML = '';
         } else {
-          const selIsPeriod = isPeriodDay(state.calSelectedDate);
-          const sp = state.calSelectedDate.split('-');
-          periodBar.innerHTML = `<div class="cal-period-bar"><span class="cp-text"><strong>生理期</strong>：${parseInt(sp[1], 10)}月${parseInt(sp[2], 10)}日${selIsPeriod ? '已标记（整格红色），当天推荐为生理期轻练' : '未标记'}。点选任意日期后可标记/取消。</span><button id="btnTogglePeriod" class="cal-period-btn${selIsPeriod ? ' off' : ''}" type="button">${selIsPeriod ? '取消生理期标记' : '标记为生理期'}</button></div>`;
-          const pBtn = document.getElementById('btnTogglePeriod');
-          if (pBtn) pBtn.addEventListener('click', () => {
-            const on = togglePeriodDay(state.calSelectedDate);
+          const sel = state.calSelectedDate;
+          const selIsPeriod = isPeriodDay(sel);
+          const selLv = periodLevelOf(sel);
+          const selInfo = selLv ? PERIOD_LEVELS[selLv] : null;
+          const sp = sel.split('-');
+          const selLabel = `${parseInt(sp[1], 10)}月${parseInt(sp[2], 10)}日`;
+          const levelBtns = selIsPeriod
+            ? `<span class="cal-period-levels" role="tablist" aria-label="生理期档位">${PERIOD_LEVEL_KEYS.map(lv =>
+                `<button class="cal-period-lv-btn${lv === selLv ? ' on' : ''}" data-cal-period-level="${lv}" type="button">${PERIOD_LEVELS[lv].label}</button>`).join('')}</span>`
+            : '';
+          periodBar.innerHTML = `<div class="cal-period-bar"><span class="cp-text"><strong>生理期</strong>：${selLabel}${selIsPeriod
+            ? `已标记（玫瑰色标记${selInfo ? `·${selInfo.label}` : '·未选档位'}），当天推荐${selInfo ? `「${selInfo.title}」：${selInfo.plan}` : '生理期轻练，点下方补选档位'}。档位可改：`
+            : '未标记。标记时选轻/中/重档，当天推荐和可做动作按档位走'}。标记后不会自动延续：之后每天进入首页会弹窗询问今天是否还是生理期，是则选档加一天、否则结束。</span>${levelBtns}<button id="btnTogglePeriod" class="cal-period-btn${selIsPeriod ? ' off' : ''}" type="button">${selIsPeriod ? '取消生理期标记' : '标记为生理期'}</button></div>`;
+          periodBar.querySelectorAll('[data-cal-period-level]').forEach(btn => btn.addEventListener('click', () => {
+            const lv = btn.dataset.calPeriodLevel;
+            if (lv === selLv) return;
+            setPeriodLevel(sel, lv);
             renderCalendarPage();
-            showToast(on ? '已标记生理期，当天推荐改走生理期轻练' : '已取消生理期标记');
+            showToast(`${selLabel}已改生理期${PERIOD_LEVELS[lv].label}，当天推荐${PERIOD_LEVELS[lv].plan}`, 'success');
+          }));
+          const pBtn = document.getElementById('btnTogglePeriod');
+          if (pBtn) pBtn.addEventListener('click', async () => {
+            if (selIsPeriod) {
+              togglePeriodDay(sel);
+              renderCalendarPage();
+              if ((sel === todayKey || sel === addDaysToDateKey(todayKey, -1)) && state.periodMeta && state.periodMeta.active === false) showToast('已取消标记，本次生理期结束，不再询问');
+              else showToast('已取消生理期标记');
+              return;
+            }
+            const level = await showPeriodLevelDialog({
+              title: `标记${selLabel}为生理期 · 选档位`,
+              message: '按那天状态选轻/中/重，当天档位会存档，推荐和可做动作按档位走；之后可在日历改档。',
+              allowCancel: true
+            });
+            if (!level) return;
+            togglePeriodDay(sel, level);
+            renderCalendarPage();
+            const info = PERIOD_LEVELS[level];
+            if (sel === todayKey) showToast(`已标记今天为生理期${info.label}，推荐${info.title}；明天进入首页会询问是否继续`, 'success');
+            else if (sel === addDaysToDateKey(todayKey, -1)) showToast(`已标记昨天为生理期${info.label}，回首页会询问今天是否还是`, 'success');
+            else showToast(`已标记${selLabel}为生理期${info.label}，当天推荐${info.plan}`, 'success');
           });
         }
       }
@@ -8820,6 +9614,11 @@
         if (document.visibilityState === 'visible') {
           if (state.timerRunning) syncRestTimerClock();
           if (state.hiitRunning) syncHiitTimerClock();
+          // 回到 App 且停在首页：跨天先刷新首页（推荐/周计划），再做生理期逐日确认
+          if (state.activeTab === 'workout' && state.workoutView !== 'session' && !state.activeSubpage) {
+            if (state._homeRenderedDate && state._homeRenderedDate !== periodTodayKey()) renderWorkoutTab();
+            else maybePromptPeriodToday();
+          }
         }
       });
       document.addEventListener('keydown', e => {
@@ -8930,7 +9729,8 @@
         const user = getUser();
         const ok = await showAppDialog({ title: '恢复默认', message: '恢复这个训练日的默认动作和组数？你的编辑会被清除。', confirmText: '恢复默认', cancelText: '取消' });
         if (!ok) return;
-        if (state.editorKind === 'mode') savePlanOverride(user.id, state.editingModeKey, null);
+        if (state.editorKind === 'mode') savePlanOverride(user.id,
+          state.editingModeKey === 'menstrual' ? menstrualEditorOverrideKey() : state.editingModeKey, null);
         else saveCardioPlan(user.id, createDefaultCardioPlan());
         renderCardioEditorPage();
         showToast('已恢复默认动作');
@@ -9108,9 +9908,11 @@
           ? Math.max(1, Math.min(240, Math.round(rawDurMs / 60000)))
           : 0;
 
+        const menLv = mode.isMenstrual ? todayPeriodLevel() : null;
+        const checkinLabel = menLv ? `生理期·${PERIOD_LEVELS[menLv].label}` : mode.shortLabel;
         state.checkins[user.id].unshift({
           mode: mode.key,
-          label: mode.shortLabel,
+          label: checkinLabel,
           isAlt: !!mode.isAlt,
           isCardio: !!mode.isCardio,
           completedCount: done,
@@ -9134,7 +9936,7 @@
         state.workoutView = 'picker';
         renderWorkoutTab();
         window.scrollTo(0, 0);
-        showToast(`${user.name} · ${mode.shortLabel} 打卡成功！（${done}/${total} ${mode.isCardio ? '轮次' : '组'}${durationMin > 0 ? ` · ${durationMin}分钟` : ''}）`, 'success');
+        showToast(`${user.name} · ${checkinLabel} 打卡成功！（${done}/${total} ${mode.isCardio ? '轮次' : '组'}${durationMin > 0 ? ` · ${durationMin}分钟` : ''}）`, 'success');
         if (newlyUnlocked.length > 0) openMilestoneModal(newlyUnlocked);
       });
     }
@@ -9170,8 +9972,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.9.6';
-    const APP_VERSION_CODE = 18;
+    const APP_VERSION = '1.9.7';
+    const APP_VERSION_CODE = 19;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
@@ -9479,3 +10281,4 @@
   </script>
 </body>
 </html>
+
