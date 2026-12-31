@@ -179,7 +179,12 @@ ok(defaultIds.length >= 6 && defaultIds.every(id => menIds.includes(id)), `menst
 ok(html.includes('-webkit-user-select: none') && html.includes("'selectstart', 'contextmenu'"), 'long-press no-select guard present');
 ok(!/身体数据|训练分享图|shareCard|bodyData/.test(html), 'no body-data module / share image');
 const engine = read('www/js/muscle50-engine.js');
-ok(engine.includes('vec3(0.86,0.15,0.15)') && engine.includes('vec3(0.96,0.62,0.04)') && engine.includes('vec3(0.20,0.78,0.36)'), 'engine fatigue palette red/yellow/green');
+ok(engine.includes('vec3(0.95,0.11,0.14)') && engine.includes('vec3(0.96,0.72,0.06)') && engine.includes('vec3(0.12,0.72,0.34)'), 'engine fatigue palette red/yellow/green');
+ok(engine.includes('uMode>3.5') && engine.includes('it.pct'), 'engine exercise 10-tier pct colours');
+ok(html.includes('疲劳') && html.includes('动作库') && html.includes('modelResetBtn') && html.includes('openModelExercise'), 'unified model page modes');
+ok(html.includes('exCatSharePct') && html.includes('exTotalSharePct') && html.includes('lib-pct-main'), 'library dual percent sorting');
+ok(html.includes('stopStagePlayer') && html.includes('forceContextLoss') && html.includes('webglcontextlost'), 'webgl context leak fixes');
+ok(!html.includes('page-bodymodel') && !html.includes('recCanvas'), 'single model canvas, recovery renamed');
 ok(html.includes('side: 0'), 'left/right merged side:0 colouring');
 
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');

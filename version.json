@@ -1,19 +1,20 @@
 {
-  "version": "1.9.8",
-  "versionCode": 20,
-  "publishedAt": "2026-12-30T15:57:23.000Z",
+  "version": "1.9.9",
+  "versionCode": 21,
+  "publishedAt": "2026-12-31T01:01:35.000Z",
   "forceUpdate": false,
   "notes": [
-    "成就徽章扩至100枚（新增64枚浮雕图）：连续/打卡/累计天数/总组数/单项/动作探索/PR/燃脂/体态/周数/清晨夜练周末/训练模式/时长/单次组数/均衡/肌群探索，历史记录可回溯解锁",
-    "徽章总数277枚（成就100+大部位27+50肌群150），全部浮雕图点开徽章页才加载、屏外懒加载不卡",
-    "50肌群模型与疲劳恢复、682动作发力占比、柳生理期轻/中/重档位保持不变"
+    "恢复改名模型：升级版50块完整模块放入模型页，疲劳｜肌理｜图谱｜素体｜动作库，复位在标注下方、标注默认关、无顶部模块、无双指平移，正面静止、点选平滑聚焦、高中低/正背左右/缩放",
+    "横条点大部位模型全选该部位；疲劳目录显示具体疲劳值高到低，点大部位只在该部位内排序；动作库模式模型按发力100%-10%每10%一档红到淡黄上色，下方写全目标肌群可收起",
+    "动作库细分/大部位按目标肌群百分比高到低排序，卡片右下角双百分比（左细分/大部位、右全部目标合计，左边相同看右边）；动作详情目标肌群改空白模块，点击转入模型动作库",
+    "修卡死/重进模型加载不出/卡顿：详情3D每次释放context、模型单canvas常驻、离页停渲染、静止30fps、几何加载失败可重试、context丢失自动重建、缩略图队列暂停与缓存上限、搜索防抖"
   ],
-  "apkUrl": "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.8/CoupleHomeWorkout-v1.9.8.apk",
+  "apkUrl": "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.9/CoupleHomeWorkout-v1.9.9.apk",
   "apkUrls": [
-    "https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.8/CoupleHomeWorkout-v1.9.8.apk",
-    "https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.8/CoupleHomeWorkout-v1.9.8.apk",
-    "https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.8/CoupleHomeWorkout-v1.9.8.apk",
-    "https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.8/CoupleHomeWorkout-v1.9.8.apk",
-    "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.8/CoupleHomeWorkout-v1.9.8.apk"
+    "https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.9/CoupleHomeWorkout-v1.9.9.apk",
+    "https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.9/CoupleHomeWorkout-v1.9.9.apk",
+    "https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.9/CoupleHomeWorkout-v1.9.9.apk",
+    "https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.9/CoupleHomeWorkout-v1.9.9.apk",
+    "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v1.9.9/CoupleHomeWorkout-v1.9.9.apk"
   ]
 }

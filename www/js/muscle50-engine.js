@@ -214,11 +214,22 @@
       "      base*=(uDark>0.5)?0.58:0.89;\n" +
       "    }\n" +
       "  }\n" +
-      "  // Distinct 3-tier Heat Map colors\n" +
-      "  vec3 heatCol=vCol;\n" +
-      "  if(heatLv>0.18 && heatLv<0.50) heatCol=vec3(0.86,0.15,0.15);\n" +
-      "  else if(heatLv>=0.50 && heatLv<0.82) heatCol=vec3(0.96,0.62,0.04);\n" +
-      "  else if(heatLv>=0.82) heatCol=vec3(0.20,0.78,0.36);\n" +
+      "  // Heat colors: mode4 exercise 10 tiers (100 reddest -> 10 pale yellow); mode3 fatigue red/yellow/green\n" +
+      "  vec3 heatCol=vec3(0.98,0.24,0.18);\n" +
+      "  if(uMode>3.5){\n" +
+      "    if(heatLv>=0.995) heatCol=vec3(0.72,0.00,0.05);\n" +
+      "    else if(heatLv>=0.895) heatCol=vec3(0.88,0.02,0.00);\n" +
+      "    else if(heatLv>=0.795) heatCol=vec3(0.96,0.24,0.00);\n" +
+      "    else if(heatLv>=0.695) heatCol=vec3(1.00,0.42,0.00);\n" +
+      "    else if(heatLv>=0.595) heatCol=vec3(1.00,0.54,0.00);\n" +
+      "    else if(heatLv>=0.495) heatCol=vec3(1.00,0.65,0.12);\n" +
+      "    else if(heatLv>=0.395) heatCol=vec3(1.00,0.75,0.24);\n" +
+      "    else if(heatLv>=0.295) heatCol=vec3(1.00,0.83,0.36);\n" +
+      "    else if(heatLv>=0.195) heatCol=vec3(1.00,0.90,0.54);\n" +
+      "    else if(heatLv>0.02) heatCol=vec3(1.00,0.94,0.65);\n" +
+      "  }else if(heatLv>0.18 && heatLv<0.50) heatCol=vec3(0.95,0.11,0.14);\n" +
+      "  else if(heatLv>=0.50 && heatLv<0.82) heatCol=vec3(0.96,0.72,0.06);\n" +
+      "  else if(heatLv>=0.82) heatCol=vec3(0.12,0.72,0.34);\n" +
       "  if(isMuscle && uHasSel>0.5){\n" +
       "    if(selAmt>0.05){\n" +
       "      float pulse=(uMode>2.5)?1.0:(1.0+0.045*sin(uTime*3.8));\n" +
@@ -413,7 +424,7 @@
         var it = selectedList[i];
         var id = it.id;
         if (id < 1 || id > 50) continue;
-        var lvByte = it.level === 1 ? 85 : (it.level === 2 ? 170 : (it.level === 3 ? 255 : 0));
+        var lvByte = (it.pct !== undefined && it.pct !== null) ? Math.max(0, Math.min(255, Math.round(it.pct * 2.55))) : (it.level === 1 ? 85 : (it.level === 2 ? 170 : (it.level === 3 ? 255 : 0)));
         var rows = it.side === 1 ? [0] : (it.side === 2 ? [1] : [0, 1]);
         for (var r = 0; r < rows.length; r++) {
           var off = (rows[r] * 64 + id) * 4;
