@@ -1,20 +1,20 @@
 {
-  "version": "2.0.0",
-  "versionCode": 22,
-  "publishedAt": "2026-12-31T01:27:01.000Z",
+  "version": "2.0.1",
+  "versionCode": 23,
+  "publishedAt": "2026-12-31T03:06:32.000Z",
   "forceUpdate": false,
   "notes": [
-    "徽章页改版：已获得置顶奖杯墙（按获得时间新到旧，默认最近12枚可展开全部，近7天标新），顶部汇总环显示已获得/277、最近获得与下一枚最近进度",
-    "徽章分类默认全部收起，只显示名称、已获得/总数、进度条和下一枚提示，点开才展开并懒加载浮雕图；分类内已获得在前、未获得按进度高到低并带进度条",
-    "新增快达成横滑条（未获得进度≥80%自动置顶）、搜索徽章/肌群、全部/已获得/未获得/快达成筛选；点任意徽章弹详情（浮雕大图、条件、进度、获得日期）",
-    "徽章样子不变，仍是277枚原浮雕图懒加载；日历页徽章收起时不再渲染277枚，展开才加载，减轻卡顿"
+    "徽章置顶展示修错行：图标、标题、分类、获得日期各占一行，标题不再被图标挤掉首字，分类与日期不再断成单字孤行；全App排查同类挤压断行（标题/副标题/卡片名等31处），统一防孤行",
+    "模型页控件按升级版对齐：模式条移左上变小、状态胶囊在其下方、左高/中/低改玻璃胶囊内圆形钮、右双侧/边界/标注/复位改42px图标钮贴右上、底部正背左右与缩放滑杆改紧凑玻璃条，选中态改升级版红色",
+    "模型动作库模式：去掉模型下方全部目标合计信息条；上方新增小动作库（默认收起，展开按全部/部位/选中肌群发力百分比高到低两列并行列动作，点动作切换模型发力，可搜索）；展开目标肌群发力按钮变小、默认收起，展开只显示当前动作目标肌群发力两列并行",
+    "动作库卡片百分比移到卡片右下角并变小，左边百分比改红色，右边颜色不变"
   ],
-  "apkUrl": "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v2.0.0/CoupleHomeWorkout-v2.0.0.apk",
+  "apkUrl": "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v2.0.1/CoupleHomeWorkout-v2.0.1.apk",
   "apkUrls": [
-    "https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v2.0.0/CoupleHomeWorkout-v2.0.0.apk",
-    "https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v2.0.0/CoupleHomeWorkout-v2.0.0.apk",
-    "https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v2.0.0/CoupleHomeWorkout-v2.0.0.apk",
-    "https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v2.0.0/CoupleHomeWorkout-v2.0.0.apk",
-    "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v2.0.0/CoupleHomeWorkout-v2.0.0.apk"
+    "https://hk.gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v2.0.1/CoupleHomeWorkout-v2.0.1.apk",
+    "https://gh-proxy.org/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v2.0.1/CoupleHomeWorkout-v2.0.1.apk",
+    "https://gh-proxy.com/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v2.0.1/CoupleHomeWorkout-v2.0.1.apk",
+    "https://ghproxy.net/https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v2.0.1/CoupleHomeWorkout-v2.0.1.apk",
+    "https://github.com/larxgupaexvhjo4-spec/couple-home-workout/releases/download/v2.0.1/CoupleHomeWorkout-v2.0.1.apk"
   ]
 }

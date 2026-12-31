@@ -193,5 +193,12 @@ ok(html.includes('openBadgeDetail') && html.includes('data-badge-detail'), 'badg
 ok(ms.every(m => typeof m.ratio === 'number' && m.ratio >= 0 && m.ratio <= 1 && m.badgeGroup), 'badge ratio/group enriched for sorting');
 ok(html.includes("state.calBadgesExpanded ? badgeGridHtml(milestones) : ''"), 'calendar badges not rendered while collapsed');
 
+ok(html.includes('badge-wall-title') && html.includes('bw-group') && !html.includes('overflow-wrap:anywhere') && !html.includes('overflow-wrap: anywhere'), 'v2.0.1 badge wall no orphan wrap, no anywhere squeeze');
+ok(html.includes('modelMiniLibBtn') && html.includes('updateModelMiniLib') && html.includes('miniLibOpen: false') && html.includes('targetOpen: false'), 'v2.0.1 mini library + target shares collapsed by default');
+ok(html.includes('model-two-col') && html.includes('model-share-item') && html.includes('model-mini-item'), 'v2.0.1 exercise mode two-column lists');
+ok(!html.includes('全部目标合计 ${exTotalSharePct(ex)}% · 共'), 'v2.0.1 exercise info strip removed');
+ok(html.includes('.lib-item .lib-pcts{position:absolute;right:34px;bottom:10px;}') && html.includes('.lib-pct-main{font-size:13px;font-weight:900;color:#dc2626'), 'v2.0.1 library pct bottom-right smaller red-left');
+ok(html.includes('top:52px;left:10px') && html.includes('width:34px;height:34px;border-radius:50%') && html.includes('width:42px;min-height:42px'), 'v2.0.1 model controls match upgraded layout');
+
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);
