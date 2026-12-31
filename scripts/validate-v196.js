@@ -200,5 +200,7 @@ ok(!html.includes('全部目标合计 ${exTotalSharePct(ex)}% · 共'), 'v2.0.1 
 ok(html.includes('.lib-item .lib-pcts{position:absolute;right:34px;bottom:10px;}') && html.includes('.lib-pct-main{font-size:13px;font-weight:900;color:#dc2626'), 'v2.0.1 library pct bottom-right smaller red-left');
 ok(html.includes('top:52px;left:10px') && html.includes('width:34px;height:34px;border-radius:50%') && html.includes('width:42px;min-height:42px'), 'v2.0.1 model controls match upgraded layout');
 
+ok(html.includes('sortByTotalShare') && html.includes("sortByCatShare(g.items.sort((a, b) => topScore(b) - topScore(a)).slice(0, 12), 'base', g.key)"), 'v2.0.2 all library categories show pct sorted high-low');
+
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);

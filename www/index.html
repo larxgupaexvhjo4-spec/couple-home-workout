@@ -3799,6 +3799,10 @@
         (exCatSharePct(b, method, catKey) - exCatSharePct(a, method, catKey)) ||
         (exTotalSharePct(b) - exTotalSharePct(a)));
     }
+    // 无肌群分类上下文（孤立/复合、按器械、生理期、搜索）：按全部目标合计高→低
+    function sortByTotalShare(items) {
+      return items.sort((a, b) => exTotalSharePct(b) - exTotalSharePct(a));
+    }
     function proGroupsOf(ex) {
       const m = exShareMap50(ex);
       const g = new Set(Object.keys(m).filter(k => m[k] >= 0.35));
@@ -3928,7 +3932,7 @@
           .map(c => ({
             key: 'men-' + c.key,
             label: (level === 'heavy' && c.key === 'mobility_stretch') ? '拉伸呼吸' : c.label,
-            items: c.ids.map(id => byId.get(id)).filter(ex => ex && menstrualLevelAllows(ex, level))
+            items: sortByTotalShare(c.ids.map(id => byId.get(id)).filter(ex => ex && menstrualLevelAllows(ex, level)))
           })).filter(g => g.items.length);
       }
       if (method === 'base') {
@@ -3945,19 +3949,20 @@
       }
       if (method === 'type') {
         return [
-          { key: 'compound', label: '复合动作（多关节）', items: exs.filter(isCompoundEx) },
-          { key: 'isolation', label: '孤立动作（单关节）', items: exs.filter(e => !isCompoundEx(e)) }
+          { key: 'compound', label: '复合动作（多关节）', items: sortByTotalShare(exs.filter(isCompoundEx)) },
+          { key: 'isolation', label: '孤立动作（单关节）', items: sortByTotalShare(exs.filter(e => !isCompoundEx(e))) }
         ];
       }
       if (method === 'equip') {
         const map = new Map(EQUIP_GROUPS.map(([k, label]) => [k, { key: k, label, items: [] }]));
         exs.forEach(ex => equipGroupsOf(ex).forEach(k => { if (map.has(k)) map.get(k).items.push(ex); }));
+        map.forEach(g => sortByTotalShare(g.items));
         return [...map.values()].filter(g => g.items.length);
       }
       // 精选高收益：按 12 大部位精选
       const map = new Map(BASE_GROUPS.map(([k, label]) => [k, { key: 'top-' + k, label: label + ' · 精选高收益', items: [] }]));
       exs.forEach(ex => baseGroupsOf(ex).forEach(k => { if (map.has(k)) map.get(k).items.push(ex); }));
-      return [...map.values()].map(g => ({ ...g, items: g.items.sort((a, b) => topScore(b) - topScore(a)).slice(0, 12) }))
+      return [...map.values()].map(g => ({ ...g, items: sortByCatShare(g.items.sort((a, b) => topScore(b) - topScore(a)).slice(0, 12), 'base', g.key) }))
         .filter(g => g.items.length);
     }
     function matchExerciseQuery(ex, query) {
@@ -8129,8 +8134,8 @@
       const searchInput = document.getElementById('librarySearchInput');
       if (searchInput && searchInput.value !== String(state.libraryQuery || '')) searchInput.value = String(state.libraryQuery || '');
       if (query) {
-        const items = user.exercises.filter(ex => matchExerciseQuery(ex, query)
-          && (!libMenLevel || menstrualLevelAllows(ex, libMenLevel))).slice(0, 200);
+        const items = sortByTotalShare(user.exercises.filter(ex => matchExerciseQuery(ex, query)
+          && (!libMenLevel || menstrualLevelAllows(ex, libMenLevel)))).slice(0, 200);
         wrap.innerHTML = libMenChips + (items.length ? items.map(ex => libItemHtml(ex)).join('')
           : `<div class="lib-empty">没有找到相关动作${libMenLevel ? `（当前${PERIOD_LEVELS[libMenLevel].label}筛选）` : ''}</div>`);
         bindLibMenChips();
@@ -10889,8 +10894,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '2.0.1';
-    const APP_VERSION_CODE = 23;
+    const APP_VERSION = '2.0.2';
+    const APP_VERSION_CODE = 24;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
