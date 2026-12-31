@@ -1772,6 +1772,44 @@
     html[data-theme="dark"] .ms-modal-row { background: #2a2113; border-color: #92400e; }
     html[data-theme="dark"] .milestone-modal-card { border-color: #92400e; }
 
+    /* v2.0.0 徽章页改版：已获得置顶奖杯墙 + 分类默认收起 + 快达成/搜索筛选（浮雕图原样懒加载） */
+    .badge-page { display:flex; flex-direction:column; gap:12px; }
+    .badge-card { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:14px; }
+    .badge-sum { display:flex; align-items:center; gap:14px; }
+    .badge-ring { width:74px; height:74px; border-radius:50%; display:grid; place-items:center; flex:none; }
+    .badge-ring i { width:58px; height:58px; background:var(--bg-card); border-radius:50%; display:grid; place-items:center; font-style:normal; font-weight:800; font-size:15px; text-align:center; line-height:1.15; color:var(--text-1); }
+    .badge-ring small { font-size:10px; color:var(--text-3); font-weight:600; }
+    .badge-h2 { font-size:15px; font-weight:800; color:var(--text-1); margin:0 0 4px; }
+    .badge-hint { font-size:12px; color:var(--text-3); line-height:1.45; }
+    .badge-bar { height:7px; background:var(--bg-elev); border-radius:99px; overflow:hidden; margin-top:7px; }
+    .badge-bar i { display:block; height:100%; background:linear-gradient(90deg,#fbbf24,#f97316); border-radius:99px; }
+    .badge-wall { display:grid; grid-template-columns:repeat(4,1fr); gap:12px 6px; margin-top:12px; }
+    .badge-wall-item { text-align:center; font-size:11.5px; font-weight:700; line-height:1.3; color:var(--text-1); background:none; border:0; padding:0; cursor:pointer; font-family:inherit; position:relative; min-width:0; overflow-wrap:anywhere; }
+    .badge-wall-item small { display:block; color:var(--text-3); font-weight:500; font-size:10.5px; margin-top:2px; }
+    .badge-wall-item .ms-icon { justify-content:center; margin:0 auto 5px; }
+    .badge-wall-item .badge-img { width:56px; height:56px; border-radius:16px; box-shadow:0 3px 8px rgba(217,119,6,.28); }
+    .badge-wall-item .badge-svg { width:56px; height:56px; }
+    .badge-new { position:absolute; top:-4px; right:6px; background:#ef4444; color:#fff; font-size:10px; font-weight:800; padding:1px 5px; border-radius:99px; z-index:1; }
+    .badge-chip { border:1px solid var(--border); background:var(--bg-card); color:var(--text-1); border-radius:99px; padding:6px 13px; font-size:13px; cursor:pointer; font-family:inherit; white-space:nowrap; flex-shrink:0; }
+    .badge-chip.on { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .badge-near { display:flex; gap:8px; overflow-x:auto; padding:10px 2px 2px; }
+    .badge-near-item { min-width:126px; max-width:150px; text-align:left; background:var(--amber-soft); border:1px solid var(--amber-border); border-radius:12px; padding:9px; font-size:12px; color:var(--text-1); cursor:pointer; font-family:inherit; }
+    .badge-near-item b { display:block; font-size:13px; overflow-wrap:anywhere; }
+    .badge-search { width:100%; padding:11px 13px; border:1px solid var(--border); border-radius:12px; font-size:14px; background:var(--bg-card); color:var(--text-1); box-sizing:border-box; }
+    .badge-chips { display:flex; gap:7px; flex-wrap:wrap; }
+    .badge-cat { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+    .badge-cat-head { width:100%; display:flex; align-items:center; gap:10px; padding:13px 14px; background:none; border:0; text-align:left; cursor:pointer; font:inherit; color:var(--text-1); box-sizing:border-box; }
+    .badge-cat-t { font-weight:800; font-size:14px; white-space:nowrap; flex-shrink:0; }
+    .badge-cat-mini { flex:1; min-width:28px; max-width:90px; margin-top:0; }
+    .badge-cat-c { margin-left:auto; color:var(--text-3); font-size:12px; text-align:right; line-height:1.4; min-width:0; overflow-wrap:anywhere; }
+    .badge-cat-arr { color:var(--text-3); transition:transform .2s; flex-shrink:0; }
+    .badge-cat.open .badge-cat-arr { transform:rotate(180deg); }
+    .badge-cat-body { padding:2px 12px 12px; }
+    .badge-empty { text-align:center; color:var(--text-3); font-size:13px; padding:18px 10px; }
+    .milestone-item { cursor:pointer; text-align:left; font-family:inherit; width:100%; box-sizing:border-box; }
+    .ms-bar { margin-top:2px; }
+    html[data-theme="dark"] .badge-near-item { background:#2a2113; }
+
     /* v1.5.0: Day Detail Per-Exercise Chips & Cumulative Card */
     .history-item.has-detail { flex-direction: column; align-items: stretch; gap: 7px; }
     .h-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
@@ -2830,7 +2868,7 @@
         <button class="side-back-btn" data-side-back type="button" aria-label="返回侧边栏">‹</button>
         <span class="subpage-title">我的徽章</span>
       </div></div>
-      <div class="subpage-body"><div id="badgeGrid" class="milestone-grid"></div></div>
+      <div class="subpage-body"><div id="badgeGrid" class="badge-page"></div></div>
     </section>
 
     <!-- 侧边栏子页: 自定义计划 -->
@@ -4815,6 +4853,13 @@
             });
           });
         });
+      const unlockedMap = (state.unlockedBadges && state.unlockedBadges[user.id]) || {};
+      defs.forEach(m => {
+        const mm = String(m.progress || '').match(/([\d.]+)\s*\/\s*([\d.]+)/);
+        m.ratio = m.unlocked ? 1 : (mm && parseFloat(mm[2]) > 0 ? Math.min(0.999, parseFloat(mm[1]) / parseFloat(mm[2])) : 0);
+        m.unlockedAt = Number(unlockedMap[m.id]) || 0;
+        if (!m.badgeGroup) m.badgeGroup = '成就徽章';
+      });
       return defs;
     }
     // 持久化解锁状态；返回本次新解锁列表（回溯解锁在初始化时静默落盘）
@@ -8153,6 +8198,8 @@
       const listEl = document.getElementById('msModalList');
       if (!modal || !listEl) return;
       if (titleEl) titleEl.textContent = list.length > 1 ? `一次解锁 ${list.length} 枚新徽章！` : '解锁新里程碑！';
+      const msBtn = document.getElementById('btnCloseMilestoneModal');
+      if (msBtn) msBtn.textContent = '太棒了，继续加油！';
       const heroEl = document.getElementById('msModalHero');
       if (heroEl) heroEl.innerHTML = badgeIconSvg(list[0]);
       listEl.innerHTML = list.map(m => `
@@ -9240,33 +9287,191 @@
       if (pageId === 'calendar') renderCalendarPage();
       else if (pageId === 'plans') renderPlansPage();
       else if (pageId === 'editdays') renderEditDaysPage();
-      else if (pageId === 'badges') renderBadgesPage();
+      else if (pageId === 'badges') { badgeUi = { filter: 'all', query: '', open: {}, wallExpanded: false }; renderBadgesPage(); }
       else if (pageId === 'settings') renderSettingsMenu();
       openSubpage(pageId);
     }
-    function badgeGridHtml(milestones) {
-      let lastGroup = null;
-      return milestones.map(m => {
-        const g = m.badgeGroup || '成就徽章';
-        const head = g !== lastGroup ? `<div class="ms-group-head">${escapeHtml(g)}</div>` : '';
-        lastGroup = g;
-        return head + `
-        <div class="milestone-item${m.unlocked ? ' unlocked' : ''}">
-          <div class="ms-head">
+    let badgeUi = { filter: 'all', query: '', open: {}, wallExpanded: false };
+    let badgeCache = [];
+    function badgeDateLabel(ts) {
+      if (!ts) return '';
+      const d = new Date(ts); const now = new Date();
+      const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+      const diff = Math.round((day(now) - day(d)) / 86400000);
+      if (diff <= 0) return '今天';
+      if (diff === 1) return '昨天';
+      if (diff < 7) return diff + '天前';
+      if (diff < 30) return Math.floor(diff / 7) + '周前';
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function badgeSort(list) {
+      return list.slice().sort((a, b) =>
+        (Number(b.unlocked) - Number(a.unlocked)) ||
+        (a.unlocked && b.unlocked ? (b.unlockedAt - a.unlockedAt) : 0) ||
+        ((b.ratio || 0) - (a.ratio || 0)));
+    }
+    function badgeItemHtml(m) {
+      const pct = Math.round((m.ratio || 0) * 100);
+      return `
+        <button class="milestone-item${m.unlocked ? ' unlocked' : ''}" type="button" data-badge-detail="${escapeHtml(m.id)}">
+          <span class="ms-head">
             <span class="ms-icon">${badgeIconSvg(m)}</span>
-            <span class="ms-status">${m.unlocked ? '已解锁' : badgeLockSvg() + escapeHtml(m.progress)}</span>
+            <span class="ms-status">${m.unlocked ? '已获得' : badgeLockSvg() + escapeHtml(m.progress)}</span>
+          </span>
+          <span class="ms-title">${escapeHtml(m.title)}</span>
+          <span class="ms-desc">${escapeHtml(m.desc)}</span>
+          ${m.unlocked
+            ? (m.unlockedAt ? `<span class="ms-desc">获得于 ${escapeHtml(badgeDateLabel(m.unlockedAt))}</span>` : '')
+            : `<span class="badge-bar ms-bar"><i style="width:${pct}%"></i></span><span class="ms-desc">${pct}%</span>`}
+        </button>`;
+    }
+    function badgeGridHtml(milestones) {
+      // 日历页展开徽章时复用：按分类分组、分类内已获得在前/未获得按进度高→低
+      const groups = [];
+      milestones.forEach(m => {
+        const g = m.badgeGroup || '成就徽章';
+        let grp = groups.find(x => x.name === g);
+        if (!grp) { grp = { name: g, items: [] }; groups.push(grp); }
+        grp.items.push(m);
+      });
+      return groups.map(grp =>
+        `<div class="ms-group-head">${escapeHtml(grp.name)} · ${grp.items.filter(m => m.unlocked).length}/${grp.items.length}</div>` +
+        badgeSort(grp.items).map(badgeItemHtml).join('')
+      ).join('');
+    }
+    function openBadgeDetail(id) {
+      const m = badgeCache.find(x => x.id === id);
+      if (!m) return;
+      const modal = document.getElementById('milestoneModal');
+      const titleEl = document.getElementById('msModalTitle');
+      const listEl = document.getElementById('msModalList');
+      const heroEl = document.getElementById('msModalHero');
+      const btn = document.getElementById('btnCloseMilestoneModal');
+      if (!modal || !listEl) return;
+      if (titleEl) titleEl.textContent = m.title;
+      if (heroEl) heroEl.innerHTML = badgeIconSvg(m);
+      const pct = Math.round((m.ratio || 0) * 100);
+      listEl.innerHTML = `
+        <div class="ms-modal-row">
+          <div style="min-width:0;flex:1;">
+            <div class="ms-modal-row-title">${escapeHtml(m.badgeGroup || '成就徽章')}</div>
+            <div class="ms-modal-row-desc">${escapeHtml(m.desc)}</div>
+            <div class="ms-modal-row-desc" style="margin-top:6px;">${m.unlocked
+              ? '已获得' + (m.unlockedAt ? ' · ' + escapeHtml(badgeDateLabel(m.unlockedAt)) : '')
+              : '当前进度 ' + escapeHtml(m.progress) + '（' + pct + '%）'}</div>
+            ${m.unlocked ? '' : `<div class="badge-bar"><i style="width:${pct}%"></i></div>`}
           </div>
-          <div class="ms-title">${escapeHtml(m.title)}</div>
-          <div class="ms-desc">${escapeHtml(m.desc)}</div>
         </div>`;
-      }).join('');
+      if (btn) btn.textContent = '关闭';
+      modal.classList.remove('hidden');
+      observeBadgeImgs(modal);
     }
     function renderBadgesPage() {
       const user = getUser();
       syncUnlockedBadges(user);
       const milestones = computeMilestones(user);
-      document.getElementById('badgeGrid').innerHTML = badgeGridHtml(milestones);
-      observeBadgeImgs(document.getElementById('badgeGrid'));
+      badgeCache = milestones;
+      const root = document.getElementById('badgeGrid');
+      if (!root) return;
+      const got = badgeSort(milestones.filter(m => m.unlocked));
+      const locked = milestones.filter(m => !m.unlocked).sort((a, b) => (b.ratio || 0) - (a.ratio || 0));
+      const near = locked.filter(m => (m.ratio || 0) >= 0.8).slice(0, 12);
+      const pctAll = milestones.length ? Math.round(got.length / milestones.length * 100) : 0;
+      const next = locked[0];
+      const wallList = badgeUi.wallExpanded ? got : got.slice(0, 12);
+      const q = badgeUi.query.trim().toLowerCase();
+      const match = m => {
+        if (badgeUi.filter === 'got' && !m.unlocked) return false;
+        if (badgeUi.filter === 'locked' && m.unlocked) return false;
+        if (badgeUi.filter === 'near' && (m.unlocked || (m.ratio || 0) < 0.8)) return false;
+        if (q && !((m.title + ' ' + m.desc + ' ' + (m.badgeGroup || '')).toLowerCase().includes(q))) return false;
+        return true;
+      };
+      const groups = [];
+      milestones.forEach(m => {
+        const g = m.badgeGroup || '成就徽章';
+        let grp = groups.find(x => x.name === g);
+        if (!grp) { grp = { name: g, items: [] }; groups.push(grp); }
+        grp.items.push(m);
+      });
+      const filtering = !!q || badgeUi.filter !== 'all';
+      const catsHtml = groups.map(grp => {
+        const shown = badgeSort(grp.items.filter(match));
+        if (filtering && !shown.length) return '';
+        const gotN = grp.items.filter(m => m.unlocked).length;
+        const grpNext = grp.items.filter(m => !m.unlocked).sort((a, b) => (b.ratio || 0) - (a.ratio || 0))[0];
+        const open = filtering || !!badgeUi.open[grp.name];
+        return `<div class="badge-cat${open ? ' open' : ''}">
+          <button class="badge-cat-head" type="button" data-badge-cat="${escapeHtml(grp.name)}" aria-expanded="${open}">
+            <span class="badge-cat-t">${escapeHtml(grp.name.replace('徽章 · ', '·'))}</span>
+            <span class="badge-bar badge-cat-mini"><i style="width:${grp.items.length ? Math.round(gotN / grp.items.length * 100) : 0}%"></i></span>
+            <span class="badge-cat-c">${gotN}/${grp.items.length}${grpNext ? '<br>下一枚：' + escapeHtml(grpNext.title) + ' ' + escapeHtml(grpNext.progress) : '<br>全部获得'}</span>
+            <span class="badge-cat-arr">▾</span>
+          </button>
+          ${open ? `<div class="badge-cat-body"><div class="milestone-grid">${shown.map(badgeItemHtml).join('') || '<div class="badge-empty">没有符合的徽章</div>'}</div></div>` : ''}
+        </div>`;
+      }).join('');
+      root.innerHTML = `
+        <div class="badge-card badge-sum">
+          <div class="badge-ring" style="background:conic-gradient(#f59e0b 0 ${pctAll}%,var(--bg-elev) ${pctAll}% 100%)"><i>${got.length}<small>/ ${milestones.length}</small></i></div>
+          <div style="flex:1;min-width:0;">
+            <div class="badge-h2">已获得 ${got.length} 枚</div>
+            <div class="badge-hint">${got.length ? '最近获得：' + escapeHtml(got[0].title) + (got[0].unlockedAt ? ' · ' + escapeHtml(badgeDateLabel(got[0].unlockedAt)) : '') : '还没有获得徽章，练起来第一枚很快到'}</div>
+            <div class="badge-bar"><i style="width:${pctAll}%"></i></div>
+            <div class="badge-hint" style="margin-top:6px;">${next ? '下一枚最近：' + escapeHtml(next.title) + ' · ' + escapeHtml(next.progress) + '（' + Math.round((next.ratio || 0) * 100) + '%）' : '全部徽章已获得'}</div>
+          </div>
+        </div>
+        <div class="badge-card">
+          <div class="badge-h2">🏆 已获得 · 置顶展示</div>
+          <div class="badge-hint">按获得时间新→旧 · 点任意一枚看详情和获得日期${got.length > 12 ? ' · 默认只看最近 12 枚' : ''}</div>
+          ${got.length ? `<div class="badge-wall">${wallList.map((m, i) => `
+            <button class="badge-wall-item" type="button" data-badge-detail="${escapeHtml(m.id)}">
+              ${i < 2 && m.unlockedAt && (Date.now() - m.unlockedAt) < 7 * 86400000 ? '<span class="badge-new">新</span>' : ''}
+              <span class="ms-icon">${badgeIconSvg(m)}</span>${escapeHtml(m.title)}
+              <small>${escapeHtml((m.badgeGroup || '').replace('徽章 · ', '·'))}${m.unlockedAt ? ' · ' + escapeHtml(badgeDateLabel(m.unlockedAt)) : ''}</small>
+            </button>`).join('')}</div>
+          ${got.length > 12 ? `<button class="badge-chip" type="button" id="badgeWallBtn" style="margin-top:12px;">${badgeUi.wallExpanded ? '收起，只看最近 12 枚 ▴' : '展开全部 ' + got.length + ' 枚 ▾'}</button>` : ''}`
+          : '<div class="badge-empty">暂无已获得徽章</div>'}
+        </div>
+        ${near.length ? `<div class="badge-card">
+          <div class="badge-h2">🔥 快达成了</div>
+          <div class="badge-hint">未获得里进度 ≥80% 的自动排最前，练哪块一目了然</div>
+          <div class="badge-near">${near.map(m => `
+            <button class="badge-near-item" type="button" data-badge-detail="${escapeHtml(m.id)}">
+              <b>${escapeHtml(m.title)}</b>
+              <span class="badge-hint">${escapeHtml(m.progress)}</span>
+              <span class="badge-bar" style="display:block;"><i style="width:${Math.round((m.ratio || 0) * 100)}%"></i></span>
+              <span class="badge-hint">${Math.round((m.ratio || 0) * 100)}%</span>
+            </button>`).join('')}</div>
+        </div>` : ''}
+        <input class="badge-search" id="badgeSearch" type="search" placeholder="搜索徽章 / 肌群，如：南瓜、胸、打卡" value="${escapeHtml(badgeUi.query)}" autocomplete="off">
+        <div class="badge-chips">${[['all', '全部'], ['got', '已获得'], ['locked', '未获得'], ['near', '快达成']].map(([k, label]) =>
+          `<button class="badge-chip${badgeUi.filter === k ? ' on' : ''}" type="button" data-badge-filter="${k}">${label}</button>`).join('')}</div>
+        ${catsHtml || '<div class="badge-card badge-empty">没有符合的徽章，换个关键词试试</div>'}`;
+      observeBadgeImgs(root);
+      const wallBtn = document.getElementById('badgeWallBtn');
+      if (wallBtn) wallBtn.addEventListener('click', () => { badgeUi.wallExpanded = !badgeUi.wallExpanded; renderBadgesPage(); });
+      const search = document.getElementById('badgeSearch');
+      if (search) {
+        let timer = null;
+        search.addEventListener('input', () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            badgeUi.query = search.value;
+            const pos = search.selectionStart;
+            renderBadgesPage();
+            const again = document.getElementById('badgeSearch');
+            if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+          }, 220);
+        });
+      }
+      root.querySelectorAll('[data-badge-filter]').forEach(b => b.addEventListener('click', () => { badgeUi.filter = b.dataset.badgeFilter; renderBadgesPage(); }));
+      root.querySelectorAll('[data-badge-cat]').forEach(b => b.addEventListener('click', () => {
+        const name = b.dataset.badgeCat;
+        badgeUi.open[name] = !badgeUi.open[name];
+        renderBadgesPage();
+      }));
+      root.querySelectorAll('[data-badge-detail]').forEach(b => b.addEventListener('click', () => openBadgeDetail(b.dataset.badgeDetail)));
     }
     function renderPlansPage() {
       const user = getUser();
@@ -9598,10 +9803,14 @@
       }
       if (stSub) stSub.textContent = `历史最长 ${streak.bestStreak} 天 · 累计训练 ${streak.totalDays} 天`;
       if (stBtn) stBtn.textContent = `徽章 ${unlockedCnt}/${milestones.length} ${state.calBadgesExpanded ? '▴' : '▾'}`;
+      badgeCache = milestones;
       if (msGrid) {
         msGrid.classList.toggle('hidden', !state.calBadgesExpanded);
-        msGrid.innerHTML = badgeGridHtml(milestones);
-        if (state.calBadgesExpanded) observeBadgeImgs(msGrid);
+        msGrid.innerHTML = state.calBadgesExpanded ? badgeGridHtml(milestones) : '';
+        if (state.calBadgesExpanded) {
+          observeBadgeImgs(msGrid);
+          msGrid.querySelectorAll('[data-badge-detail]').forEach(b => b.addEventListener('click', () => openBadgeDetail(b.dataset.badgeDetail)));
+        }
       }
 
       // 统计条（2x2，含本月训练时长）
@@ -10638,8 +10847,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '1.9.9';
-    const APP_VERSION_CODE = 21;
+    const APP_VERSION = '2.0.0';
+    const APP_VERSION_CODE = 22;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 

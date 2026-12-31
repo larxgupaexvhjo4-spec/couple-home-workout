@@ -186,6 +186,12 @@ ok(html.includes('exCatSharePct') && html.includes('exTotalSharePct') && html.in
 ok(html.includes('stopStagePlayer') && html.includes('forceContextLoss') && html.includes('webglcontextlost'), 'webgl context leak fixes');
 ok(!html.includes('page-bodymodel') && !html.includes('recCanvas'), 'single model canvas, recovery renamed');
 ok(html.includes('side: 0'), 'left/right merged side:0 colouring');
+ok(html.includes('badge-wall') && html.includes('已获得 · 置顶展示') && html.includes('badgeUi.wallExpanded'), 'badge trophy wall pinned, recent 12 expandable');
+ok(html.includes("badgeUi = { filter: 'all', query: '', open: {}, wallExpanded: false }"), 'badge categories collapsed by default on entry');
+ok(html.includes('快达成了') && html.includes('data-badge-filter') && html.includes('badgeSearch'), 'badge near-achieved strip + search/filter');
+ok(html.includes('openBadgeDetail') && html.includes('data-badge-detail'), 'badge detail modal on tap');
+ok(ms.every(m => typeof m.ratio === 'number' && m.ratio >= 0 && m.ratio <= 1 && m.badgeGroup), 'badge ratio/group enriched for sorting');
+ok(html.includes("state.calBadgesExpanded ? badgeGridHtml(milestones) : ''"), 'calendar badges not rendered while collapsed');
 
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);
