@@ -202,5 +202,11 @@ ok(html.includes('top:52px;left:10px') && html.includes('width:34px;height:34px;
 
 ok(html.includes('sortByTotalShare') && html.includes("sortByCatShare(g.items.sort((a, b) => topScore(b) - topScore(a)).slice(0, 12), 'base', g.key)"), 'v2.0.2 all library categories show pct sorted high-low');
 
+ok(html.includes("data-model-cat") && html.includes("'细分肌群'") && html.includes('data-model-region-filter') && html.includes('data-model-group-filter') && html.includes("exCat: 'all'"), 'all five modes filter all/region/group with second-row options');
+ok(html.includes('selectModelCat') && html.includes('selectModelRegionFilter') && html.includes('selectModelGroupFilter') && !html.includes('data-model-group="'), 'unified model filter, no old group-only row');
+ok(html.includes('drawerOpen: false') && html.includes("expand.classList.add('model-expand-sm')"), 'model catalog collapsed by default with small expand button in all modes');
+ok((html.match(/model-two-col model-share-grid/g) || []).length >= 3, 'fatigue/anatomy/exercise catalogs all two-column small cards');
+ok(!html.includes('<strong>疲劳恢复</strong>') && html.includes('model-fatigue-remain') && html.includes('fatigueRecoveryHours(pct, r.key)') && html.includes('已恢复'), 'fatigue info strip removed, catalog pct + remaining recovery');
+
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);

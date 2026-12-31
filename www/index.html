@@ -2179,7 +2179,13 @@
     .model-filter::-webkit-scrollbar{display:none;}
     .model-filter button{padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-2);font-size:11.5px;font-weight:700;white-space:nowrap;flex-shrink:0;}
     .model-filter button.on{background:var(--text-1);border-color:var(--text-1);color:var(--bg-card);}
+    .model-filter.ex{flex-direction:column;align-items:stretch;overflow:visible;padding:6px 2px;-webkit-mask-image:none;mask-image:none;}
+    .model-filter-row{display:flex;gap:5px;align-items:center;overflow-x:auto;padding-right:20px;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 0%,#000 90%,transparent 100%);mask-image:linear-gradient(to right,#000 0%,#000 90%,transparent 100%);}
+    .model-filter-row::-webkit-scrollbar{display:none;}
+    .model-filter-sub{margin-top:5px;}
+    .model-filter-sub button{padding:4px 9px;font-size:11px;}
     .model-expand-btn{width:100%;padding:7px 12px;border-radius:12px;background:var(--bg-soft);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--text-1);margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px;}
+    .model-expand-btn.model-expand-sm{padding:4px 10px;border-radius:9px;font-size:11px;line-height:1.2;min-height:28px;margin-top:4px;gap:4px;overflow-wrap:break-word;}
     .model-search{width:100%;box-sizing:border-box;margin:8px 0;padding:7px 10px;border-radius:11px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-1);font-size:12.5px;outline:none;}
     .model-cat-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:13px;background:var(--bg-card);border:1px solid var(--border);margin-bottom:6px;content-visibility:auto;contain-intrinsic-size:auto 48px;}
     .model-cat-row.sel{border-color:#c9333a;box-shadow:0 0 0 1px #c9333a inset;}
@@ -2197,13 +2203,15 @@
     .model-mini-pcts{display:flex;align-items:baseline;gap:6px;white-space:nowrap;}
     .model-mini-pcts .mm-main{font-size:13px;font-weight:900;color:#dc2626;}
     .model-mini-pcts .mm-total{font-size:11px;font-weight:800;color:var(--text-2);}
-    .model-share-item{display:flex;align-items:center;gap:6px;text-align:left;padding:7px 8px;border-radius:11px;background:var(--bg-card);border:1px solid var(--border);min-width:0;font-family:inherit;cursor:pointer;}
+    .model-share-grid{gap:4px;}
+    .model-share-item{display:flex;align-items:center;gap:4px;text-align:left;padding:5px 6px;border-radius:9px;background:var(--bg-card);border:1px solid var(--border);min-width:0;font-family:inherit;cursor:pointer;}
     .model-share-item.sel{border-color:#c9333a;box-shadow:0 0 0 1px #c9333a inset;}
-    .model-share-item .model-dot{width:9px;height:9px;}
+    .model-share-item .model-dot{width:7px;height:7px;}
     .model-share-main{flex:1;min-width:0;}
-    .model-share-main strong{display:block;font-size:12px;color:var(--text-1);line-height:1.25;overflow-wrap:break-word;}
-    .model-share-main small{display:block;font-size:10px;color:var(--text-3);line-height:1.25;overflow-wrap:break-word;}
-    .model-share-pct{font-size:12.5px;font-weight:900;white-space:nowrap;flex-shrink:0;}
+    .model-share-main strong{display:block;font-size:11px;color:var(--text-1);line-height:1.2;overflow-wrap:break-word;}
+    .model-share-main small{display:block;font-size:9px;color:var(--text-3);line-height:1.2;overflow-wrap:break-word;}
+    .model-share-pct{font-size:11px;font-weight:900;white-space:nowrap;flex-shrink:0;}
+    .model-fatigue-remain{font-size:9px;font-weight:700;color:var(--text-3);white-space:nowrap;flex-shrink:0;}
     .lib-pcts{display:flex;align-items:baseline;gap:6px;flex-shrink:0;white-space:nowrap;}
     .lib-pct-main{font-size:13px;font-weight:900;color:#dc2626;white-space:nowrap;}
     .lib-pct-sep{width:1px;height:14px;background:var(--border);align-self:center;}
@@ -8505,7 +8513,7 @@
     const modelState = {
       mode: 'fatigue', group: null, selectedKey: null, selectedSide: 0,
       exerciseId: null, returnDetail: false, returnSource: null,
-      drawerOpen: true, miniLibOpen: false, targetOpen: false, search: '', showLines: true, showCallout: false,
+      drawerOpen: false, miniLibOpen: false, targetOpen: false, exCat: 'all', search: '', showLines: true, showCallout: false,
       bilateral: true, elevation: 'mid', built: false
     };
     let modelView = null;       // {engine, sex, canvas, cam, target, vel, raf, ...}
@@ -8849,7 +8857,8 @@
     function pickModelRegion(key, side) {
       modelState.selectedKey = key;
       modelState.selectedSide = side || 0;
-      if (modelState.mode !== 'fatigue' && modelState.mode !== 'exercise') modelState.group = null;
+      modelState.exCat = 'region';
+      if (modelState.mode !== 'fatigue') modelState.group = null;
       syncModelTexture();
       updateModelUI();
       focusModelOn(key, side || 0);
@@ -8857,7 +8866,12 @@
     function setModelMode(mode) {
       if (!MODEL_MODES.some(m => m[0] === mode)) return;
       modelState.mode = mode;
-      if (mode === 'exercise') { modelState.miniLibOpen = false; modelState.targetOpen = false; }
+      modelState.exCat = modelState.selectedKey ? 'region' : (modelState.group ? 'group' : 'all');
+      if (mode === 'exercise') {
+        modelState.miniLibOpen = false; modelState.targetOpen = false;
+      } else {
+        modelState.drawerOpen = false;
+      }
       if (mode === 'exercise' && !modelState.exerciseId) {
         const first = getUser().exercises[0];
         if (first) modelState.exerciseId = first.id;
@@ -8866,21 +8880,33 @@
       updateModelUI();
       wakeModelView();
     }
-    function selectModelGroup(g) {
-      if (g === '全部' || modelState.group === g) {
+    // 五个模式统一筛选：全部 / 细分肌群 / 大部位，点分类底下再出对应选项
+    function selectModelCat(cat) {
+      modelState.exCat = cat;
+      if (cat === 'all') { modelState.group = null; modelState.selectedKey = null; }
+      else if (cat === 'region') modelState.group = null;
+      else if (cat === 'group') modelState.selectedKey = null;
+      syncModelTexture(); updateModelUI(); wakeModelView();
+    }
+    function selectModelRegionFilter(key) {
+      if (modelState.selectedKey === key) {
+        modelState.exCat = 'region';
         modelState.group = null;
-        if (modelState.mode !== 'fatigue' && modelState.mode !== 'exercise') modelState.selectedKey = null;
-      } else {
-        modelState.group = g;
-        if (modelState.mode === 'exercise') modelState.selectedKey = null;
-        if (modelState.mode !== 'fatigue' && modelState.mode !== 'exercise') {
-          modelState.selectedKey = null;
-          modelState.bilateral = true;
-        }
+        modelState.selectedKey = null;
+        syncModelTexture(); updateModelUI(); wakeModelView();
+        return;
       }
-      syncModelTexture();
-      updateModelUI();
-      // 疲劳/动作库：模型不改、不聚焦，只窄下方目录；其余模式全选该部位并聚焦
+      pickModelRegion(key, 0);
+    }
+    function selectModelGroupFilter(g) {
+      modelState.exCat = 'group';
+      modelState.selectedKey = null;
+      modelState.group = modelState.group === g ? null : g;
+      if (modelState.group && modelState.mode !== 'fatigue' && modelState.mode !== 'exercise') {
+        modelState.bilateral = true;
+      }
+      syncModelTexture(); updateModelUI();
+      // 疲劳/动作库：模型不改、不聚焦，只窄下方目录/小动作库；肌理/图谱/素体全选该部位并聚焦
       if (modelState.group && modelState.mode !== 'fatigue' && modelState.mode !== 'exercise') {
         focusModelGroup(modelState.group);
       }
@@ -8893,6 +8919,7 @@
       modelState.group = null;
       modelState.miniLibOpen = false;
       modelState.targetOpen = false;
+      modelState.exCat = 'all';
       modelState.returnDetail = !!fromDetail;
       modelState.returnSource = fromDetail ? state.detailSource : null;
       stopStageVideo();
@@ -8972,7 +8999,7 @@
         </section>
         <div id="modelInfo" class="model-info"></div>
         <div id="modelFilter" class="model-filter"></div>
-        <button id="modelMiniLibBtn" class="model-expand-btn hidden" type="button"></button>
+        <button id="modelMiniLibBtn" class="model-expand-btn model-expand-sm hidden" type="button"></button>
         <div id="modelMiniLibBody" class="hidden">
           <input id="modelMiniSearch" class="model-search" type="search" placeholder="搜索动作">
           <div id="modelMiniLib"></div>
@@ -9106,6 +9133,7 @@
       updateModelFilter();
       const isEx = modelState.mode === 'exercise';
       const expand = document.getElementById('modelExpandBtn');
+      if (expand) expand.classList.add('model-expand-sm');
       const drawer = document.getElementById('modelDrawerBody');
       const open = isEx ? modelState.targetOpen : modelState.drawerOpen;
       if (expand) {
@@ -9120,7 +9148,7 @@
         miniBtn.classList.toggle('hidden', !isEx);
         const scope = modelState.selectedKey && REGION_BY_KEY[modelState.selectedKey]
           ? REGION_BY_KEY[modelState.selectedKey].name
-          : (modelState.group || '全部');
+          : (modelState.group || (modelState.exCat === 'region' ? '细分肌群' : (modelState.exCat === 'group' ? '大部位' : '全部')));
         miniBtn.textContent = modelState.miniLibOpen ? `收起小动作库 · ${scope} ▴` : `展开小动作库 · ${scope} ▾`;
       }
       if (miniBody) miniBody.classList.toggle('hidden', !isEx || !modelState.miniLibOpen);
@@ -9132,21 +9160,8 @@
       const user = getUser();
       const sel = modelState.selectedKey ? REGION_BY_KEY[modelState.selectedKey] : null;
       if (modelState.mode === 'fatigue') {
-        const map = modelFatigueMap();
-        const vals = Object.values(map);
-        const reds = vals.filter(v => v >= 70).length;
-        const yellows = vals.filter(v => v >= 35 && v < 70).length;
-        let html = `<strong>疲劳恢复</strong> <span style="color:#dc2626">●</span> 红 ≥70%　<span style="color:#d97706">●</span> 黄 35–69%　<span style="color:#16a34a">●</span> 绿 &lt;35%` +
-          `<br/>${reds ? `${reds} 处疲劳避开` : (yellows ? `${yellows} 处恢复中` : '全部已恢复')} · 目录按疲劳值从高到低`;
-        if (sel) {
-          const pct = map[sel.key] || 0;
-          const baseH = FATIGUE_BASE_H[sel.key] || 48;
-          const advice = pct >= 70 ? '疲劳未恢复，今天避开针对该肌群的训练'
-            : (pct >= 35 ? '恢复中，可轻练（减组数/减重量），别练到力竭' : '已恢复，可正常训练');
-          const recAt = pct < 35 ? '已恢复' : formatRecoverAt(fatigueRecoverAt(user, sel.key));
-          html += `<br/><strong>${escapeHtml(sel.name)}</strong> · 疲劳 ${pct}% · 基准恢复约 ${baseH} 小时 · 预计恢复：${recAt}<br/>${advice}`;
-        }
-        info.innerHTML = html;
+        info.classList.add('hidden');
+        info.innerHTML = '';
         return;
       }
       if (modelState.mode === 'exercise') {
@@ -9172,10 +9187,27 @@
     function updateModelFilter() {
       const el = document.getElementById('modelFilter');
       if (!el) return;
-      el.innerHTML = ['全部'].concat(MODEL_GROUPS).map(g =>
-        `<button type="button" data-model-group="${g}" class="${(g === '全部' ? !modelState.group : modelState.group === g) ? 'on' : ''}">${g}</button>`).join('');
-      el.querySelectorAll('[data-model-group]').forEach(b =>
-        b.addEventListener('click', () => selectModelGroup(b.dataset.modelGroup)));
+      // 五个模式同一样子：全部 / 细分肌群 / 大部位，二级选项在底下一行
+      el.classList.add('ex');
+      const cats = [['all', '全部'], ['region', '细分肌群'], ['group', '大部位']];
+      let sub = '';
+      if (modelState.exCat === 'region') {
+        const rows = REGIONS50.slice().sort((a, b) =>
+          (MODEL_GROUPS.indexOf(a.group) - MODEL_GROUPS.indexOf(b.group)) || (a.id - b.id));
+        sub = `<div class="model-filter-row model-filter-sub">` + rows.map(r =>
+          `<button type="button" data-model-region-filter="${r.key}" class="${modelState.selectedKey === r.key ? 'on' : ''}">${escapeHtml(r.name)}</button>`).join('') + `</div>`;
+      } else if (modelState.exCat === 'group') {
+        sub = `<div class="model-filter-row model-filter-sub">` + MODEL_GROUPS.map(g =>
+          `<button type="button" data-model-group-filter="${g}" class="${modelState.group === g ? 'on' : ''}">${g}</button>`).join('') + `</div>`;
+      }
+      el.innerHTML = `<div class="model-filter-row">` + cats.map(([k, label]) =>
+        `<button type="button" data-model-cat="${k}" class="${modelState.exCat === k ? 'on' : ''}">${label}</button>`).join('') + `</div>` + sub;
+      el.querySelectorAll('[data-model-cat]').forEach(b =>
+        b.addEventListener('click', () => selectModelCat(b.dataset.modelCat)));
+      el.querySelectorAll('[data-model-region-filter]').forEach(b =>
+        b.addEventListener('click', () => selectModelRegionFilter(b.dataset.modelRegionFilter)));
+      el.querySelectorAll('[data-model-group-filter]').forEach(b =>
+        b.addEventListener('click', () => selectModelGroupFilter(b.dataset.modelGroupFilter)));
     }
     function updateModelMiniLib() {
       const el = document.getElementById('modelMiniLib');
@@ -9224,18 +9256,21 @@
           .filter(({ r }) => (!modelState.group || r.group === modelState.group) &&
             (!q || (r.name + r.group + r.key).toLowerCase().includes(q)))
           .sort((a, b) => b.pct - a.pct);
-        el.innerHTML = rows.map(({ r, pct }) => `
-          <button class="model-cat-row${modelState.selectedKey === r.key ? ' sel' : ''}" data-model-region="${r.key}" type="button">
-            <span class="model-dot" style="background:${pct >= 70 ? '#dc2626' : (pct >= 35 ? '#d97706' : '#16a34a')}"></span>
-            <span class="model-cat-main"><strong>${escapeHtml(r.name)}</strong><small>${escapeHtml(r.group)}</small></span>
-            <span class="model-cat-pct">${pct}%</span>
-          </button>`).join('') || '<div class="lib-empty">暂无肌群</div>';
+        el.innerHTML = rows.length ? `<div class="model-two-col model-share-grid">${rows.map(({ r, pct }) => {
+          const c = pct >= 70 ? '#dc2626' : (pct >= 35 ? '#d97706' : '#16a34a');
+          const remain = pct < 35 ? '已恢复' : `剩${Math.max(1, fatigueRecoveryHours(pct, r.key))}小时`;
+          return `<button class="model-share-item${modelState.selectedKey === r.key ? ' sel' : ''}" data-model-region="${r.key}" type="button">
+            <span class="model-dot" style="background:${c}"></span>
+            <span class="model-share-main"><strong>${escapeHtml(r.name)}</strong><small>${escapeHtml(r.group)}</small></span>
+            <span class="model-share-pct" style="color:${c}">${pct}%</span><span class="model-fatigue-remain">${remain}</span>
+          </button>`;
+        }).join('')}</div>` : '<div class="lib-empty">暂无肌群</div>';
       } else if (modelState.mode === 'exercise') {
         const ex = modelState.exerciseId ? getExById(user, modelState.exerciseId) : null;
         if (!ex) { el.innerHTML = '<div class="lib-empty">暂无动作</div>'; return; }
         const shares = Object.entries(exShareMap50(ex)).filter(([, sh]) => sh > 0)
           .sort((a, b) => b[1] - a[1]);
-        el.innerHTML = `<div class="model-two-col">${shares.map(([k, sh]) => {
+        el.innerHTML = `<div class="model-two-col model-share-grid">${shares.map(([k, sh]) => {
           const r = REGION_BY_KEY[k];
           const pct = Math.round(sh * 100);
           return `<button class="model-share-item${modelState.selectedKey === k ? ' sel' : ''}" data-model-region="${k}" type="button">
@@ -9248,11 +9283,11 @@
         let rows = REGIONS50.filter(r =>
           (!modelState.group || r.group === modelState.group) &&
           (!q || (r.name + r.group + r.key).toLowerCase().includes(q)));
-        el.innerHTML = rows.map(r => `
-          <button class="model-cat-row${modelState.selectedKey === r.key ? ' sel' : ''}" data-model-region="${r.key}" type="button">
+        el.innerHTML = rows.length ? `<div class="model-two-col model-share-grid">${rows.map(r => `
+          <button class="model-share-item${modelState.selectedKey === r.key ? ' sel' : ''}" data-model-region="${r.key}" type="button">
             <span class="model-dot" style="background:${r.color}"></span>
-            <span class="model-cat-main"><strong>${escapeHtml(r.name)}</strong><small>${escapeHtml(r.group)}</small></span>
-          </button>`).join('') || '<div class="lib-empty">暂无肌群</div>';
+            <span class="model-share-main"><strong>${escapeHtml(r.name)}</strong><small>${escapeHtml(r.group)}</small></span>
+          </button>`).join('')}</div>` : '<div class="lib-empty">暂无肌群</div>';
       }
       el.querySelectorAll('[data-model-region]').forEach(b =>
         b.addEventListener('click', () => pickModelRegion(b.dataset.modelRegion, 0)));
@@ -10894,8 +10929,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '2.0.2';
-    const APP_VERSION_CODE = 24;
+    const APP_VERSION = '2.0.3';
+    const APP_VERSION_CODE = 25;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
