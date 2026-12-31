@@ -952,8 +952,11 @@
 
 
     /* v1.9.3: dialog / thumbs / library methods / editor groups */
-    .app-dialog-mask{position:fixed;inset:0;z-index:120;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:24px;}
-    .app-dialog{width:100%;max-width:340px;background:var(--bg-card);border-radius:18px;padding:20px;box-shadow:0 18px 50px rgba(15,23,42,.28);display:flex;flex-direction:column;gap:12px;}
+    .app-dialog-mask{position:fixed;inset:0;z-index:120;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;}
+    .app-dialog{width:100%;max-width:340px;max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;background:var(--bg-card);border-radius:18px;padding:18px;box-shadow:0 18px 50px rgba(15,23,42,.28);display:flex;flex-direction:column;gap:10px;margin:auto;}
+    @media (max-width:360px){.app-dialog{padding:14px;border-radius:16px;gap:8px}.app-dialog-title{font-size:15px}.app-dialog-msg{font-size:13px}}
+    @media (max-height:560px){.app-dialog{padding:12px 14px;gap:7px}.period-level-opt{padding:8px 10px!important}.period-prompt-btn{padding:9px 12px!important}}
+    @media (orientation:landscape) and (max-height:500px){.app-dialog{max-width:560px}.period-level-opts{flex-direction:row!important}.period-level-opt{flex:1}}
     .app-dialog-title{font-size:16px;font-weight:800;color:var(--text-1);}
     .app-dialog-msg{font-size:13.5px;line-height:1.55;color:var(--text-2);overflow-wrap:break-word;}
     .app-dialog-input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:11px;border:1.5px solid var(--primary-border);background:var(--bg-soft);font-size:15px;font-weight:600;color:var(--text-1);outline:none;}
@@ -2121,7 +2124,7 @@
     .cal-period-lv-btn{padding:7px 14px;border-radius:999px;border:1px solid #fca5a5;background:var(--bg-card);color:#dc2626;font-size:12.5px;font-weight:800}
     .cal-period-lv-btn.on{background:#dc2626;color:#fff;border-color:#b91c1c}
     .period-level-opts{display:flex;flex-direction:column;gap:8px}
-    .period-level-opt{text-align:left;padding:11px 12px;border-radius:13px;border:1.5px solid #fecaca;background:#fef2f2;color:var(--text-1);width:100%}
+    .period-level-opt{text-align:left;padding:10px 12px;box-sizing:border-box;border-radius:13px;border:1.5px solid #fecaca;background:#fef2f2;color:var(--text-1);width:100%}
     html[data-theme="dark"] .period-level-opt{background:#450a0a;border-color:#7f1d1d}
     .period-level-opt .plo-title{display:block;font-size:14px;font-weight:800;color:#dc2626}
     .period-level-opt .plo-desc{display:block;font-size:12px;line-height:1.55;color:var(--text-2);margin-top:2px}
@@ -5248,13 +5251,12 @@
             ${PERIOD_LEVEL_KEYS.map(lv => {
               const info = PERIOD_LEVELS[lv];
               return `<button class="period-level-opt${opts.current === lv ? ' on' : ''}" data-period-level="${lv}" type="button">
-                <span class="plo-title">${info.label} · ${escapeHtml(info.plan)}（可做 ${menstrualLevelCount(lv)} 个动作）</span>
-                <span class="plo-life">生活例子：${escapeHtml(info.life)}</span>
-                <span class="plo-desc">${escapeHtml(info.desc)}</span>
+                <span class="plo-title">${info.label}</span>
+                <span class="plo-life">${escapeHtml(info.life)}</span>
               </button>`;
             }).join('')}
           </div>
-          ${opts.allowCancel ? '<div class="app-dialog-actions"><button class="app-dialog-btn cancel" type="button">取消，稍后再选</button></div>' : ''}
+          ${(opts.allowCancel || opts.allowDelete) ? `<div class="app-dialog-actions">${opts.allowDelete ? '<button class="app-dialog-btn ok danger" data-period-delete type="button">删除标记</button>' : ''}${opts.allowCancel ? '<button class="app-dialog-btn cancel" type="button">取消</button>' : ''}</div>` : ''}
         </div>`;
         document.body.appendChild(mask);
         const done = val => { mask.remove(); resolve(val); };
@@ -5263,6 +5265,8 @@
         });
         const cancelBtn = mask.querySelector('.cancel');
         if (cancelBtn) cancelBtn.addEventListener('click', () => done(null));
+        const delBtn = mask.querySelector('[data-period-delete]');
+        if (delBtn) delBtn.addEventListener('click', () => done('__delete__'));
         mask.addEventListener('click', e => { if (e.target === mask && opts.allowCancel) done(null); });
       });
     }
@@ -5433,7 +5437,7 @@
         if (answer === 'yes') {
           level = await showPeriodLevelDialog({
             title: '今天生理期是哪一档？',
-            message: '对照生活例子选：没感觉选轻档，有点不适就选中档，明显难受选重档。选错了首页可直接改档。',
+            message: '对照生活例子选一档。',
             current: predictedPeriodLevelOf(today) || periodLevelOf(yesterday) || null,
             allowCancel: true
           });
@@ -7805,10 +7809,12 @@
           const today = periodTodayKey();
           const lv = await showPeriodLevelDialog({
             title: '改今天的生理期档位',
-            message: '对照生活例子选：没感觉选轻档，有点不适就选中档，明显难受选重档。',
+            message: '对照生活例子选一档。',
             current: periodLevelOf(today),
-            allowCancel: true
+            allowCancel: true,
+            allowDelete: true
           });
+          if (lv === '__delete__') { const snap = snapshotPeriodState(); togglePeriodDay(today); renderWorkoutTab(); showPeriodUndoToast('已删除今天的生理期标记', snap); return; }
           if (!lv || lv === periodLevelOf(today)) return;
           setPeriodLevel(today, lv);
           renderWorkoutTab();
@@ -10348,7 +10354,7 @@
             ? `已标记${selInfo ? `·${selInfo.label}` : '·未选档'}，推荐${selInfo ? selInfo.plan : '轻练'}。改档：`
             : (selIsPredicted
               ? `预测标记${selInfo ? `·${selInfo.label}` : ''}，到那天弹窗确认，不自动算。改预测档：`
-              : (sel > todayKey ? '未标记。未来日期只能先存预测，到那天确认真的来了才算。' : '未标记。标记时对照生活例子选轻/中/重档。'))}不自动延续，每天进 App 弹窗确认。</span>${levelBtns}<button id="btnTogglePeriod" class="cal-period-btn${(selIsPeriod || selIsPredicted) ? ' off' : ''}" type="button">${selIsPeriod ? '取消标记' : (selIsPredicted ? '取消预测' : (sel > todayKey ? '存为预测' : '标记为生理期'))}</button>${cycleHtml}</div>`;
+              : (sel > todayKey ? '未标记。未来日期只能先存预测，到那天确认真的来了才算。' : '未标记。标记时对照生活例子选轻/中/重档。'))}不自动延续，每天进 App 弹窗确认。</span>${levelBtns}<button id="btnTogglePeriod" class="cal-period-btn${(selIsPeriod || selIsPredicted) ? ' off' : ''}" type="button">${selIsPeriod ? '删除标记' : (selIsPredicted ? '删除预测' : (sel > todayKey ? '存为预测' : '标记为生理期'))}</button>${cycleHtml}</div>`;
           periodBar.querySelectorAll('[data-cal-period-level]').forEach(btn => btn.addEventListener('click', () => {
             const lv = btn.dataset.calPeriodLevel;
             if (lv === selLv) return;
@@ -10365,7 +10371,7 @@
               const snap = snapshotPeriodState();
               togglePeriodDay(sel);
               renderCalendarPage();
-              showPeriodUndoToast(selIsPredicted ? '已取消预测标记' : '已取消生理期标记', snap);
+              showPeriodUndoToast(selIsPredicted ? '已删除预测标记' : '已删除生理期标记', snap);
               return;
             }
             if (sel > todayKey) {
@@ -10379,7 +10385,7 @@
             }
             const level = await showPeriodLevelDialog({
               title: sel > todayKey ? `${selLabel}预测档位` : `标记${selLabel}为生理期 · 选档位`,
-              message: '对照生活例子选：没感觉选轻档，有点不适就选中档，明显难受选重档。',
+              message: '对照生活例子选一档。',
               allowCancel: true
             });
             if (!level) return;
@@ -11291,8 +11297,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '2.0.5';
-    const APP_VERSION_CODE = 27;
+    const APP_VERSION = '2.0.6';
+    const APP_VERSION_CODE = 28;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
