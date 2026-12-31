@@ -3324,6 +3324,7 @@
       libraryCat: null,
       libraryPeriodLevel: null,
       libraryPeriodLevelDate: null,
+      libraryPeriodLevelBase: null,
       libraryScrollY: 0,
       editorQuery: '',
       editorOpenCats: {},
@@ -3331,6 +3332,7 @@
       editorCat: null,
       editorPeriodLevel: null,
       editorPeriodLevelDate: null,
+      editorPeriodLevelBase: null,
       editorPeriodTargetLevel: null,
       fromSidebar: null,
       editorReturnSidebar: false,
@@ -3469,7 +3471,7 @@
         uid: (typeof it.uid === 'string' && it.uid) ? it.uid : `c_mig_${idx}_${it.exId}`,
         exId: it.exId,
         role: it.role || '',
-        setCount: (parseInt(it.setCount,10)>0?parseInt(it.setCount,10):undefined)
+        setCount: (parseInt(it.setCount,10)>0?Math.min(10,parseInt(it.setCount,10)):undefined)
       })) : [];
       if (cleaned.length === 0) {
         cleaned = createDefaultCardioPlan();
@@ -3503,7 +3505,7 @@
           uid: (typeof it.uid === 'string' && it.uid) ? it.uid : `cp_mig_${idx}_${it.exId}`,
           exId: it.exId,
           role: it.role || '',
-          setCount: (parseInt(it.setCount,10)>0?parseInt(it.setCount,10):undefined)
+          setCount: (parseInt(it.setCount,10)>0?Math.min(10,parseInt(it.setCount,10)):undefined)
         })).slice(0, MAX_CUSTOM_SLOTS) : [];
         cleaned.push({ id, name, items });
         if (cleaned.length >= MAX_CUSTOM_PLANS) break;
@@ -3541,8 +3543,8 @@
     }
     function getItemSetCount(item, ex) {
       const n = parseInt(item && item.setCount, 10);
-      if (Number.isFinite(n) && n > 0) return n;
-      return (ex && ex.setCount) ? ex.setCount : 1;
+      if (Number.isFinite(n) && n > 0) return Math.min(10, n);
+      return (ex && ex.setCount) ? Math.min(10, ex.setCount) : 1;
     }
     function getItemRestSec(item, ex) {
       const n = parseInt(item && item.restSec, 10);
@@ -3551,7 +3553,7 @@
     }
     function getItemSetsLabel(item, ex) {
       const base = (item && typeof item.sets === 'string' && item.sets) ? item.sets : (ex ? ex.sets : '');
-      const n = parseInt(item && item.setCount, 10);
+      const n = Math.min(10, parseInt(item && item.setCount, 10));
       if (Number.isFinite(n) && n > 0 && ex && n !== ex.setCount) {
         return base.replace(/^\d+(?:-\d+)?组/, n + '组');
       }
@@ -3559,7 +3561,7 @@
     }
     function getModeSetCount(mode, item, ex) {
       const n = parseInt(item && item.setCount, 10);
-      if (Number.isFinite(n) && n > 0) return n;
+      if (Number.isFinite(n) && n > 0) return Math.min(10, n);
       if (mode && mode.isCardio) return 3;
       return getItemSetCount(item, ex);
     }
@@ -3580,12 +3582,18 @@
     }
     function sanitizePlanItems(user, raw) {
       const validIds = new Set(user.exercises.map(e => e.id));
-      return (Array.isArray(raw) ? raw : []).filter(it => it && validIds.has(it.exId)).map((it, idx) => ({
-        uid: (typeof it.uid === 'string' && it.uid) ? it.uid : `po_mig_${idx}_${it.exId}`,
-        exId: it.exId,
-        role: it.role || '',
-        setCount: (parseInt(it.setCount,10)>0?parseInt(it.setCount,10):undefined)
-      })).slice(0, MAX_CUSTOM_SLOTS);
+      const seenUid = new Set();
+      return (Array.isArray(raw) ? raw : []).filter(it => it && validIds.has(it.exId)).map((it, idx) => {
+        let uid = (typeof it.uid === 'string' && it.uid) ? it.uid : `po_mig_${idx}_${it.exId}`;
+        if (seenUid.has(uid)) uid = `po_mig_${idx}_${it.exId}`;
+        seenUid.add(uid);
+        return {
+          uid,
+          exId: it.exId,
+          role: it.role || '',
+          setCount: (parseInt(it.setCount,10)>0?Math.min(10,parseInt(it.setCount,10)):undefined)
+        };
+      }).slice(0, MAX_CUSTOM_SLOTS);
     }
     function getPlanOverride(userId, modeKey) {
       const byUser = state.planOverrides && state.planOverrides[userId];
@@ -3619,21 +3627,24 @@
         });
       }
       if (mode.isMenstrual) {
-        const lv = todayPeriodLevel();
-        if (lv) {
-          const lvOverride = getPlanOverride(user.id, 'menstrual:' + lv)
-            || (lv === 'light' ? getPlanOverride(user.id, 'menstrual') : null);
-          if (lvOverride) {
-            // 旧版串档编排自愈：不符合当天档位的动作不进训练页
-            const clean = lvOverride.filter(it => {
-              const ex = getExById(user, it.exId);
-              return ex && menstrualLevelAllows(ex, lv);
-            });
-            if (clean.length) return clean.map(it => ({ ...it }));
-          }
-          const lvItems = PERIOD_LEVELS[lv].items;
-          if (lvItems) return lvItems.map(it => ({ ...it, uid: it.exId }));
+        // 未标记/旧标记未选档按轻档；旧编排自愈对每一档（含轻档）都过滤，
+        // 过滤后为空回落该档默认编排，绝不回落未过滤的旧编排。
+        const lv = todayPeriodLevel() || 'light';
+        const lvOverride = getPlanOverride(user.id, 'menstrual:' + lv)
+          || (lv === 'light' ? getPlanOverride(user.id, 'menstrual') : null);
+        if (lvOverride) {
+          const clean = lvOverride.filter(it => {
+            const ex = getExById(user, it.exId);
+            return ex && menstrualLevelAllows(ex, lv);
+          });
+          if (clean.length) return clean.map(it => ({ ...it }));
         }
+        const lvItems = PERIOD_LEVELS[lv].items;
+        if (lvItems) return lvItems.map(it => ({ ...it, uid: it.exId }));
+        return (mode.items || []).filter(it => {
+          const ex = getExById(user, it.exId);
+          return ex && menstrualLevelAllows(ex, 'light');
+        }).map(it => ({ ...it, uid: it.uid || it.exId }));
       }
       const override = getPlanOverride(user.id, mode.key);
       if (override) return override.map(it => ({ ...it }));
@@ -3918,10 +3929,14 @@
     }
     /* 动作库/编排编辑器当前查看档位：手动切换只在当天有效，否则默认跟随当天档位，
        今天不是生理期（或旧数据未选档）时默认轻档看全部 293。 */
-    function effectivePeriodViewLevel(manualLevel, manualDate) {
+    function effectivePeriodViewLevel(manualLevel, manualDate, manualBase) {
       const today = periodTodayKey();
-      if (manualDate === today && PERIOD_LEVEL_KEYS.includes(manualLevel)) return manualLevel;
-      return todayPeriodLevel() || 'light';
+      const todayLv = todayPeriodLevel();
+      // 手动查看档只在当天、且今天档位未被改过时有效；改档后跟随新档，
+      // 避免动作库/编排池还停在改档前的旧档筛选。
+      if (manualDate === today && PERIOD_LEVEL_KEYS.includes(manualLevel)
+        && (manualBase === undefined || manualBase === todayLv)) return manualLevel;
+      return todayLv || 'light';
     }
     function periodLevelChipsHtml(current, attr) {
       return '<div class="ed-cat-scroll" role="tablist" aria-label="生理期档位">' +
@@ -4071,10 +4086,12 @@
         // 生理期疲劳分档：打卡存档位优先，旧记录按标签/当天标记推断，无档按轻档
         let menCoef = 1;
         if (c.mode === 'menstrual') {
-          const lv = PERIOD_LEVEL_KEYS.includes(c.periodLevel) ? c.periodLevel
+          // 当天仍有标记时以当前档位为准：已打卡后改档，疲劳跟随新档；
+          // 标记已删则用打卡时存档（那次确实按降级练的）。
+          const lv = isPeriodDay(dateKey) ? (periodLevelOf(dateKey) || 'light')
+            : (PERIOD_LEVEL_KEYS.includes(c.periodLevel) ? c.periodLevel
             : (String(c.label || '').includes('重档') ? 'heavy'
-            : (String(c.label || '').includes('中档') ? 'medium'
-            : (periodLevelOf(dateKey) || 'light')));
+            : (String(c.label || '').includes('中档') ? 'medium' : 'light')));
           menCoef = PERIOD_LEVELS[lv].fatigueCoef;
           if (menCoef <= 0) return; // 重档拉伸呼吸=休息恢复，不计疲劳
         }
@@ -4283,7 +4300,14 @@
       if (totalDone <= 0) return { items: [], estimated: false };
       const mode = getAllModes(user).find(m => m.key === (c && c.mode));
       if (!mode) return { items: [], estimated: false };
-      const tplItems = mode.isCardio ? CARDIO_MODE_ITEMS : (mode.items || []);
+      let tplItems = mode.isCardio ? CARDIO_MODE_ITEMS : (mode.items || []);
+      if (mode.isMenstrual) {
+        const estLv = PERIOD_LEVEL_KEYS.includes(c.periodLevel) ? c.periodLevel
+          : (String(c.label || '').includes('重档') ? 'heavy'
+          : (String(c.label || '').includes('中档') ? 'medium'
+          : (periodLevelOf(getCheckinDateKey(c)) || 'light')));
+        if (PERIOD_LEVELS[estLv].items) tplItems = PERIOD_LEVELS[estLv].items;
+      }
       if (!tplItems.length) return { items: [], estimated: false };
       const n = tplItems.length;
       const base = Math.floor(totalDone / n);
@@ -4394,6 +4418,13 @@
               ? `今天生理期${info.label}，推荐${info.plan}。${info.desc}档位不对点「改档」直接换。`
               : '今天已标记生理期（旧标记未选档位，点「改档」补选轻/中/重），先按生理期轻练：拉伸活动度+温和核心+轻力量，负荷约平时 40–60%、不力竭。状态好可按原计划，腹痛加重/头晕/出血异常增多就停练休息。' };
       }
+      // 今天待确认（昨天生理期未答/预测日未答）时先说明，不直接按主训练下结论
+      const pendingNote = user.id === 'liu'
+        ? (isPeriodDay(addDaysToDateKey(todayKey, -1))
+            && !(ensurePeriodMeta().lastEndedDate === todayKey && ensurePeriodMeta().active === false)
+            ? '昨天是生理期、今天还没确认，进首页弹窗答完再定今天练什么；先按原计划列着。'
+            : (isPredictedPeriodDay(todayKey) ? '今天是你标记的生理期预测日，还没确认真的来了；确认前先按原计划列着。' : ''))
+        : '';
       const cycle = ['posture','splitA','splitB','splitC','cardio','bodybuilding','bodybuildingB'];
       const labelOf = key => { const m = user.modes.find(x => x.key === key); return m ? m.label : key; };
       const main = (checkins || []).filter(c => c && c.mode && c.mode !== 'reset' && c.mode !== 'menstrual')
@@ -4401,7 +4432,7 @@
         .sort((a, b) => (b.dateKey.localeCompare(a.dateKey)) || (b.ts - a.ts));
       if (!main.length) {
         return { modeKey: cycle[0], label: labelOf(cycle[0]), isRest: false, lastModeKey: null, daysAgo: null,
-          reason: user.id === 'liu' ? '还没有主训练记录，先从体态调整开始。' : '还没有训练记录，先从体态调整开始建立节奏。' };
+          reason: (pendingNote ? pendingNote + ' ' : '') + (user.id === 'liu' ? '还没有主训练记录，先从体态调整开始。' : '还没有训练记录，先从体态调整开始建立节奏。') };
       }
       const last = main[0];
       const daysAgo = Math.max(0, dateKeyDiffDays(last.dateKey, todayKey));
@@ -4412,22 +4443,22 @@
       while (dateSet.has(cursor)) { consecutive += 1; cursor = addDaysToDateKey(cursor, -1); }
       if (daysAgo === 0) {
         return { modeKey: null, label: '今日休息', isRest: true, lastModeKey: last.mode, daysAgo,
-          reason: `今天已完成「${labelOf(last.mode)}」，恢复也是训练的一部分${user.id === 'liu' ? '；睡前可做每日复位' : ''}。` };
+          reason: (pendingNote ? pendingNote + ' ' : '') + `今天已完成「${labelOf(last.mode)}」，恢复也是训练的一部分${user.id === 'liu' ? '；睡前可做每日复位' : ''}。` };
       }
       if (consecutive >= 3) {
         return { modeKey: null, label: '今日休息', isRest: true, lastModeKey: last.mode, daysAgo,
-          reason: `已连续训练 ${consecutive} 天（上次「${labelOf(last.mode)}」是 ${daysAgo} 天前），今天休息恢复${user.id === 'liu' ? '，睡前做每日复位即可' : ''}。` };
+          reason: (pendingNote ? pendingNote + ' ' : '') + `已连续训练 ${consecutive} 天（上次「${labelOf(last.mode)}」是 ${daysAgo} 天前），今天休息恢复${user.id === 'liu' ? '，睡前做每日复位即可' : ''}。` };
       }
       const idx = cycle.indexOf(last.mode);
       const nextKey = daysAgo >= 5 ? cycle[0] : cycle[(idx >= 0 ? idx + 1 : 0) % cycle.length];
       const endedAt = user.id === 'liu' ? ensurePeriodMeta().lastEndedDate : null;
-      const justEnded = endedAt && dateKeyDiffDays(endedAt, todayKey) >= 0 && dateKeyDiffDays(endedAt, todayKey) <= 3;
+      const justEnded = !pendingNote && endedAt && dateKeyDiffDays(endedAt, todayKey) >= 0 && dateKeyDiffDays(endedAt, todayKey) <= 3;
       return { modeKey: nextKey, label: labelOf(nextKey), isRest: false, lastModeKey: last.mode, daysAgo,
-        reason: justEnded
+        reason: (pendingNote ? pendingNote + ' ' : '') + (justEnded
           ? `生理期刚结束，按轮换接「${labelOf(nextKey)}」，不用补练跳过的日子；先用平时七八成重量找回感觉，状态稳了再加。`
           : daysAgo >= 5
           ? `上次「${labelOf(last.mode)}」是 ${daysAgo} 天前，间隔较久，先回到「${labelOf(nextKey)}」找回节奏。`
-          : `上次「${labelOf(last.mode)}」是 ${daysAgo} 天前，按轮换今天接「${labelOf(nextKey)}」。` };
+          : `上次「${labelOf(last.mode)}」是 ${daysAgo} 天前，按轮换今天接「${labelOf(nextKey)}」。`) };
     }
 
     // 徽章专属图案（36 枚每枚一图，内联 SVG：[渐变起, 渐变止, 白色图案]，深浅色通用）
@@ -5062,9 +5093,15 @@
       if (!Array.isArray(raw)) return [];
       const out = [];
       raw.forEach(k => {
-        if (typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && !out.includes(k)) out.push(k);
+        if (isValidPeriodDateKey(k) && !out.includes(k)) out.push(k);
       });
       return out.sort().slice(-400);
+    }
+    function isValidPeriodDateKey(k) {
+      if (typeof k !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(k)) return false;
+      const p = k.split('-').map(n => parseInt(n, 10));
+      const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+      return dt.getUTCFullYear() === p[0] && dt.getUTCMonth() === p[1] - 1 && dt.getUTCDate() === p[2];
     }
     function isPeriodDay(dateKey) {
       return Array.isArray(state.periodDays) && state.periodDays.includes(dateKey);
@@ -5075,19 +5112,21 @@
        periodMeta.active: true=本次进行中 / false=已结束 / null=旧数据待推断；
        lastAskedDate: 上次弹窗询问（或手动确认今天）的日期；
        levels: { 日期: 'light'|'medium'|'heavy' } 当天档位存档，随备份同步，
-       旧数据无档位时为空（日历可补选）。 */
+       旧数据无档位时为空（日历可补选）。
+       snoozeDate: 稍后提醒只在当天有效，跨午夜不压住次日强制询问；
+       setsDate: 进行中生理期组数所属日期，跨天自动清掉防孤儿复活。 */
     function sanitizePeriodMeta(raw) {
       const src = (raw && typeof raw === 'object') ? raw : {};
       const cleanLevels = obj => {
         const out = {};
         if (obj && typeof obj === 'object') {
           Object.keys(obj).sort().slice(-400).forEach(k => {
-            if (/^\d{4}-\d{2}-\d{2}$/.test(k) && PERIOD_LEVEL_KEYS.includes(obj[k])) out[k] = obj[k];
+            if (isValidPeriodDateKey(k) && PERIOD_LEVEL_KEYS.includes(obj[k])) out[k] = obj[k];
           });
         }
         return out;
       };
-      const dateOrNull = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : null;
+      const dateOrNull = v => isValidPeriodDateKey(v) ? v : null;
       return {
         active: (src.active === true || src.active === false) ? src.active : null,
         lastAskedDate: dateOrNull(src.lastAskedDate),
@@ -5096,7 +5135,9 @@
         predictedDays: sanitizePeriodDays(src.predictedDays),
         predictedLevels: cleanLevels(src.predictedLevels),
         snoozeUntil: (Number.isFinite(src.snoozeUntil) && src.snoozeUntil > 0) ? src.snoozeUntil : 0,
-        lastEndedDate: dateOrNull(src.lastEndedDate)
+        snoozeDate: dateOrNull(src.snoozeDate),
+        lastEndedDate: dateOrNull(src.lastEndedDate),
+        setsDate: dateOrNull(src.setsDate)
       };
     }
     function ensurePeriodMeta() {
@@ -5110,11 +5151,18 @@
     }
     function savePeriodMeta() {
       const meta = ensurePeriodMeta();
-      // 档位只保留在仍标记为生理期的日期上，取消标记即清档；预测档同理
+      const today = periodTodayKey();
+      // 档位只保留在仍标记为生理期的日期上，取消标记即清档；预测档同理。
+      // 正式标记与预测同日并存时正式赢，预测清掉，免得删正式后预测复活。
       const days = new Set(sanitizePeriodDays(state.periodDays));
       Object.keys(meta.levels).forEach(k => { if (!days.has(k)) delete meta.levels[k]; });
-      const pred = new Set(sanitizePeriodDays(meta.predictedDays));
+      meta.predictedDays = sanitizePeriodDays(meta.predictedDays).filter(k => !days.has(k));
+      const pred = new Set(meta.predictedDays);
       Object.keys(meta.predictedLevels).forEach(k => { if (!pred.has(k)) delete meta.predictedLevels[k]; });
+      // 未来日期的询问/结束记录是脏数据（时钟回拨/旧备份），清掉免得压住询问
+      if (meta.lastAskedDate && meta.lastAskedDate > today) meta.lastAskedDate = null;
+      if (meta.lastEndedDate && meta.lastEndedDate > today) meta.lastEndedDate = null;
+      if (meta.snoozeDate && meta.snoozeDate !== today) { meta.snoozeUntil = 0; meta.snoozeDate = null; }
       state.periodMeta = sanitizePeriodMeta(meta);
       writeJSON(STORAGE_KEYS.PERIOD_META, state.periodMeta);
     }
@@ -5126,66 +5174,272 @@
       const lv = ensurePeriodMeta().predictedLevels[dateKey];
       return PERIOD_LEVEL_KEYS.includes(lv) ? lv : null;
     }
-    /* 旧数据/提前标记的未来日期迁为预测：不自动激活，到那天先弹窗确认 */
+    /* 旧数据/提前标记的未来日期迁为预测；过期预测（昨天以前没确认）直接清理，
+       不留在日历/周计划里冒充待确认；进行中状态超过 7 天无标记自动结束。 */
     function migrateFuturePeriodDays(todayKey) {
       const today = todayKey || periodTodayKey();
+      const meta = ensurePeriodMeta();
+      let changed = false;
       const days = sanitizePeriodDays(state.periodDays);
       const future = days.filter(k => k > today);
-      if (!future.length) return false;
-      const meta = ensurePeriodMeta();
-      const pred = new Set(meta.predictedDays);
-      future.forEach(k => {
-        pred.add(k);
-        if (meta.levels[k]) meta.predictedLevels[k] = meta.levels[k];
-        delete meta.levels[k];
-      });
-      meta.predictedDays = Array.from(pred).sort();
-      state.periodDays = days.filter(k => k <= today);
-      writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
-      if (meta.active === true && !state.periodDays.length) meta.active = false;
-      savePeriodMeta();
-      return true;
+      if (future.length) {
+        const pred = new Set(meta.predictedDays);
+        future.forEach(k => {
+          pred.add(k);
+          if (meta.levels[k]) meta.predictedLevels[k] = meta.levels[k];
+          delete meta.levels[k];
+        });
+        meta.predictedDays = Array.from(pred).sort();
+        state.periodDays = days.filter(k => k <= today);
+        writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
+        changed = true;
+      }
+      const keptPred = sanitizePeriodDays(meta.predictedDays)
+        .filter(k => k >= today && !isPeriodDay(k));
+      if (keptPred.length !== meta.predictedDays.length) {
+        meta.predictedDays = keptPred;
+        changed = true;
+      }
+      if (meta.active === true) {
+        const past = sanitizePeriodDays(state.periodDays).filter(k => k <= today);
+        const last = past.length ? past[past.length - 1] : null;
+        if (!last || dateKeyDiffDays(last, today) > 7) { meta.active = false; changed = true; }
+      }
+      if (meta.snoozeUntil && meta.snoozeUntil <= Date.now()) {
+        meta.snoozeUntil = 0; meta.snoozeDate = null; changed = true;
+      }
+      if (changed) savePeriodMeta();
+      return changed;
     }
-    /* 周期小结（仅供参考，不做医疗判断）：本次第几天/上次开始/平均周期/预计下次 */
+    /* 周期小结（仅供参考，不做医疗判断）。
+       断档一天（漏确认/漏标）仍算同一次，不重置开始日；今天未确认不把
+       今天算进第几天；预计下次已过期时标明已过天数并按平均周期顺延。 */
     function periodCycleSummary(todayKey) {
       const today = todayKey || periodTodayKey();
       const days = sanitizePeriodDays(state.periodDays).filter(k => k <= today);
       if (!days.length) return null;
-      const starts = days.filter(k => !days.includes(addDaysToDateKey(k, -1)));
-      const lastStart = starts[starts.length - 1];
-      const inPeriod = isPeriodDay(today) || isPeriodDay(addDaysToDateKey(today, -1));
-      const dayNo = inPeriod ? dateKeyDiffDays(lastStart, today) + 1 : null;
+      const episodes = [];
+      days.forEach(k => {
+        const cur = episodes[episodes.length - 1];
+        if (cur && dateKeyDiffDays(cur.end, k) <= 2) { cur.end = k; cur.markedCount += 1; }
+        else episodes.push({ start: k, end: k, markedCount: 1 });
+      });
+      const lastEp = episodes[episodes.length - 1];
+      const todayMarked = isPeriodDay(today);
+      const pendingToday = !todayMarked && dateKeyDiffDays(lastEp.end, today) === 1;
+      const isCurrent = todayMarked || pendingToday;
+      const dayNo = todayMarked ? dateKeyDiffDays(lastEp.start, today) + 1 : null;
+      const markedSpan = dateKeyDiffDays(lastEp.start, lastEp.end) + 1;
       let avgCycle = null;
-      if (starts.length >= 2) {
+      if (episodes.length >= 2) {
         const gaps = [];
-        for (let i = 1; i < starts.length; i++) {
-          const g = dateKeyDiffDays(starts[i - 1], starts[i]);
+        for (let i = 1; i < episodes.length; i++) {
+          const g = dateKeyDiffDays(episodes[i - 1].start, episodes[i].start);
           if (g >= 15 && g <= 60) gaps.push(g);
         }
         if (gaps.length) avgCycle = Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length);
       }
-      const predictedNext = avgCycle ? addDaysToDateKey(lastStart, avgCycle) : null;
-      return { lastStart, dayNo, avgCycle, predictedNext, startsCount: starts.length };
+      let predictedNext = null;
+      let predictedOverdueDays = 0;
+      let originalPredictedNext = null;
+      if (avgCycle) {
+        originalPredictedNext = addDaysToDateKey(lastEp.start, avgCycle);
+        predictedNext = originalPredictedNext;
+        // 本次进行中时预计下次必须在今天之后；已结束时不把过去日期说成预计
+        while (isCurrent ? predictedNext <= today : predictedNext < today) {
+          predictedNext = addDaysToDateKey(predictedNext, avgCycle);
+        }
+        if (!isCurrent && originalPredictedNext < today) {
+          predictedOverdueDays = dateKeyDiffDays(originalPredictedNext, today);
+        }
+      }
+      return {
+        lastStart: lastEp.start, lastEnd: lastEp.end, dayNo, markedSpan,
+        markedCount: lastEp.markedCount, todayMarked, pendingToday, isCurrent,
+        avgCycle, predictedNext, originalPredictedNext, predictedOverdueDays,
+        startsCount: episodes.length
+      };
     }
     function periodDateLabel(dateKey) {
       const p = String(dateKey || '').split('-');
-      return p.length === 3 ? `${parseInt(p[1], 10)}月${parseInt(p[2], 10)}日` : '之前';
+      if (p.length !== 3) return '之前';
+      const y = parseInt(p[0], 10);
+      const base = `${parseInt(p[1], 10)}月${parseInt(p[2], 10)}日`;
+      return y !== new Date().getFullYear() ? `${y}年${base}` : base;
     }
-    /* 误触撤销：快照生理期全部状态，撤销时原样恢复 */
+    /* 已打卡的生理期记录跟随档位修正：改档/补标同步标签与档位，
+       删标记清掉档位标签（疲劳口径见 computeFatigue）。 */
+    function syncPeriodCheckins(dateKey, level) {
+      const list = state.checkins && Array.isArray(state.checkins.liu) ? state.checkins.liu : null;
+      if (!list || typeof getCheckinDateKey !== 'function') return;
+      let changed = false;
+      list.forEach(c => {
+        if (!c || c.mode !== 'menstrual' || getCheckinDateKey(c) !== dateKey) return;
+        const nextLevel = PERIOD_LEVEL_KEYS.includes(level) ? level : null;
+        const nextLabel = nextLevel ? `生理期·${PERIOD_LEVELS[nextLevel].label}` : '生理期';
+        if (c.periodLevel !== nextLevel || c.label !== nextLabel) {
+          c.periodLevel = nextLevel; c.label = nextLabel; changed = true;
+        }
+      });
+      if (changed && STORAGE_KEYS.CHECKINS) writeJSON(STORAGE_KEYS.CHECKINS, state.checkins);
+    }
+    /* 改档到中/重（或删标记/答已结束）时，轻档时启动的休息倒计时必须停，
+       不能让慢呼吸降级被旧计时绕过。 */
+    function clearMenstrualRestTimer() {
+      if (typeof clearRestTimerContext !== 'function') return;
+      if (state.timerContext && state.timerContext.modeKey === 'menstrual') {
+        clearRestTimerContext();
+        if (typeof pauseRestIfRunning === 'function') pauseRestIfRunning();
+      }
+    }
+    function clearMenstrualWarmStretch() {
+      if (state.wsKind && state.wsModeKey === 'menstrual') {
+        if (typeof stopWarmStretchTimer === 'function') stopWarmStretchTimer();
+        state.wsKind = null;
+        if (typeof renderWarmStretchPanel === 'function') renderWarmStretchPanel();
+      }
+    }
+    /* 进行中组数按档位分开存：轻档勾的组不串到中/重档，删掉的动作组数
+       不在别的档复活；跨天自动清（setsDate），打卡/清空时全档清。 */
+    function modeSetKey(mode, uid) {
+      if (mode && mode.isMenstrual) return `menstrual:${todayPeriodLevel() || 'light'}_${uid}`;
+      return `${mode.key}_${uid}`;
+    }
+    function clearAllMenstrualSets() {
+      const bucket = state.sets && state.sets.liu;
+      if (!bucket || typeof bucket !== 'object') return;
+      let changed = false;
+      Object.keys(bucket).forEach(k => {
+        if (k.startsWith('menstrual_') || k.startsWith('menstrual:')) { delete bucket[k]; changed = true; }
+      });
+      if (changed && STORAGE_KEYS.SETS) writeJSON(STORAGE_KEYS.SETS, state.sets);
+    }
+    function ensureMenstrualSetsFresh() {
+      const meta = ensurePeriodMeta();
+      const today = periodTodayKey();
+      if (meta.setsDate === today) return;
+      const bucket = state.sets && state.sets.liu;
+      if (meta.setsDate && meta.setsDate < today) {
+        clearAllMenstrualSets();
+      } else if (bucket && typeof bucket === 'object') {
+        // 旧版无日期的 menstrual_<uid> 迁到今天档位（未标记按轻档），迁完删旧键
+        const lv = todayPeriodLevel() || 'light';
+        let changed = false;
+        Object.keys(bucket).filter(k => k.startsWith('menstrual_')).forEach(k => {
+          const uid = k.slice('menstrual_'.length);
+          const nextKey = `menstrual:${lv}_${uid}`;
+          const merged = Array.from(new Set([].concat(bucket[nextKey] || [], bucket[k] || [])));
+          bucket[nextKey] = merged;
+          delete bucket[k];
+          changed = true;
+        });
+        if (changed && STORAGE_KEYS.SETS) writeJSON(STORAGE_KEYS.SETS, state.sets);
+      }
+      meta.setsDate = today;
+      savePeriodMeta();
+    }
+    /* 误触撤销：快照生理期全部状态。撤销时只回滚这次动作改过的字段，
+       之后用户又做的标记/改档/勾组不被旧快照覆盖。 */
     function snapshotPeriodState() {
-      return JSON.parse(JSON.stringify({ periodDays: state.periodDays, periodMeta: ensurePeriodMeta() }));
+      const bucket = (state.sets && state.sets.liu) || {};
+      const menstrualSets = {};
+      Object.keys(bucket).forEach(k => {
+        if (k.startsWith('menstrual_') || k.startsWith('menstrual:')) {
+          menstrualSets[k] = JSON.parse(JSON.stringify(bucket[k]));
+        }
+      });
+      const checkinPeriod = ((state.checkins && state.checkins.liu) || [])
+        .filter(c => c && c.mode === 'menstrual')
+        .map(c => ({
+          key: `${c.ts || 0}|${c.dateStr || ''}`,
+          periodLevel: c.periodLevel || null,
+          label: c.label || ''
+        }));
+      return JSON.parse(JSON.stringify({
+        periodDays: state.periodDays, periodMeta: ensurePeriodMeta(),
+        menstrualSets, checkinPeriod
+      }));
     }
-    function restorePeriodState(snap) {
+    function restorePeriodState(snap, after) {
       if (!snap) return;
-      state.periodDays = sanitizePeriodDays(snap.periodDays);
-      state.periodMeta = sanitizePeriodMeta(snap.periodMeta);
+      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      if (!after) {
+        state.periodDays = sanitizePeriodDays(snap.periodDays);
+        state.periodMeta = sanitizePeriodMeta(snap.periodMeta);
+        writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
+        savePeriodMeta();
+        return;
+      }
+      const meta = ensurePeriodMeta();
+      const snapMeta = sanitizePeriodMeta(snap.periodMeta);
+      const afterMeta = sanitizePeriodMeta(after.periodMeta);
+      // 日期集合：只回滚这次动作增删的那几天
+      const applySetDiff = (current, snapArr, afterArr) => {
+        const out = new Set(sanitizePeriodDays(current));
+        const snapSet = new Set(sanitizePeriodDays(snapArr));
+        const afterSet = new Set(sanitizePeriodDays(afterArr));
+        new Set([...snapSet, ...afterSet]).forEach(k => {
+          if (snapSet.has(k) === afterSet.has(k)) return;
+          if (snapSet.has(k)) out.add(k); else out.delete(k);
+        });
+        return Array.from(out).sort();
+      };
+      state.periodDays = applySetDiff(state.periodDays, snap.periodDays, after.periodDays);
+      meta.predictedDays = applySetDiff(meta.predictedDays, snapMeta.predictedDays, afterMeta.predictedDays);
+      const applyLevelDiff = (current, snapObj, afterObj) => {
+        const out = { ...(current || {}) };
+        new Set([...Object.keys(snapObj || {}), ...Object.keys(afterObj || {})]).forEach(k => {
+          if ((snapObj || {})[k] === (afterObj || {})[k]) return;
+          if ((snapObj || {})[k]) out[k] = snapObj[k]; else delete out[k];
+        });
+        return out;
+      };
+      meta.levels = applyLevelDiff(meta.levels, snapMeta.levels, afterMeta.levels);
+      meta.predictedLevels = applyLevelDiff(meta.predictedLevels, snapMeta.predictedLevels, afterMeta.predictedLevels);
+      ['active', 'lastAskedDate', 'snoozeUntil', 'snoozeDate', 'lastEndedDate', 'setsDate'].forEach(f => {
+        if (snapMeta[f] !== afterMeta[f] && meta[f] === afterMeta[f]) meta[f] = snapMeta[f];
+      });
       writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
       savePeriodMeta();
+      // 组数与打卡档位：当前值仍等于动作后状态才回滚，后续改动保留
+      const bucket = state.sets && state.sets.liu;
+      if (bucket && snap.menstrualSets && after.menstrualSets) {
+        let changed = false;
+        new Set([...Object.keys(snap.menstrualSets), ...Object.keys(after.menstrualSets)]).forEach(k => {
+          if (same(snap.menstrualSets[k], after.menstrualSets[k])) return;
+          if (!same(bucket[k], after.menstrualSets[k])) return;
+          if (snap.menstrualSets[k] === undefined) delete bucket[k];
+          else bucket[k] = JSON.parse(JSON.stringify(snap.menstrualSets[k]));
+          changed = true;
+        });
+        if (changed && STORAGE_KEYS.SETS) writeJSON(STORAGE_KEYS.SETS, state.sets);
+      }
+      if (snap.checkinPeriod && after.checkinPeriod && state.checkins && Array.isArray(state.checkins.liu)) {
+        let changed = false;
+        const afterByKey = new Map(after.checkinPeriod.map(x => [x.key, x]));
+        snap.checkinPeriod.forEach(sv => {
+          const av = afterByKey.get(sv.key);
+          if (!av || (sv.periodLevel === av.periodLevel && sv.label === av.label)) return;
+          const c = state.checkins.liu.find(x => x && x.mode === 'menstrual'
+            && `${x.ts || 0}|${x.dateStr || ''}` === sv.key);
+          if (c && c.periodLevel === av.periodLevel && c.label === av.label) {
+            c.periodLevel = sv.periodLevel; c.label = sv.label; changed = true;
+          }
+        });
+        if (changed && STORAGE_KEYS.CHECKINS) writeJSON(STORAGE_KEYS.CHECKINS, state.checkins);
+      }
+    }
+    function refreshPeriodViews() {
+      if (state.activeSubpage === 'calendar' && typeof renderCalendarPage === 'function') renderCalendarPage();
+      else if (state.activeSubpage === 'detail' && typeof renderDetailPage === 'function') renderDetailPage();
+      else if (!state.activeSubpage && state.activeTab === 'workout' && typeof renderWorkoutTab === 'function') renderWorkoutTab();
+      else if (!state.activeSubpage && state.activeTab === 'library' && typeof renderLibraryTab === 'function') renderLibraryTab();
     }
     function showPeriodUndoToast(msg, snap) {
       const toast = document.getElementById('toast');
       const btn = document.getElementById('toastUndoBtn');
       if (!toast || !btn) { showToast(msg, 'success'); return; }
+      const after = snapshotPeriodState();
       document.getElementById('toastMsg').textContent = msg;
       document.getElementById('toastDot').className = 'toast-dot success';
       btn.classList.remove('hidden');
@@ -5193,9 +5447,9 @@
       clearTimeout(window._toastTimer);
       const hide = () => { toast.classList.remove('show', 'show-undo'); btn.classList.add('hidden'); btn.onclick = null; };
       btn.onclick = () => {
-        restorePeriodState(snap);
+        restorePeriodState(snap, after);
         hide();
-        if (state.activeUser === 'liu' && state.activeTab === 'workout' && !state.activeSubpage) renderWorkoutTab();
+        refreshPeriodViews();
         showToast('已撤销，恢复到刚才的状态', 'success');
       };
       window._toastTimer = setTimeout(hide, 6000);
@@ -5212,11 +5466,17 @@
       const lv = periodLevelOf(dateKey);
       return lv ? PERIOD_LEVELS[lv] : null;
     }
-    /* 改某天档位（日历补选/改档）；非生理期日期不存档 */
+    /* 改某天档位（日历补选/改档）；非生理期日期不存档。
+       今天改档同步已打卡记录与疲劳，并停掉旧档休息计时/热身面板。 */
     function setPeriodLevel(dateKey, level) {
       if (!isPeriodDay(dateKey) || !PERIOD_LEVEL_KEYS.includes(level)) return false;
       ensurePeriodMeta().levels[dateKey] = level;
       savePeriodMeta();
+      syncPeriodCheckins(dateKey, level);
+      if (dateKey === periodTodayKey()) {
+        if (level === 'medium' || level === 'heavy') clearMenstrualRestTimer();
+        clearMenstrualWarmStretch();
+      }
       return true;
     }
     /* 生理期模式在首页/训练页的显示名：今天有档位按档位，否则原名 */
@@ -5238,9 +5498,10 @@
       if (level === 'light') return ((mode && mode.items) || []).map(it => ({ ...it, uid: it.uid || it.exId }));
       return (PERIOD_LEVELS[level].items || []).map(it => ({ ...it, uid: it.exId }));
     }
-    /* 选档位弹窗（App 内中文弹窗）：轻/中/重三选一，带每档可做动作数。
-       allowCancel=false 时必须选一档（逐日弹窗答「是」后），点遮罩不关闭。 */
+    /* 选档位弹窗（App 内中文弹窗）：轻/中/重三选一，带每档生活例子。
+       allowCancel=false 时必须选一档，点遮罩不关闭。已有弹窗时不叠第二层。 */
     function showPeriodLevelDialog(opts) {
+      if (document.querySelector('.app-dialog-mask')) return Promise.resolve(null);
       return new Promise(resolve => {
         const mask = document.createElement('div');
         mask.className = 'app-dialog-mask';
@@ -5298,28 +5559,41 @@
       const past = sanitizePeriodDays(state.periodDays).filter(k => k < dateKey);
       return past.length ? past[past.length - 1] : null;
     }
+    function snoozePeriodPrompt(todayKey) {
+      const meta = ensurePeriodMeta();
+      const endOfToday = new Date();
+      endOfToday.setHours(23, 59, 59, 999);
+      meta.snoozeUntil = Math.min(Date.now() + 2 * 3600000, endOfToday.getTime());
+      meta.snoozeDate = todayKey;
+      savePeriodMeta();
+    }
     /* 判断今天要不要弹窗询问。规则：
        - 今天已标记：不问（同步进行中状态）；
+       - 昨天是生理期、今天未标记：每次进 App 强制弹窗问是否结束
+         （优先于预测日，避免答「预测没来」误判本次结束），
+         除非今天已答过「已结束」或点了稍后（当天 2 小时内不再弹）；
        - 今天是预测日：弹窗确认真的来了吗，不自动算生理期；
-       - 今天未标记且昨天是生理期：每次进 App 强制弹窗问是否结束（用户明确要求），
-         除非今天已答过「已结束」或点了稍后（2 小时内不再弹）；
        - 本次进行中（含补标最近 7 天激活）且今天未问过：弹窗。 */
     function periodPromptKind(todayKey) {
       migrateFuturePeriodDays(todayKey);
       const meta = ensurePeriodMeta();
       if (isPeriodDay(todayKey)) {
-        if (meta.active !== true || meta.lastAskedDate !== todayKey) {
-          meta.active = true; meta.lastAskedDate = todayKey; meta.snoozeUntil = 0; savePeriodMeta();
+        if (meta.active !== true || meta.lastAskedDate !== todayKey || meta.lastEndedDate === todayKey) {
+          meta.active = true; meta.lastAskedDate = todayKey;
+          meta.snoozeUntil = 0; meta.snoozeDate = null;
+          if (meta.lastEndedDate === todayKey) meta.lastEndedDate = null;
+          savePeriodMeta();
         }
         return null;
       }
-      if (meta.snoozeUntil && meta.snoozeUntil > Date.now()) return null;
-      if (isPredictedPeriodDay(todayKey)) return 'predicted';
+      if (meta.snoozeUntil && meta.snoozeUntil > Date.now()
+        && (!meta.snoozeDate || meta.snoozeDate === todayKey)) return null;
       const yesterday = addDaysToDateKey(todayKey, -1);
       if (isPeriodDay(yesterday)) {
         if (meta.lastEndedDate === todayKey && meta.active === false) return null; // 今天已答已结束
         return 'yesterday';
       }
+      if (isPredictedPeriodDay(todayKey)) return 'predicted';
       if (meta.active === null) {
         meta.active = false; savePeriodMeta();
         return null;
@@ -5336,8 +5610,9 @@
     function shouldAskPeriodToday(todayKey) {
       return !!periodPromptKind(todayKey);
     }
-    /* 弹窗答案落盘：是=今天加一天并存档位（预测转正式）；不是=结束本次并记结束日 */
-    function answerPeriodPrompt(isStillPeriod, todayKey, level) {
+    /* 弹窗答案落盘：是=今天加一天并存档位（预测转正式）；
+       不是=按询问类型收尾，预测没来不误判本次结束。 */
+    function answerPeriodPrompt(isStillPeriod, todayKey, level, kind, lastKey) {
       const meta = ensurePeriodMeta();
       const set = new Set(sanitizePeriodDays(state.periodDays));
       if (isStillPeriod) set.add(todayKey); else set.delete(todayKey);
@@ -5347,63 +5622,125 @@
       delete meta.predictedLevels[todayKey];
       if (isStillPeriod && PERIOD_LEVEL_KEYS.includes(level)) meta.levels[todayKey] = level;
       else delete meta.levels[todayKey];
-      meta.active = !!isStillPeriod;
       meta.lastAskedDate = todayKey;
       meta.snoozeUntil = 0;
-      if (!isStillPeriod) meta.lastEndedDate = todayKey;
+      meta.snoozeDate = null;
+      if (isStillPeriod) {
+        meta.active = true;
+        meta.lastEndedDate = null;
+        syncPeriodCheckins(todayKey, level);
+        if (level === 'medium' || level === 'heavy') clearMenstrualRestTimer();
+      } else if (kind === 'predicted') {
+        // 只是预测没来：最近一次正式标记还在 7 天内就保留进行中，明天再问
+        const last = latestPeriodDayBefore(todayKey);
+        meta.active = !!(last && dateKeyDiffDays(last, todayKey) <= 7);
+        syncPeriodCheckins(todayKey, null);
+        clearMenstrualRestTimer();
+      } else {
+        meta.active = false;
+        // 断档多天才答已结束：结束日按最后标记的次日算，不把今天说成刚结束
+        meta.lastEndedDate = (kind === 'active' && lastKey)
+          ? addDaysToDateKey(lastKey, 1) : todayKey;
+        syncPeriodCheckins(todayKey, null);
+        clearMenstrualRestTimer();
+      }
       savePeriodMeta();
       return !!isStillPeriod;
     }
     /* 日历标记/取消：添加必须带档位；未来日期只存预测不自动激活；
-       补标最近 7 天内任意一天激活逐日询问（今天未标记时回首页弹窗）。 */
+       已有预测的日期（包括今天/过去的预测）点删除就是删预测，
+       绝不反手变成正式标记；补标最近 7 天激活逐日询问。 */
     function togglePeriodDay(dateKey, level) {
+      if (!isValidPeriodDateKey(dateKey)) return false;
       const today = periodTodayKey();
       const meta = ensurePeriodMeta();
-      if (dateKey > today) {
-        const pred = new Set(meta.predictedDays);
-        const on = !pred.has(dateKey);
-        if (on) {
-          pred.add(dateKey);
-          if (PERIOD_LEVEL_KEYS.includes(level)) meta.predictedLevels[dateKey] = level;
-        } else {
-          pred.delete(dateKey);
-          delete meta.predictedLevels[dateKey];
+      const set = new Set(sanitizePeriodDays(state.periodDays));
+      const pred = new Set(sanitizePeriodDays(meta.predictedDays));
+      const diff = dateKeyDiffDays(dateKey, today); // 今天=0，昨天=1，未来为负
+      if (set.has(dateKey)) {
+        // 删除正式标记：同日预测一并清，档位/打卡标签/计时不留残留
+        set.delete(dateKey);
+        state.periodDays = Array.from(set).sort();
+        writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
+        delete meta.levels[dateKey];
+        pred.delete(dateKey);
+        delete meta.predictedLevels[dateKey];
+        meta.predictedDays = Array.from(pred).sort();
+        syncPeriodCheckins(dateKey, null);
+        if (dateKey === today) {
+          meta.active = false; meta.lastAskedDate = today; meta.lastEndedDate = today;
+          meta.snoozeUntil = 0; meta.snoozeDate = null;
+          clearMenstrualRestTimer();
+          clearMenstrualWarmStretch();
+        } else if (diff === 1 && !isPeriodDay(today)) {
+          // 删昨天不等于今天已结束：今天状态待确认，回首页重新弹窗问
+          const last = latestPeriodDayBefore(today);
+          meta.active = !!(last && dateKeyDiffDays(last, today) <= 7);
+          if (meta.lastAskedDate === today) meta.lastAskedDate = addDaysToDateKey(today, -1);
+          if (meta.lastEndedDate === today) meta.lastEndedDate = null;
+          meta.snoozeUntil = 0; meta.snoozeDate = null;
+        } else if (diff > 1) {
+          const last = latestPeriodDayBefore(today);
+          if (!state.periodDays.length) { meta.active = false; meta.lastEndedDate = null; }
+          else if (meta.active === true && (!last || dateKeyDiffDays(last, today) > 7) && !isPeriodDay(today)) {
+            meta.active = false;
+          }
         }
+        savePeriodMeta();
+        return false;
+      }
+      if (pred.has(dateKey)) {
+        // 删除预测（今天/过去/未来都一样），不转正式、不误判结束
+        pred.delete(dateKey);
+        delete meta.predictedLevels[dateKey];
+        meta.predictedDays = Array.from(pred).sort();
+        if (dateKey <= today) {
+          meta.snoozeUntil = 0; meta.snoozeDate = null;
+          if (dateKey === today && isPeriodDay(addDaysToDateKey(today, -1))) {
+            meta.active = true;
+            if (meta.lastAskedDate === today) meta.lastAskedDate = addDaysToDateKey(today, -1);
+            if (meta.lastEndedDate === today) meta.lastEndedDate = null;
+          }
+        }
+        savePeriodMeta();
+        return false;
+      }
+      if (dateKey > today) {
+        pred.add(dateKey);
+        if (PERIOD_LEVEL_KEYS.includes(level)) meta.predictedLevels[dateKey] = level;
         meta.predictedDays = Array.from(pred).sort();
         savePeriodMeta();
-        return on;
+        return true;
       }
-      const set = new Set(sanitizePeriodDays(state.periodDays));
-      if (set.has(dateKey)) set.delete(dateKey); else set.add(dateKey);
+      set.add(dateKey);
       state.periodDays = Array.from(set).sort();
       writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
-      const on = set.has(dateKey);
-      if (on && PERIOD_LEVEL_KEYS.includes(level)) meta.levels[dateKey] = level;
-      else if (!on) delete meta.levels[dateKey];
-      const diff = dateKeyDiffDays(dateKey, today); // 今天=0，昨天=1
-      if (on && diff >= 0 && diff <= 7) {
+      if (PERIOD_LEVEL_KEYS.includes(level)) meta.levels[dateKey] = level;
+      syncPeriodCheckins(dateKey, level);
+      if (diff >= 0 && diff <= 7) {
         // 标记今天/补标最近 7 天：激活逐日询问；今天已标记则明天再问
         meta.active = true;
         meta.snoozeUntil = 0;
+        meta.snoozeDate = null;
+        meta.lastEndedDate = null;
         if (isPeriodDay(today)) meta.lastAskedDate = today;
-        else if (meta.lastAskedDate === today && meta.lastEndedDate === today) meta.lastAskedDate = addDaysToDateKey(today, -1);
-        if (meta.lastEndedDate === today && !isPeriodDay(today)) meta.lastEndedDate = null;
-      } else if (!on && diff >= 0 && diff <= 1 && !isPeriodDay(today)) {
-        // 取消今天/昨天标记且今天未标记：结束本次，不再询问
-        meta.active = false; meta.lastAskedDate = today; meta.lastEndedDate = today;
+        else if (meta.lastAskedDate === today) meta.lastAskedDate = addDaysToDateKey(today, -1);
+        if (dateKey === today && (level === 'medium' || level === 'heavy')) clearMenstrualRestTimer();
       }
       savePeriodMeta();
-      return on;
+      return true;
     }
     let periodPromptInFlight = false;
     /* 进入 App / 首页时调用：柳 + 首页 + 今天未确认才弹窗。
-       昨天是生理期今天未标记时强制弹窗；可稍后（2 小时后再提醒）、答错可撤销。 */
+       昨天是生理期今天未标记时强制弹窗；可稍后（当天 2 小时后再提醒）、答错可撤销。
+       弹窗跨午夜则作废旧答案，按新的一天重新判断，绝不把答案记到昨天。 */
     function maybePromptPeriodToday() {
       if (periodPromptInFlight) return;
       if (state.activeUser !== 'liu') return;
       if (state.activeTab !== 'workout' || state.workoutView === 'session' || state.activeSubpage) return;
       const ob = document.getElementById('onboardingModal');
       if (ob && !ob.classList.contains('hidden')) return;
+      if (document.querySelector('.app-dialog-mask')) return; // 不与其它弹窗叠层
       const today = periodTodayKey();
       const kind = periodPromptKind(today);
       if (!kind) return;
@@ -5425,10 +5762,13 @@
           yesText: '是，今天还是',
           noText: '不是，已结束'
         });
+        if (periodTodayKey() !== today) {
+          periodPromptInFlight = false;
+          renderWorkoutTab();
+          return;
+        }
         if (answer === 'later') {
-          const meta = ensurePeriodMeta();
-          meta.snoozeUntil = Date.now() + 2 * 3600000;
-          savePeriodMeta();
+          snoozePeriodPrompt(today);
           periodPromptInFlight = false;
           showToast('好，2 小时后再提醒你确认生理期');
           return;
@@ -5438,24 +5778,28 @@
           level = await showPeriodLevelDialog({
             title: '今天生理期是哪一档？',
             message: '对照生活例子选一档。',
-            current: predictedPeriodLevelOf(today) || periodLevelOf(yesterday) || null,
+            current: predictedPeriodLevelOf(today) || periodLevelOf(yesterday)
+              || (last ? periodLevelOf(last) : null),
             allowCancel: true
           });
+          if (periodTodayKey() !== today) {
+            periodPromptInFlight = false;
+            renderWorkoutTab();
+            return;
+          }
           if (!level) {
-            const meta = ensurePeriodMeta();
-            meta.snoozeUntil = Date.now() + 2 * 3600000;
-            savePeriodMeta();
+            snoozePeriodPrompt(today);
             periodPromptInFlight = false;
             showToast('还没选档，2 小时后再提醒你确认');
             return;
           }
         }
-        periodPromptInFlight = false;
-        const still = answerPeriodPrompt(answer === 'yes', today, level);
+        const still = answerPeriodPrompt(answer === 'yes', today, level, kind, last);
         if (state.activeUser === 'liu' && state.activeTab === 'workout' && !state.activeSubpage) renderWorkoutTab();
         showPeriodUndoToast(still
           ? `已标记今天为生理期${PERIOD_LEVELS[level].label}，推荐${PERIOD_LEVELS[level].title}`
           : (kind === 'predicted' ? '已去掉今天的预测标记，今天按原计划推荐' : '已结束本次生理期，今天按原计划推荐'), snap);
+        periodPromptInFlight = false;
       })().catch(() => { periodPromptInFlight = false; });
     }
     function parseRepRange(setsLabel) {
@@ -5600,6 +5944,8 @@
       if (user.id === 'liu') {
         migrateFuturePeriodDays(todayKey);
         const meta = ensurePeriodMeta();
+        const lastPeriodKey = latestPeriodDayBefore(addDaysToDateKey(todayKey, 1));
+        const endedToday = meta.lastEndedDate === todayKey && meta.active === false;
         days.forEach(d => {
           if (!isPeriodDay(d.dateKey)) {
             if (!d.done && d.dateKey >= todayKey && isPredictedPeriodDay(d.dateKey)) {
@@ -5607,9 +5953,13 @@
               d.periodLevel = predictedPeriodLevelOf(d.dateKey);
               const pInfo = d.periodLevel ? PERIOD_LEVELS[d.periodLevel] : null;
               d.note = `生理期预测${pInfo ? `·${pInfo.label}` : ''}，到那天弹窗确认，不自动算`;
-            } else if (!d.done && d.dateKey > todayKey && meta.active === true) {
+            } else if (!d.done && d.dateKey >= todayKey && meta.active === true && !endedToday
+              && lastPeriodKey && dateKeyDiffDays(lastPeriodKey, d.dateKey) <= 8) {
+              // 今天未确认也标待确认（不只未来日），且不无限往后标
               d.periodPending = true;
-              d.note = '生理期进行中，这天待确认，不自动延续';
+              d.note = d.dateKey === todayKey
+                ? '生理期进行中，今天待确认，弹窗答完再定'
+                : '生理期进行中，这天待确认，不自动延续';
             }
             return;
           }
@@ -5627,8 +5977,10 @@
           }
         });
         const endedAt = meta.lastEndedDate;
-        if (endedAt && dateKeyDiffDays(endedAt, todayKey) >= 0 && dateKeyDiffDays(endedAt, todayKey) <= 3) {
-          const firstMain = days.find(d => !d.done && d.dateKey >= todayKey && d.modeKey && d.modeKey !== 'cardio' && d.modeKey !== 'menstrual');
+        if (endedAt && meta.active !== true && !isPeriodDay(todayKey)
+          && dateKeyDiffDays(endedAt, todayKey) >= 0 && dateKeyDiffDays(endedAt, todayKey) <= 3) {
+          const firstMain = days.find(d => !d.done && d.dateKey >= todayKey && d.modeKey
+            && d.modeKey !== 'cardio' && d.modeKey !== 'menstrual' && !d.isPeriodPredicted && !d.periodPending);
           if (firstMain && !firstMain.note) firstMain.note = '生理期结束衔接：先七八成重量找回节奏，不补练';
         }
       }
@@ -5636,7 +5988,8 @@
       const labels = Object.fromEntries(PRO_GROUPS);
       for (let i = 0; i < days.length; i++) {
         const d = days[i];
-        if (d.done || d.dateKey < todayKey || !d.modeKey || d.modeKey === 'cardio' || d.modeKey === 'reset' || d.modeKey === 'menstrual') continue;
+        if (d.done || d.dateKey < todayKey || !d.modeKey || d.modeKey === 'cardio' || d.modeKey === 'reset' || d.modeKey === 'menstrual'
+          || d.isPeriod || d.isPeriodPredicted || d.periodPending) continue;
         const mode = user.modes.find(m => m.key === d.modeKey);
         if (!mode) continue;
         const p = d.dateKey.split('-').map(n => parseInt(n,10));
@@ -5652,7 +6005,8 @@
         let swapped = false;
         for (let j = i + 1; j < days.length; j++) {
           const o = days[j];
-          if (o.done || (o.modeKey && o.modeKey !== 'cardio')) continue;
+          if (o.done || o.isPeriod || o.isPeriodPredicted || o.periodPending
+            || (o.modeKey && o.modeKey !== 'cardio')) continue;
           const tmpKey = d.modeKey, tmpTag = d.tag;
           d.modeKey = o.modeKey; d.tag = o.tag; d.label = d.modeKey ? labelOf(d.modeKey) : '休息日';
           d.isRest = !d.modeKey;
@@ -6027,7 +6381,8 @@
       const slot = item || findWorkoutItem(user, mode, ex.id);
       const setCount = getItemSetCount(slot, ex);
       const uid = (slot && slot.uid) ? slot.uid : ex.id;
-      const setKey = `${mode.key}_${uid}`;
+      if (mode.isMenstrual) ensureMenstrualSetsFresh();
+      const setKey = modeSetKey(mode, uid);
       const rawArr = Array.isArray(state.sets[user.id] && state.sets[user.id][setKey]) ? state.sets[user.id][setKey] : [];
       const doneArr = Array.from(new Set(rawArr.filter(i => Number.isInteger(i) && i >= 0 && i < setCount))).sort((a, b) => a - b);
       const doneSet = new Set(doneArr);
@@ -6088,6 +6443,11 @@
       stopHiitVoice();
       if (!state.hiitRunning) stopNativeBgTimer();
     }
+    function isMenstrualDegradedDetail(user, mode) {
+      if (!user || user.id !== 'liu' || !mode || !mode.isMenstrual) return false;
+      const lv = todayPeriodLevel();
+      return lv === 'medium' || lv === 'heavy';
+    }
     function updateDetailRestButton() {
       const wrap = document.getElementById('detailRestCtaWrap');
       const btn = document.getElementById('btnDetailRest');
@@ -6101,14 +6461,29 @@
       const ex = getExById(user, state.detailExId);
       const slot = (state.detailSource === 'workout' && !mode.isCardio) ? findWorkoutItem(user, mode, ex.id, state.detailItemUid) : null;
       const restSec = getItemRestSec(slot, ex);
+      const menDegraded = isMenstrualDegradedDetail(user, mode);
       if (state.detailSource === 'workout' && !mode.isCardio) {
         const info = getNonCardioSetStatus(user, mode, ex, slot);
         if (!info.isAllDone) {
-          btn.textContent = `✓ 完成第 ${info.nextSetNum} 组 · 休息 ${restSec}s`;
+          btn.textContent = menDegraded
+            ? `✓ 完成第 ${info.nextSetNum} 组 · 慢呼吸`
+            : `✓ 完成第 ${info.nextSetNum} 组 · 休息 ${restSec}s`;
           btn.className = 'detail-rest-cta' + (mode.isAlt ? ' is-alt' : '');
           btn.dataset.restAction = 'guided';
           return;
         }
+        if (menDegraded) {
+          btn.textContent = '✓ 已完成全部组 · 慢呼吸收尾，返回训练页';
+          btn.className = 'detail-rest-cta';
+          btn.dataset.restAction = 'degraded-done';
+          return;
+        }
+      }
+      if (menDegraded) {
+        btn.textContent = '慢呼吸放松 · 不用休息计时';
+        btn.className = 'detail-rest-cta';
+        btn.dataset.restAction = 'degraded-breath';
+        return;
       }
       btn.textContent = `⏱ 开始休息 ${restSec}s`;
       btn.className = 'detail-rest-cta is-manual';
@@ -7708,12 +8083,18 @@
       document.getElementById('detailSets').textContent = detailSlot
         ? getItemSetsLabel({ ...detailSlot, setCount: getModeSetCount(detailMode, detailSlot, ex) }, ex)
         : getItemSetsLabel(null, ex);
-      document.getElementById('detailRest').textContent = getItemRestLabel(detailSlot, ex);
+      document.getElementById('detailRest').textContent =
+        (state.detailSource === 'workout' && isMenstrualDegradedDetail(user, detailMode))
+          ? '慢呼吸' : getItemRestLabel(detailSlot, ex);
       // 目标肌群小模块写「点击进入」，点击转入模型页动作库看该动作发力
       document.getElementById('detailMuscles').textContent = '点击进入 ›';
       const musclesBox = document.getElementById('detailMusclesBox');
       if (musclesBox) musclesBox.onclick = () => openModelExercise(ex.id, true);
-      document.getElementById('detailTags').innerHTML = ex.tags.map(t => `<span class="target-tag">${escapeHtml(t)}</span>`).join('');
+      const todayLvDetail = user.id === 'liu' ? todayPeriodLevel() : null;
+      const menWarn = (todayLvDetail && !menstrualLevelAllows(ex, todayLvDetail))
+        ? `<span class="target-tag" style="color:#dc2626;background:#fef2f2">今天生理期${PERIOD_LEVELS[todayLvDetail].label}不推荐这个动作</span>` : '';
+      document.getElementById('detailTags').innerHTML = menWarn
+        + ex.tags.map(t => `<span class="target-tag">${escapeHtml(t)}</span>`).join('');
       document.getElementById('detailCue').textContent = ex.cue;
       document.getElementById('detailAntiError').textContent = ex.antiError;
       renderDetailFatigue(user, ex);
@@ -7756,13 +8137,14 @@
        6. TAB 1: 今日开练 & 燃脂自由编排子页
        ========================================================================= */
     function getModeProgress(user, mode) {
+      if (mode.isMenstrual) ensureMenstrualSetsFresh();
       const bucket = state.sets[user.id] || {};
       let done = 0; let total = 0;
       getModeItems(user, mode).forEach(item => {
         const ex = getExById(user, item.exId);
         const setCount = getModeSetCount(mode, item, ex);
         total += setCount;
-        const arr = bucket[`${mode.key}_${item.uid}`] || [];
+        const arr = bucket[modeSetKey(mode, item.uid)] || [];
         done += arr.filter(i => i >= 0 && i < setCount).length;
       });
       return { done, total };
@@ -7806,19 +8188,36 @@
         `;
         const levelBtn = document.getElementById('btnTodayPeriodLevel');
         if (levelBtn) levelBtn.addEventListener('click', async () => {
-          const today = periodTodayKey();
-          const lv = await showPeriodLevelDialog({
-            title: '改今天的生理期档位',
-            message: '对照生活例子选一档。',
-            current: periodLevelOf(today),
-            allowCancel: true,
-            allowDelete: true
-          });
-          if (lv === '__delete__') { const snap = snapshotPeriodState(); togglePeriodDay(today); renderWorkoutTab(); showPeriodUndoToast('已删除今天的生理期标记', snap); return; }
-          if (!lv || lv === periodLevelOf(today)) return;
-          setPeriodLevel(today, lv);
-          renderWorkoutTab();
-          showToast(`今天已改生理期${PERIOD_LEVELS[lv].label}，推荐${PERIOD_LEVELS[lv].plan}`, 'success');
+          if (levelBtn.dataset.busy) return;
+          levelBtn.dataset.busy = '1';
+          try {
+            const today = periodTodayKey();
+            const lv = await showPeriodLevelDialog({
+              title: '改今天的生理期档位',
+              message: '对照生活例子选一档。',
+              current: periodLevelOf(today),
+              allowCancel: true,
+              allowDelete: true
+            });
+            if (!lv) return;
+            if (periodTodayKey() !== today) {
+              renderWorkoutTab();
+              showToast('已经跨天了，请重新确认今天的生理期档位');
+              return;
+            }
+            if (!isPeriodDay(today)) {
+              renderWorkoutTab();
+              showToast('今天的生理期标记已经变了，请重新操作');
+              return;
+            }
+            if (lv === '__delete__') { const snap = snapshotPeriodState(); togglePeriodDay(today); renderWorkoutTab(); showPeriodUndoToast('已删除今天的生理期标记', snap); return; }
+            if (lv === periodLevelOf(today)) return;
+            setPeriodLevel(today, lv);
+            renderWorkoutTab();
+            showToast(`今天已改生理期${PERIOD_LEVELS[lv].label}，推荐${PERIOD_LEVELS[lv].plan}，进行中组数按档分开算`, 'success');
+          } finally {
+            delete levelBtn.dataset.busy;
+          }
         });
         const recBtn = document.getElementById('btnTodayRecommend');
         if (recBtn) recBtn.addEventListener('click', () => {
@@ -7983,7 +8382,7 @@
       const list = document.getElementById('workoutList');
       const renderWorkoutCardHTML = (item, itemIdx, isCompletedCard = false) => {
         const ex = getExById(user, item.exId);
-        const setKey = `${mode.key}_${item.uid}`;
+        const setKey = modeSetKey(mode, item.uid);
         const noteKey = (mode.isCardio || mode.isCustom) ? item.uid : ex.id;
         const setCount = getModeSetCount(mode, item, ex);
         const restSec = getItemRestSec(item, ex);
@@ -8136,7 +8535,12 @@
           const target = menstrualEditorTargetLevel();
           const override = getPlanOverride(user.id, 'menstrual:' + target)
             || (target === 'light' ? getPlanOverride(user.id, 'menstrual') : null);
-          plan = override ? override.map(it => ({ ...it })) : menstrualDefaultItemsForLevel(target, mode);
+          // 旧编排自愈：不符合目标档的动作直接滤掉，不留「请删除」死锁
+          const clean = override ? override.filter(it => {
+            const ex = getExById(user, it.exId);
+            return ex && menstrualLevelAllows(ex, target);
+          }) : [];
+          plan = clean.length ? clean.map(it => ({ ...it })) : menstrualDefaultItemsForLevel(target, mode);
         } else {
           plan = getModeItems(user, mode).map(it => ({ ...it }));
         }
@@ -8162,6 +8566,10 @@
         }
         savePlanOverride(user.id,
           state.editingModeKey === 'menstrual' ? menstrualEditorOverrideKey() : state.editingModeKey, next);
+        // 轻档已存新键，旧版 menstrual 键清掉，免得恢复默认时旧编排复活
+        if (state.editingModeKey === 'menstrual' && menstrualEditorTargetLevel() === 'light') {
+          savePlanOverride(user.id, 'menstrual', null);
+        }
         return true;
       }
       saveCardioPlan(user.id, next);
@@ -8169,7 +8577,7 @@
     }
     function editorDefaultSetCount(ex) {
       if (state.editorKind === 'mode' && state.editingModeKey === 'menstrual') return 2;
-      return state.editorKind === 'cardio' ? 3 : (ex.setCount || 3);
+      return state.editorKind === 'cardio' ? 3 : Math.min(10, ex.setCount || 3);
     }
     function renderCardioEditorPage() {
       const user = getUser();
@@ -8230,7 +8638,7 @@
         const cur = getEditorPlanState(user);
         const next = cur.plan.map(it => ({ ...it }));
         if (fn(next, cur) === false) return;
-        saveEditorPlan(user, next);
+        if (!saveEditorPlan(user, next)) { renderCardioEditorPage(); return; }
         renderCardioEditorPage();
       };
       listEl.querySelectorAll('[data-ed-up]').forEach(btn => btn.addEventListener('click', () => mutate(next => {
@@ -8275,7 +8683,7 @@
         libMethodsFor(user).map(m => `<button class="ed-cat-chip${state.editorMethod === m.key ? ' on' : ''}" data-ed-method="${m.key}" type="button">${m.label}</button>`).join('') + '</div>';
       const edMenLevel = isMenstrualEditor ? edTargetLevel
         : (state.editorMethod === 'menstrual'
-          ? effectivePeriodViewLevel(state.editorPeriodLevel, state.editorPeriodLevelDate) : null);
+          ? effectivePeriodViewLevel(state.editorPeriodLevel, state.editorPeriodLevelDate, state.editorPeriodLevelBase) : null);
       const levelRowHtml = edMenLevel ? periodLevelChipsHtml(edMenLevel, 'data-ed-period-level') : '';
       if (query) {
         const items = user.exercises.filter(ex => matchExerciseQuery(ex, query)
@@ -8305,7 +8713,7 @@
       poolEl.querySelectorAll('[data-ed-method]').forEach(btn => btn.addEventListener('click', () => {
         state.editorMethod = btn.dataset.edMethod;
         state.editorCat = null;
-        if (state.editorMethod === 'menstrual') { state.editorPeriodLevel = null; state.editorPeriodLevelDate = null; }
+        if (state.editorMethod === 'menstrual') { state.editorPeriodLevel = null; state.editorPeriodLevelDate = null; state.editorPeriodLevelBase = null; }
         renderCardioEditorPage();
       }));
       poolEl.querySelectorAll('[data-ed-period-level]').forEach(btn => btn.addEventListener('click', () => {
@@ -8315,6 +8723,7 @@
         } else {
           state.editorPeriodLevel = btn.dataset.edPeriodLevel;
           state.editorPeriodLevelDate = periodTodayKey();
+          state.editorPeriodLevelBase = todayPeriodLevel();
         }
         renderCardioEditorPage();
       }));
@@ -8361,6 +8770,7 @@
         state.editorCat = null;
         state.editorPeriodLevel = null;
         state.editorPeriodLevelDate = null;
+        state.editorPeriodLevelBase = null;
         state.editorPeriodTargetLevel = todayPeriodLevel() || 'light';
       }
       state.editingCustomPlanId = null;
@@ -8448,19 +8858,20 @@
           state.libraryMethod = b.dataset.libMethod;
           state.libraryCat = null;
           // 进入生理期库默认按当天档位筛选（手动切换只在当天有效）
-          if (state.libraryMethod === 'menstrual') { state.libraryPeriodLevel = null; state.libraryPeriodLevelDate = null; }
+          if (state.libraryMethod === 'menstrual') { state.libraryPeriodLevel = null; state.libraryPeriodLevelDate = null; state.libraryPeriodLevelBase = null; }
           renderLibraryTab();
           window.scrollTo(0, 0);
         });
       }
       const wrap = document.getElementById('libraryListWrap');
       const libMenLevel = state.libraryMethod === 'menstrual'
-        ? effectivePeriodViewLevel(state.libraryPeriodLevel, state.libraryPeriodLevelDate) : null;
+        ? effectivePeriodViewLevel(state.libraryPeriodLevel, state.libraryPeriodLevelDate, state.libraryPeriodLevelBase) : null;
       const libMenChips = libMenLevel ? periodLevelChipsHtml(libMenLevel, 'data-lib-period-level') : '';
       const bindLibMenChips = () => {
         wrap.querySelectorAll('[data-lib-period-level]').forEach(b => b.onclick = () => {
           state.libraryPeriodLevel = b.dataset.libPeriodLevel;
           state.libraryPeriodLevelDate = periodTodayKey();
+          state.libraryPeriodLevelBase = todayPeriodLevel();
           const groups = getLibraryGroups(user, 'menstrual', state.libraryPeriodLevel);
           if (state.libraryCat && !groups.some(g => g.key === state.libraryCat)) state.libraryCat = null;
           renderLibraryTab();
@@ -8511,7 +8922,7 @@
       const pcts = showDual
         ? `<span class="lib-pcts"><span class="lib-pct-main">${exCatSharePct(ex, ctx.method === 'top' ? 'base' : ctx.method, ctx.cat)}%</span><span class="lib-pct-sep"></span><span class="lib-pct-total">${exTotalSharePct(ex)}%</span></span>`
         : `<span class="lib-pcts"><span class="lib-pct-total">${exTotalSharePct(ex)}%</span></span>`;
-      return `<button data-lib-ex="${ex.id}" class="lib-item" type="button">${thumbHtml(ex)}<div class="lib-body"><div class="lib-name">${escapeHtml(ex.name)}</div><div class="lib-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)} · ${escapeHtml(ex.catLabels.join('/'))}</div><div class="lib-tags">${(getUser().id === 'liu' && isMenstrualEx(ex)) ? `<span class="lib-tag" style="color:#dc2626;background:#fef2f2">生理期·${menstrualLevelsOf(ex).map(lv => PERIOD_LEVELS[lv].short).join('')}档可练</span>` : ''}${ex.tags.slice(0, 3).map(t => `<span class="lib-tag">${escapeHtml(t)}</span>`).join('')}</div></div>${pcts}<span class="lib-arrow">›</span></button>`;
+      return `<button data-lib-ex="${ex.id}" class="lib-item" type="button">${thumbHtml(ex)}<div class="lib-body"><div class="lib-name">${escapeHtml(ex.name)}</div><div class="lib-meta">${escapeHtml(ex.sets)} · ${escapeHtml(ex.equip)} · ${escapeHtml(ex.catLabels.join('/'))}</div><div class="lib-tags">${(getUser().id === 'liu' && isMenstrualEx(ex)) ? `<span class="lib-tag" style="color:#dc2626;background:#fef2f2">生理期·${menstrualLevelsOf(ex).map(lv => PERIOD_LEVELS[lv].short).join('')}档可练${todayPeriodLevel() && !menstrualLevelAllows(ex, todayPeriodLevel()) ? ` · 今天${PERIOD_LEVELS[todayPeriodLevel()].label}不推荐` : ''}</span>` : ''}${ex.tags.slice(0, 3).map(t => `<span class="lib-tag">${escapeHtml(t)}</span>`).join('')}</div></div>${pcts}<span class="lib-arrow">›</span></button>`;
     }
     /* =========================================================================
        8. TAB 3: 设置菜单 & 3 个整页子界面
@@ -8604,6 +9015,7 @@
     }
 
     function buildBackupJson() {
+      migrateFuturePeriodDays();
       const payload = {
         format: 'couple_workout_backup_v1',
         version: APP_VERSION,
@@ -8759,6 +9171,14 @@
       // 旧备份无 periodMeta/levels：档位为空可日历补选，之后按「昨天是否标记」推断是否继续询问
       state.periodMeta = sanitizePeriodMeta(d.periodMeta);
       savePeriodMeta();
+      // 导入的未来正式标记转预测、过期预测清理、旧稍后提醒不压住询问
+      migrateFuturePeriodDays();
+      if (Array.isArray(state.checkins.liu)) {
+        state.checkins.liu.forEach(c => {
+          if (c && c.mode === 'menstrual' && !PERIOD_LEVEL_KEYS.includes(c.periodLevel)) c.periodLevel = null;
+        });
+        writeJSON(STORAGE_KEYS.CHECKINS, state.checkins);
+      }
       state.unlockedBadges = normalized.unlockedBadges;
       writeJSON(STORAGE_KEYS.UNLOCKED_BADGES, state.unlockedBadges);
       ensureUserBuckets('youhu');
@@ -8788,10 +9208,11 @@
       const show = shouldShowReminder(user.id, state.checkins[user.id] || [], state.prefs, todayKey);
       el.classList.toggle('hidden', !show);
       if (!show) { el.innerHTML = ''; return; }
+      const remLv = user.id === 'liu' ? todayPeriodLevel() : null;
       el.innerHTML = `
         <div class="b2-banner-main">
-          <div class="b2-banner-title">⏰ ${escapeHtml(user.name)}，今天还没训练</div>
-          <div class="b2-banner-sub">不用练满全套，先完成今日推荐的第一个动作也算开局。</div>
+          <div class="b2-banner-title">⏰ ${escapeHtml(user.name)}，${remLv === 'heavy' ? '今天生理期重档，休息也算数' : (remLv === 'medium' ? '今天生理期中档，轻轻动一动就好' : '今天还没训练')}</div>
+          <div class="b2-banner-sub">${remLv === 'heavy' ? '只做拉伸呼吸，难受就躺着休息，不用打卡凑数。' : (remLv === 'medium' ? '拉伸、低冲击有氧或温和核心，状态不好就休息。' : '不用练满全套，先完成今日推荐的第一个动作也算开局。')}</div>
         </div>
         <button id="btnReminderDismiss" class="b2-btn ghost" type="button">今天先不了</button>`;
       const btn = document.getElementById('btnReminderDismiss');
@@ -10279,7 +10700,7 @@
 
       // 图例
       document.getElementById('calLegend').innerHTML = user.id === 'liu'
-        ? `<span class="cal-legend-item"><span class="dot"></span>力量训练</span><span class="cal-legend-item"><span class="dot amber"></span>燃脂日</span><span class="cal-legend-item"><span class="dot teal"></span>每日复位</span><span class="cal-legend-item"><span class="dot period"></span>生理期（轻/中/重档）</span>`
+        ? `<span class="cal-legend-item"><span class="dot"></span>力量训练</span><span class="cal-legend-item"><span class="dot amber"></span>燃脂日</span><span class="cal-legend-item"><span class="dot teal"></span>每日复位</span><span class="cal-legend-item"><span class="dot period"></span>生理期（轻/中/重档）</span><span class="cal-legend-item"><span class="dot period" style="opacity:.45"></span>生理期预测（虚线框）</span>`
         : `<span class="cal-legend-item"><span class="dot"></span>力量训练</span><span class="cal-legend-item"><span class="dot amber"></span>燃脂日</span>`;
 
       // 日历网格（周一为每周第一天）
@@ -10343,59 +10764,94 @@
           const selLv = periodLevelOf(sel) || predictedPeriodLevelOf(sel);
           const selInfo = selLv ? PERIOD_LEVELS[selLv] : null;
           const cyc = periodCycleSummary(todayKey);
-          const cycleHtml = cyc ? `<span class="cal-cycle-summary">周期小结（仅供参考）：${cyc.dayNo ? `本次第 ${cyc.dayNo} 天 · ` : ''}上次开始 ${periodDateLabel(cyc.lastStart)}${cyc.avgCycle ? ` · 平均周期约 ${cyc.avgCycle} 天 · 预计下次 ${periodDateLabel(cyc.predictedNext)}` : ' · 记录满两次开始后显示平均周期与预计下次'}</span>` : '';
+          const cycleHtml = cyc ? `<span class="cal-cycle-summary">周期小结（仅供参考）：${cyc.todayMarked
+            ? `本次第 ${cyc.dayNo} 天 · 本次开始 ${periodDateLabel(cyc.lastStart)}`
+            : (cyc.pendingToday
+              ? `本次已标记 ${cyc.markedSpan} 天（到昨天）· 今天待确认 · 本次开始 ${periodDateLabel(cyc.lastStart)}`
+              : `上次开始 ${periodDateLabel(cyc.lastStart)} · 上次标记到 ${periodDateLabel(cyc.lastEnd)}`)}${cyc.avgCycle
+            ? ` · 平均周期约 ${cyc.avgCycle} 天 · ${cyc.predictedOverdueDays
+              ? `原预计 ${periodDateLabel(cyc.originalPredictedNext)} 已过 ${cyc.predictedOverdueDays} 天，按平均周期顺延约 ${periodDateLabel(cyc.predictedNext)}`
+              : `预计下次开始约 ${periodDateLabel(cyc.predictedNext)}`}`
+            : (cyc.startsCount < 2
+              ? ' · 记录满两次开始后显示平均周期与预计下次'
+              : ' · 两次开始间隔不在 15–60 天，暂不估算平均周期')}</span>` : '';
           const sp = sel.split('-');
           const selLabel = `${parseInt(sp[1], 10)}月${parseInt(sp[2], 10)}日`;
           const levelBtns = (selIsPeriod || selIsPredicted)
             ? `<span class="cal-period-levels" role="tablist" aria-label="生理期档位">${PERIOD_LEVEL_KEYS.map(lv =>
                 `<button class="cal-period-lv-btn${lv === selLv ? ' on' : ''}" data-cal-period-level="${lv}" type="button">${PERIOD_LEVELS[lv].label}</button>`).join('')}</span>`
             : '';
+          const periodSuffix = (sel >= addDaysToDateKey(todayKey, -1) && !selIsPredicted)
+            ? '不自动延续，每天进 App 弹窗确认。' : '';
           periodBar.innerHTML = `<div class="cal-period-bar"><span class="cp-text"><strong>生理期</strong>：${selLabel}${selIsPeriod
-            ? `已标记${selInfo ? `·${selInfo.label}` : '·未选档'}，推荐${selInfo ? selInfo.plan : '轻练'}。改档：`
+            ? `已标记${selInfo ? `·${selInfo.label}` : '·未选档'}，${sel === todayKey ? '今天推荐' : '当天计划'}${selInfo ? selInfo.plan : '轻练'}。改档：`
             : (selIsPredicted
               ? `预测标记${selInfo ? `·${selInfo.label}` : ''}，到那天弹窗确认，不自动算。改预测档：`
-              : (sel > todayKey ? '未标记。未来日期只能先存预测，到那天确认真的来了才算。' : '未标记。标记时对照生活例子选轻/中/重档。'))}不自动延续，每天进 App 弹窗确认。</span>${levelBtns}<button id="btnTogglePeriod" class="cal-period-btn${(selIsPeriod || selIsPredicted) ? ' off' : ''}" type="button">${selIsPeriod ? '删除标记' : (selIsPredicted ? '删除预测' : (sel > todayKey ? '存为预测' : '标记为生理期'))}</button>${cycleHtml}</div>`;
+              : (sel > todayKey ? '未标记。未来日期只能先存预测，到那天确认真的来了才算。' : '未标记。标记时对照生活例子选轻/中/重档。'))}${periodSuffix}</span>${levelBtns}<button id="btnTogglePeriod" class="cal-period-btn${(selIsPeriod || selIsPredicted) ? ' off' : ''}" type="button">${selIsPeriod ? '删除标记' : (selIsPredicted ? '删除预测' : (sel > todayKey ? '存为预测' : '标记为生理期'))}</button>${cycleHtml}</div>`;
           periodBar.querySelectorAll('[data-cal-period-level]').forEach(btn => btn.addEventListener('click', () => {
             const lv = btn.dataset.calPeriodLevel;
             if (lv === selLv) return;
             if (selIsPredicted) {
+              if (!isPredictedPeriodDay(sel)) { renderCalendarPage(); return; }
               ensurePeriodMeta().predictedLevels[sel] = lv;
               savePeriodMeta();
-            } else setPeriodLevel(sel, lv);
+            } else if (!setPeriodLevel(sel, lv)) { renderCalendarPage(); return; }
             renderCalendarPage();
             showToast(`${selLabel}已改${selIsPredicted ? '预测' : '生理期'}${PERIOD_LEVELS[lv].label}`, 'success');
           }));
           const pBtn = document.getElementById('btnTogglePeriod');
           if (pBtn) pBtn.addEventListener('click', async () => {
-            if (selIsPeriod || selIsPredicted) {
-              const snap = snapshotPeriodState();
-              togglePeriodDay(sel);
-              renderCalendarPage();
-              showPeriodUndoToast(selIsPredicted ? '已删除预测标记' : '已删除生理期标记', snap);
-              return;
-            }
-            if (sel > todayKey) {
-              const okFuture = await showAppDialog({
-                title: '这是提前预测标记吗？',
-                message: `${selLabel}还没到，只能先存为预测标记，不会自动算生理期、不会改那天计划；到那天进 App 会弹窗确认真的来了吗，确认后才转正式标记。`,
-                confirmText: '存为预测',
-                cancelText: '取消'
+            if (pBtn.dataset.busy) return;
+            pBtn.dataset.busy = '1';
+            try {
+              if (selIsPeriod || selIsPredicted) {
+                const snap = snapshotPeriodState();
+                togglePeriodDay(sel);
+                renderCalendarPage();
+                const delMsg = selIsPredicted
+                  ? '已删除预测标记'
+                  : (sel === addDaysToDateKey(todayKey, -1) && !isPeriodDay(todayKey)
+                    ? '已删除昨天标记，今天是否生理期回首页弹窗确认'
+                    : '已删除生理期标记');
+                showPeriodUndoToast(delMsg, snap);
+                return;
+              }
+              if (sel > todayKey) {
+                const okFuture = await showAppDialog({
+                  title: '这是提前预测标记吗？',
+                  message: `${selLabel}还没到，只能先存为预测标记，不会自动算生理期、不会改那天计划；到那天进 App 会弹窗确认真的来了吗，确认后才转正式标记。`,
+                  confirmText: '存为预测',
+                  cancelText: '取消'
+                });
+                if (!okFuture) return;
+              }
+              const level = await showPeriodLevelDialog({
+                title: sel > todayKey ? `${selLabel}预测档位` : `标记${selLabel}为生理期 · 选档位`,
+                message: '对照生活例子选一档。',
+                allowCancel: true
               });
-              if (!okFuture) return;
+              if (!level) return;
+              if (periodTodayKey() !== todayKey) {
+                renderCalendarPage();
+                showToast('已经跨天了，请重新确认要标记的日期');
+                return;
+              }
+              if (isPeriodDay(sel) || isPredictedPeriodDay(sel)) {
+                renderCalendarPage();
+                showToast('这一天的生理期状态已经变了，请重新操作');
+                return;
+              }
+              togglePeriodDay(sel, level);
+              renderCalendarPage();
+              const info = PERIOD_LEVELS[level];
+              if (sel > todayKey) showToast(`已存${selLabel}为生理期预测·${info.label}，到那天弹窗确认`, 'success');
+              else if (sel === todayKey) showToast(`已标记今天为生理期${info.label}，推荐${info.title}；明天进 App 会询问是否继续`, 'success');
+              else if (dateKeyDiffDays(sel, todayKey) <= 7 && !isPeriodDay(todayKey)) showToast(`已补标${selLabel}为生理期${info.label}，回首页会弹窗确认今天`, 'success');
+              else if (dateKeyDiffDays(sel, todayKey) <= 7) showToast(`已补标${selLabel}为生理期${info.label}，今天已标记`, 'success');
+              else showToast(`已标记${selLabel}为生理期${info.label}，当天计划${info.plan}`, 'success');
+            } finally {
+              delete pBtn.dataset.busy;
             }
-            const level = await showPeriodLevelDialog({
-              title: sel > todayKey ? `${selLabel}预测档位` : `标记${selLabel}为生理期 · 选档位`,
-              message: '对照生活例子选一档。',
-              allowCancel: true
-            });
-            if (!level) return;
-            togglePeriodDay(sel, level);
-            renderCalendarPage();
-            const info = PERIOD_LEVELS[level];
-            if (sel > todayKey) showToast(`已存${selLabel}为生理期预测·${info.label}，到那天弹窗确认`, 'success');
-            else if (sel === todayKey) showToast(`已标记今天为生理期${info.label}，推荐${info.title}；明天进 App 会询问是否继续`, 'success');
-            else if (dateKeyDiffDays(sel, todayKey) <= 7) showToast(`已补标${selLabel}为生理期${info.label}，回首页会弹窗确认今天`, 'success');
-            else showToast(`已标记${selLabel}为生理期${info.label}，当天推荐${info.plan}`, 'success');
           });
         }
       }
@@ -10972,6 +11428,15 @@
           skipRestTimerToNextSet();
           return;
         }
+        if (action === 'degraded-breath') {
+          showToast('今天中/重档只做慢呼吸，不用休息计时');
+          return;
+        }
+        if (action === 'degraded-done') {
+          closeSubpage({ scrollTop: true });
+          showToast('慢呼吸放松，难受就休息', 'success');
+          return;
+        }
 
         if (action === 'guided' && state.detailSource === 'workout' && !mode.isCardio) {
           ensureUserBuckets(user.id);
@@ -10984,6 +11449,17 @@
             state.sets[user.id][info.setKey] = nextArr;
             writeJSON(STORAGE_KEYS.SETS, state.sets);
             const after = getNonCardioSetStatus(user, mode, ex, slot);
+            if (isMenstrualDegradedDetail(user, mode)) {
+              clearMenstrualRestTimer();
+              if (after.isAllDone) {
+                closeSubpage({ scrollTop: true });
+                showToast(`已完成「${ex.name}」全部 ${after.totalSets} 组，慢呼吸收尾`, 'success');
+              } else {
+                updateDetailRestButton();
+                showToast(`已完成第 ${info.nextSetNum}/${after.totalSets} 组，慢呼吸放松后再做下一组`);
+              }
+              return;
+            }
             const ctx = {
               userId: user.id,
               modeKey: mode.key,
@@ -11008,6 +11484,10 @@
           }
         }
 
+        if (isMenstrualDegradedDetail(user, mode)) {
+          showToast('今天中/重档只做慢呼吸，不用休息计时');
+          return;
+        }
         const manualSlot = (state.detailSource === 'workout') ? findWorkoutItem(user, mode, ex.id, state.detailItemUid) : null;
         const manualRest = getItemRestSec(manualSlot, ex);
         startTimer(manualRest, null);
@@ -11053,8 +11533,13 @@
         const user = getUser();
         const ok = await showAppDialog({ title: '恢复默认', message: '恢复这个训练日的默认动作和组数？你的编辑会被清除。', confirmText: '恢复默认', cancelText: '取消' });
         if (!ok) return;
-        if (state.editorKind === 'mode') savePlanOverride(user.id,
-          state.editingModeKey === 'menstrual' ? menstrualEditorOverrideKey() : state.editingModeKey, null);
+        if (state.editorKind === 'mode') {
+          savePlanOverride(user.id,
+            state.editingModeKey === 'menstrual' ? menstrualEditorOverrideKey() : state.editingModeKey, null);
+          if (state.editingModeKey === 'menstrual' && menstrualEditorTargetLevel() === 'light') {
+            savePlanOverride(user.id, 'menstrual', null);
+          }
+        }
         else saveCardioPlan(user.id, createDefaultCardioPlan());
         renderCardioEditorPage();
         showToast('已恢复默认动作');
@@ -11103,7 +11588,8 @@
         const user = getUser();
         const mode = getCurrentMode(user);
         ensureUserBuckets(user.id);
-        getModeItems(user, mode).forEach(item => { delete state.sets[user.id][`${mode.key}_${item.uid}`]; });
+        if (mode.isMenstrual) clearAllMenstrualSets();
+        else getModeItems(user, mode).forEach(item => { delete state.sets[user.id][modeSetKey(mode, item.uid)]; });
         writeJSON(STORAGE_KEYS.SETS, state.sets);
         clearSessionStart(user.id, mode.key);
         state.completedSectionExpanded = false;
@@ -11211,7 +11697,7 @@
         const exMap = new Map();
         getModeItems(user, mode).forEach(item => {
           const ex = getExById(user, item.exId);
-          const arr = Array.isArray(state.sets[user.id][`${mode.key}_${item.uid}`]) ? state.sets[user.id][`${mode.key}_${item.uid}`] : [];
+          const arr = Array.isArray(state.sets[user.id][modeSetKey(mode, item.uid)]) ? state.sets[user.id][modeSetKey(mode, item.uid)] : [];
           const setCount = getModeSetCount(mode, item, ex);
           const doneSets = new Set(arr.filter(i => Number.isInteger(i) && i >= 0 && i < setCount)).size;
           if (doneSets <= 0) return;
@@ -11248,7 +11734,8 @@
           ts: now.getTime()
         });
         writeJSON(STORAGE_KEYS.CHECKINS, state.checkins);
-        getModeItems(user, mode).forEach(item => { delete state.sets[user.id][`${mode.key}_${item.uid}`]; });
+        if (mode.isMenstrual) clearAllMenstrualSets();
+        else getModeItems(user, mode).forEach(item => { delete state.sets[user.id][modeSetKey(mode, item.uid)]; });
         writeJSON(STORAGE_KEYS.SETS, state.sets);
         clearSessionStart(user.id, mode.key);
         state.completedSectionExpanded = false;
@@ -11297,8 +11784,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '2.0.6';
-    const APP_VERSION_CODE = 28;
+    const APP_VERSION = '2.0.7';
+    const APP_VERSION_CODE = 29;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
