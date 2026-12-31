@@ -2126,6 +2126,24 @@
     .period-level-opt .plo-title{display:block;font-size:14px;font-weight:800;color:#dc2626}
     .period-level-opt .plo-desc{display:block;font-size:12px;line-height:1.55;color:var(--text-2);margin-top:2px}
     .period-level-opt.on{border-color:#dc2626;box-shadow:0 0 0 1.5px #dc2626 inset}
+    .period-level-opt .plo-life{display:block;font-size:12.5px;line-height:1.55;color:var(--text-1);font-weight:700;margin-top:3px}
+    .period-prompt-actions{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+    .period-prompt-btn{padding:12px 14px;border-radius:13px;border:1.5px solid #fecaca;background:#fef2f2;color:#dc2626;font-size:14px;font-weight:800;width:100%}
+    html[data-theme="dark"] .period-prompt-btn{background:#450a0a;border-color:#7f1d1d}
+    .period-prompt-btn.primary{background:#dc2626;border-color:#b91c1c;color:#fff}
+    .period-prompt-btn.later{background:var(--bg-card);border-color:var(--border);color:var(--text-2);font-weight:700}
+    .today-rec-actions{display:flex;flex-direction:column;gap:7px;flex-shrink:0;align-items:stretch}
+    .today-rec-level-btn{padding:8px 14px;border-radius:999px;background:var(--bg-card);border:1.5px solid #fca5a5;color:#dc2626;font-size:12.5px;font-weight:800;white-space:nowrap}
+    .cal-day.is-period-predicted{color:#dc2626;border:1.5px dashed #fca5a5;background:#fff7f7}
+    html[data-theme="dark"] .cal-day.is-period-predicted{background:#450a0a}
+    .cal-cycle-summary{flex-basis:100%;font-size:12px;line-height:1.6;color:var(--text-2)}
+    .week-day.is-period-predicted{border-color:#fca5a5;border-style:dashed}
+    .week-tag.period-predicted{background:#fff1f2;color:#dc2626;border:1px dashed #fca5a5}
+    .week-tag.period-pending{background:#fff7ed;color:#c2410c;border:1px dashed #fdba74}
+    .toast-undo-btn{margin-left:4px;padding:3px 10px;border-radius:999px;background:#dc2626;color:#fff;font-size:12px;font-weight:800;flex-shrink:0}
+    .toast.show-undo{pointer-events:auto}
+    .ed-target-note{font-size:12.5px;line-height:1.6;color:#dc2626;font-weight:700;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:8px 11px;margin-bottom:8px}
+    html[data-theme="dark"] .ed-target-note{background:#450a0a;border-color:#7f1d1d}
     /* 编排滑动分类 */
     .ed-cat-scroll{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .ed-cat-scroll::-webkit-scrollbar{display:none}
@@ -3067,6 +3085,7 @@
     <div class="toast-inner">
       <span id="toastDot" class="toast-dot"></span>
       <span id="toastMsg">操作成功</span>
+      <button id="toastUndoBtn" class="toast-undo-btn hidden" type="button">撤销</button>
     </div>
   </div>
 
@@ -3208,15 +3227,18 @@
        重=只拉伸呼吸休息。items 为中/重档默认编排，轻档用 menstrual 模式默认编排。 */
     const PERIOD_LEVEL_KEYS = ['light', 'medium', 'heavy'];
     const PERIOD_LEVELS = {
-      light: { key: 'light', label: '轻档', short: '轻', title: '生理期轻练', plan: '轻力量可练',
-        desc: '状态尚可：拉伸活动度+温和核心+轻力量，负荷约平时 40–60%、RPE 4–6、留 4 次以上余力，不憋气不力竭。',
+      light: { key: 'light', label: '轻档', short: '轻', title: '生理期轻练', plan: '轻力量可练', fatigueCoef: 0.6,
+        life: '完全没感觉，能正常上班逛街，只是不能游泳、泡澡。',
+        desc: '完全没感觉才选轻档：拉伸活动度+温和核心+轻力量，负荷约平时 40–60%、RPE 4–6、留 4 次以上余力，不憋气不力竭；硬拉/深蹲类只用轻重量，不冲重量。',
         menCats: null, items: null },
-      medium: { key: 'medium', label: '中档', short: '中', title: '生理期中档 · 拉伸有氧', plan: '拉伸+低冲击有氧+温和核心',
-        desc: '有些不适但能活动：只做拉伸活动度、低冲击有氧（能完整说话）和温和核心，不做力量负重。',
+      medium: { key: 'medium', label: '中档', short: '中', title: '生理期中档 · 拉伸有氧', plan: '拉伸+低冲击有氧+温和核心', fatigueCoef: 0.3,
+        life: '有点腰酸腹胀、没精神，想早点休息，散步、做家务还行。',
+        desc: '只要有点不适就选这档，不用硬撑：只做拉伸活动度、低冲击有氧（能完整说话）和温和核心，不做力量负重。',
         menCats: ['mobility_stretch', 'gentle_core', 'low_impact_cardio'],
         items: [{exId:'cat-camel',role:'拉伸活动度',setCount:2},{exId:'open-book-rotation',role:'拉伸活动度',setCount:2},{exId:'90-90-hip-switches',role:'髋部活动度',setCount:2},{exId:'half-kneeling-hip-flexor-rock',role:'拉伸活动度',setCount:2},{exId:'incline-treadmill-walk',role:'低冲击有氧·能完整说话',setCount:1},{exId:'dead-bug',role:'温和核心',setCount:2},{exId:'bird-dog',role:'温和核心',setCount:2},{exId:'suspension-chest-stretch',role:'拉伸收尾',setCount:1}] },
-      heavy: { key: 'heavy', label: '重档', short: '重', title: '生理期重档 · 拉伸呼吸休息', plan: '只拉伸呼吸休息',
-        desc: '明显不适：只做温和拉伸配合慢呼吸，其余休息；腹痛明显加重、头晕恶心或出血异常增多时停下，持续异常就医。',
+      heavy: { key: 'heavy', label: '重档', short: '重', title: '生理期重档 · 拉伸呼吸休息', plan: '只拉伸呼吸休息', fatigueCoef: 0,
+        life: '肚子疼、腰酸明显，不想出门、不想动，只想躺着休息。',
+        desc: '明显难受就选这档：只做温和拉伸配合慢呼吸，其余休息；腹痛明显加重、头晕恶心或出血异常增多时停下，持续异常就医。',
         menCats: ['mobility_stretch'],
         items: [{exId:'seated-pelvic-tilt-anterior-posterior',role:'呼吸配合',setCount:2},{exId:'cat-camel',role:'拉伸呼吸',setCount:2},{exId:'open-book-rotation',role:'拉伸呼吸',setCount:2},{exId:'pilates-mermaid',role:'拉伸呼吸',setCount:1},{exId:'adductor-groin-stretch',role:'拉伸呼吸',setCount:1},{exId:'seated-thoracic-extension-chest-opener',role:'拉伸呼吸',setCount:2},{exId:'suspension-chest-stretch',role:'拉伸呼吸',setCount:1},{exId:'seated-lateral-neck-flexion-hold',role:'拉伸呼吸',setCount:1}] }
     };
@@ -3306,6 +3328,7 @@
       editorCat: null,
       editorPeriodLevel: null,
       editorPeriodLevelDate: null,
+      editorPeriodTargetLevel: null,
       fromSidebar: null,
       editorReturnSidebar: false,
       editingModeKey: null,
@@ -3597,7 +3620,14 @@
         if (lv) {
           const lvOverride = getPlanOverride(user.id, 'menstrual:' + lv)
             || (lv === 'light' ? getPlanOverride(user.id, 'menstrual') : null);
-          if (lvOverride) return lvOverride.map(it => ({ ...it }));
+          if (lvOverride) {
+            // 旧版串档编排自愈：不符合当天档位的动作不进训练页
+            const clean = lvOverride.filter(it => {
+              const ex = getExById(user, it.exId);
+              return ex && menstrualLevelAllows(ex, lv);
+            });
+            if (clean.length) return clean.map(it => ({ ...it }));
+          }
           const lvItems = PERIOD_LEVELS[lv].items;
           if (lvItems) return lvItems.map(it => ({ ...it, uid: it.exId }));
         }
@@ -3862,10 +3892,12 @@
       const it = (MENSTRUAL.items || {})[ex.id];
       return it ? it.cat : null;
     }
+    /* 中档偏激进项移除：爬楼机/影子拳击只在轻档出现，中档不再收 */
+    const MENSTRUAL_MEDIUM_EXCLUDE = new Set(['stair-climber', 'shadow-boxing']);
     function menstrualLevelAllows(ex, level) {
       const cat = menstrualCatKeyOf(ex);
       if (!cat) return false;
-      if (level === 'medium') return PERIOD_LEVELS.medium.menCats.includes(cat);
+      if (level === 'medium') return !MENSTRUAL_MEDIUM_EXCLUDE.has(ex.id) && PERIOD_LEVELS.medium.menCats.includes(cat);
       if (level === 'heavy') return cat === 'mobility_stretch' && ex.cat === 'mobility';
       return true; // light: 293 全部合规
     }
@@ -3874,6 +3906,12 @@
     }
     function menstrualLevelCount(level) {
       return ALL_EXERCISES.filter(ex => menstrualLevelAllows(ex, level)).length;
+    }
+    /* 轻档硬拉/深蹲类轻重量提示（动作库/编排/训练页共用） */
+    function menstrualLightWeightHint(ex) {
+      if (!ex || !isMenstrualEx(ex)) return '';
+      const t = (ex.name + ' ' + (ex.nameEn || '')).toLowerCase();
+      return /硬拉|深蹲|deadlift|squat/.test(t) ? '生理期轻档：只用轻重量（平时四到六成），不冲重量、不力竭' : '';
     }
     /* 动作库/编排编辑器当前查看档位：手动切换只在当天有效，否则默认跟随当天档位，
        今天不是生理期（或旧数据未选档）时默认轻档看全部 293。 */
@@ -3989,7 +4027,7 @@
     /* ===== v1.9.6: 50 肌群疲劳度与动态计划（左右合并，自然训练口径，audit3 权威校准） =====
        占比=相对主练激活(主练100%，非合计100%)，682 动作按 EMG/生物力学逐个重修（data/muscle50.js）。
        每组有效单位 u = 占比^1.3(辅助肌压缩，EMG占比≠疲劳份额) × 类型(复合1.0/孤立0.85)
-       × 强度(近力竭RIR0-1取1.35/常规RIR2-3取1.0/拉伸轻档RIR≥5取0.55)；生理期轻练再 ×0.6。
+       × 强度(近力竭RIR0-1取1.35/常规RIR2-3取1.0/拉伸轻档RIR≥5取0.55)；生理期按档：轻×0.6/中×0.3/重不计疲劳。
        疲劳% = 100×(1-exp(-U/3.8)) 饱和曲线（10组是周量非单次满格，边际递减）：
        4组卧推常规胸中束65%黄、近力竭76%红，10组主练93%。
        恢复：指数衰减，半衰期=0.6×50肌群基准baseH(30-84h，用户确认版)，近力竭为主时半衰期×1.2；
@@ -4027,6 +4065,16 @@
       (state.checkins[user.id] || []).forEach(c => {
         if (!c || c.isCardio || c.mode === 'cardio' || c.mode === 'reset') return;
         const dateKey = getCheckinDateKey(c);
+        // 生理期疲劳分档：打卡存档位优先，旧记录按标签/当天标记推断，无档按轻档
+        let menCoef = 1;
+        if (c.mode === 'menstrual') {
+          const lv = PERIOD_LEVEL_KEYS.includes(c.periodLevel) ? c.periodLevel
+            : (String(c.label || '').includes('重档') ? 'heavy'
+            : (String(c.label || '').includes('中档') ? 'medium'
+            : (periodLevelOf(dateKey) || 'light')));
+          menCoef = PERIOD_LEVELS[lv].fatigueCoef;
+          if (menCoef <= 0) return; // 重档拉伸呼吸=休息恢复，不计疲劳
+        }
         let ts = c.ts || 0;
         if (!ts) { const p = dateKey.split('-').map(n => parseInt(n,10)); ts = new Date(p[0], p[1]-1, p[2], 18).getTime(); }
         if (ts > now || now - ts > 10 * 86400000) return;
@@ -4036,7 +4084,7 @@
           if (!ex || ex.cat === 'cardio') return;
           const typeCoef = isCompoundEx(ex) ? 1.0 : 0.85;
           const rawInten = fatigueIntensity(user, ex, item);
-          const inten = rawInten * (c.mode === 'menstrual' ? 0.6 : 1);
+          const inten = rawInten * menCoef;
           const shares = exFatigueShares(ex);
           Object.entries(shares).forEach(([g, share]) => {
             const units = item.sets * Math.pow(share, 1.3) * typeCoef * inten;
@@ -4141,6 +4189,9 @@
     }
     function showToast(msg, type = 'normal') {
       const toast = document.getElementById('toast');
+      const undoBtn = document.getElementById('toastUndoBtn');
+      if (undoBtn) { undoBtn.classList.add('hidden'); undoBtn.onclick = null; }
+      toast.classList.remove('show-undo');
       document.getElementById('toastMsg').textContent = msg;
       document.getElementById('toastDot').className = 'toast-dot' + (type === 'success' ? ' success' : '');
       toast.classList.add('show');
@@ -4337,8 +4388,8 @@
           reason: trainedToday
             ? `今天已标记生理期${info ? info.label : ''}且已打卡；还想动就按${info ? info.label : '轻练'}做${info ? info.plan : '活动度'}，不必加量。难受就休息。`
             : info
-              ? `今天生理期${info.label}，推荐${info.plan}。${info.desc}档位不对可在日历改档。`
-              : '今天已标记生理期（旧标记未选档位，可在日历补选轻/中/重），先按生理期轻练：拉伸活动度+温和核心+轻力量，负荷约平时 40–60%、不力竭。状态好可按原计划，腹痛加重/头晕/出血异常增多就停练休息。' };
+              ? `今天生理期${info.label}，推荐${info.plan}。${info.desc}档位不对点「改档」直接换。`
+              : '今天已标记生理期（旧标记未选档位，点「改档」补选轻/中/重），先按生理期轻练：拉伸活动度+温和核心+轻力量，负荷约平时 40–60%、不力竭。状态好可按原计划，腹痛加重/头晕/出血异常增多就停练休息。' };
       }
       const cycle = ['posture','splitA','splitB','splitC','cardio','bodybuilding','bodybuildingB'];
       const labelOf = key => { const m = user.modes.find(x => x.key === key); return m ? m.label : key; };
@@ -4366,8 +4417,12 @@
       }
       const idx = cycle.indexOf(last.mode);
       const nextKey = daysAgo >= 5 ? cycle[0] : cycle[(idx >= 0 ? idx + 1 : 0) % cycle.length];
+      const endedAt = user.id === 'liu' ? ensurePeriodMeta().lastEndedDate : null;
+      const justEnded = endedAt && dateKeyDiffDays(endedAt, todayKey) >= 0 && dateKeyDiffDays(endedAt, todayKey) <= 3;
       return { modeKey: nextKey, label: labelOf(nextKey), isRest: false, lastModeKey: last.mode, daysAgo,
-        reason: daysAgo >= 5
+        reason: justEnded
+          ? `生理期刚结束，按轮换接「${labelOf(nextKey)}」，不用补练跳过的日子；先用平时七八成重量找回感觉，状态稳了再加。`
+          : daysAgo >= 5
           ? `上次「${labelOf(last.mode)}」是 ${daysAgo} 天前，间隔较久，先回到「${labelOf(nextKey)}」找回节奏。`
           : `上次「${labelOf(last.mode)}」是 ${daysAgo} 天前，按轮换今天接「${labelOf(nextKey)}」。` };
     }
@@ -5020,30 +5075,127 @@
        旧数据无档位时为空（日历可补选）。 */
     function sanitizePeriodMeta(raw) {
       const src = (raw && typeof raw === 'object') ? raw : {};
-      const levels = {};
-      if (src.levels && typeof src.levels === 'object') {
-        Object.keys(src.levels).sort().slice(-400).forEach(k => {
-          if (/^\d{4}-\d{2}-\d{2}$/.test(k) && PERIOD_LEVEL_KEYS.includes(src.levels[k])) levels[k] = src.levels[k];
-        });
-      }
+      const cleanLevels = obj => {
+        const out = {};
+        if (obj && typeof obj === 'object') {
+          Object.keys(obj).sort().slice(-400).forEach(k => {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(k) && PERIOD_LEVEL_KEYS.includes(obj[k])) out[k] = obj[k];
+          });
+        }
+        return out;
+      };
+      const dateOrNull = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : null;
       return {
         active: (src.active === true || src.active === false) ? src.active : null,
-        lastAskedDate: (typeof src.lastAskedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(src.lastAskedDate)) ? src.lastAskedDate : null,
-        levels
+        lastAskedDate: dateOrNull(src.lastAskedDate),
+        levels: cleanLevels(src.levels),
+        // 未来提前标记=预测，不自动算生理期；到那天弹窗确认真的来了才转正式标记
+        predictedDays: sanitizePeriodDays(src.predictedDays),
+        predictedLevels: cleanLevels(src.predictedLevels),
+        snoozeUntil: (Number.isFinite(src.snoozeUntil) && src.snoozeUntil > 0) ? src.snoozeUntil : 0,
+        lastEndedDate: dateOrNull(src.lastEndedDate)
       };
     }
     function ensurePeriodMeta() {
       if (!state.periodMeta || typeof state.periodMeta !== 'object') state.periodMeta = sanitizePeriodMeta(null);
-      if (!state.periodMeta.levels || typeof state.periodMeta.levels !== 'object') state.periodMeta.levels = {};
-      return state.periodMeta;
+      const meta = state.periodMeta;
+      if (!meta.levels || typeof meta.levels !== 'object') meta.levels = {};
+      if (!Array.isArray(meta.predictedDays)) meta.predictedDays = [];
+      if (!meta.predictedLevels || typeof meta.predictedLevels !== 'object') meta.predictedLevels = {};
+      if (!Number.isFinite(meta.snoozeUntil)) meta.snoozeUntil = 0;
+      return meta;
     }
     function savePeriodMeta() {
       const meta = ensurePeriodMeta();
-      // 档位只保留在仍标记为生理期的日期上，取消标记即清档
+      // 档位只保留在仍标记为生理期的日期上，取消标记即清档；预测档同理
       const days = new Set(sanitizePeriodDays(state.periodDays));
       Object.keys(meta.levels).forEach(k => { if (!days.has(k)) delete meta.levels[k]; });
+      const pred = new Set(sanitizePeriodDays(meta.predictedDays));
+      Object.keys(meta.predictedLevels).forEach(k => { if (!pred.has(k)) delete meta.predictedLevels[k]; });
       state.periodMeta = sanitizePeriodMeta(meta);
       writeJSON(STORAGE_KEYS.PERIOD_META, state.periodMeta);
+    }
+    function isPredictedPeriodDay(dateKey) {
+      return ensurePeriodMeta().predictedDays.includes(dateKey);
+    }
+    function predictedPeriodLevelOf(dateKey) {
+      if (!isPredictedPeriodDay(dateKey)) return null;
+      const lv = ensurePeriodMeta().predictedLevels[dateKey];
+      return PERIOD_LEVEL_KEYS.includes(lv) ? lv : null;
+    }
+    /* 旧数据/提前标记的未来日期迁为预测：不自动激活，到那天先弹窗确认 */
+    function migrateFuturePeriodDays(todayKey) {
+      const today = todayKey || periodTodayKey();
+      const days = sanitizePeriodDays(state.periodDays);
+      const future = days.filter(k => k > today);
+      if (!future.length) return false;
+      const meta = ensurePeriodMeta();
+      const pred = new Set(meta.predictedDays);
+      future.forEach(k => {
+        pred.add(k);
+        if (meta.levels[k]) meta.predictedLevels[k] = meta.levels[k];
+        delete meta.levels[k];
+      });
+      meta.predictedDays = Array.from(pred).sort();
+      state.periodDays = days.filter(k => k <= today);
+      writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
+      if (meta.active === true && !state.periodDays.length) meta.active = false;
+      savePeriodMeta();
+      return true;
+    }
+    /* 周期小结（仅供参考，不做医疗判断）：本次第几天/上次开始/平均周期/预计下次 */
+    function periodCycleSummary(todayKey) {
+      const today = todayKey || periodTodayKey();
+      const days = sanitizePeriodDays(state.periodDays).filter(k => k <= today);
+      if (!days.length) return null;
+      const starts = days.filter(k => !days.includes(addDaysToDateKey(k, -1)));
+      const lastStart = starts[starts.length - 1];
+      const inPeriod = isPeriodDay(today) || isPeriodDay(addDaysToDateKey(today, -1));
+      const dayNo = inPeriod ? dateKeyDiffDays(lastStart, today) + 1 : null;
+      let avgCycle = null;
+      if (starts.length >= 2) {
+        const gaps = [];
+        for (let i = 1; i < starts.length; i++) {
+          const g = dateKeyDiffDays(starts[i - 1], starts[i]);
+          if (g >= 15 && g <= 60) gaps.push(g);
+        }
+        if (gaps.length) avgCycle = Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length);
+      }
+      const predictedNext = avgCycle ? addDaysToDateKey(lastStart, avgCycle) : null;
+      return { lastStart, dayNo, avgCycle, predictedNext, startsCount: starts.length };
+    }
+    function periodDateLabel(dateKey) {
+      const p = String(dateKey || '').split('-');
+      return p.length === 3 ? `${parseInt(p[1], 10)}月${parseInt(p[2], 10)}日` : '之前';
+    }
+    /* 误触撤销：快照生理期全部状态，撤销时原样恢复 */
+    function snapshotPeriodState() {
+      return JSON.parse(JSON.stringify({ periodDays: state.periodDays, periodMeta: ensurePeriodMeta() }));
+    }
+    function restorePeriodState(snap) {
+      if (!snap) return;
+      state.periodDays = sanitizePeriodDays(snap.periodDays);
+      state.periodMeta = sanitizePeriodMeta(snap.periodMeta);
+      writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
+      savePeriodMeta();
+    }
+    function showPeriodUndoToast(msg, snap) {
+      const toast = document.getElementById('toast');
+      const btn = document.getElementById('toastUndoBtn');
+      if (!toast || !btn) { showToast(msg, 'success'); return; }
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastDot').className = 'toast-dot success';
+      btn.classList.remove('hidden');
+      toast.classList.add('show', 'show-undo');
+      clearTimeout(window._toastTimer);
+      const hide = () => { toast.classList.remove('show', 'show-undo'); btn.classList.add('hidden'); btn.onclick = null; };
+      btn.onclick = () => {
+        restorePeriodState(snap);
+        hide();
+        if (state.activeUser === 'liu' && state.activeTab === 'workout' && !state.activeSubpage) renderWorkoutTab();
+        showToast('已撤销，恢复到刚才的状态', 'success');
+      };
+      window._toastTimer = setTimeout(hide, 6000);
     }
     function periodLevelOf(dateKey) {
       if (!isPeriodDay(dateKey)) return null;
@@ -5070,11 +5222,18 @@
       const lv = todayPeriodLevel();
       return lv ? PERIOD_LEVELS[lv].title : mode.label;
     }
-    /* 编辑生理期编排时按当天档位存 override（menstrual:light/medium/heavy），
-       非生理期日编辑存旧键 menstrual（视为轻档编排）。 */
+    /* 编辑生理期编排可选编辑目标档（非生理期日也可预编辑中/重档），
+       按目标档存 override（menstrual:light/medium/heavy）。 */
+    function menstrualEditorTargetLevel() {
+      return PERIOD_LEVEL_KEYS.includes(state.editorPeriodTargetLevel)
+        ? state.editorPeriodTargetLevel : (todayPeriodLevel() || 'light');
+    }
     function menstrualEditorOverrideKey() {
-      const lv = todayPeriodLevel();
-      return lv ? 'menstrual:' + lv : 'menstrual';
+      return 'menstrual:' + menstrualEditorTargetLevel();
+    }
+    function menstrualDefaultItemsForLevel(level, mode) {
+      if (level === 'light') return ((mode && mode.items) || []).map(it => ({ ...it, uid: it.uid || it.exId }));
+      return (PERIOD_LEVELS[level].items || []).map(it => ({ ...it, uid: it.exId }));
     }
     /* 选档位弹窗（App 内中文弹窗）：轻/中/重三选一，带每档可做动作数。
        allowCancel=false 时必须选一档（逐日弹窗答「是」后），点遮罩不关闭。 */
@@ -5090,11 +5249,12 @@
               const info = PERIOD_LEVELS[lv];
               return `<button class="period-level-opt${opts.current === lv ? ' on' : ''}" data-period-level="${lv}" type="button">
                 <span class="plo-title">${info.label} · ${escapeHtml(info.plan)}（可做 ${menstrualLevelCount(lv)} 个动作）</span>
+                <span class="plo-life">生活例子：${escapeHtml(info.life)}</span>
                 <span class="plo-desc">${escapeHtml(info.desc)}</span>
               </button>`;
             }).join('')}
           </div>
-          ${opts.allowCancel ? '<div class="app-dialog-actions"><button class="app-dialog-btn cancel" type="button">取消，不标记</button></div>' : ''}
+          ${opts.allowCancel ? '<div class="app-dialog-actions"><button class="app-dialog-btn cancel" type="button">取消，稍后再选</button></div>' : ''}
         </div>`;
         document.body.appendChild(mask);
         const done = val => { mask.remove(); resolve(val); };
@@ -5106,6 +5266,26 @@
         mask.addEventListener('click', e => { if (e.target === mask && opts.allowCancel) done(null); });
       });
     }
+    /* 生理期确认弹窗三选一：是 / 不是已结束 / 稍后提醒；点遮罩不关闭防误触 */
+    function showPeriodPromptDialog(opts) {
+      return new Promise(resolve => {
+        const mask = document.createElement('div');
+        mask.className = 'app-dialog-mask';
+        mask.innerHTML = `<div class="app-dialog" role="dialog" aria-modal="true">
+          <div class="app-dialog-title">${escapeHtml(opts.title || '')}</div>
+          ${opts.message ? `<div class="app-dialog-msg">${escapeHtml(opts.message)}</div>` : ''}
+          <div class="period-prompt-actions">
+            <button class="period-prompt-btn primary" data-period-answer="yes" type="button">${escapeHtml(opts.yesText || '是，还是生理期')}</button>
+            <button class="period-prompt-btn" data-period-answer="no" type="button">${escapeHtml(opts.noText || '不是，已结束')}</button>
+            <button class="period-prompt-btn later" data-period-answer="later" type="button">稍后提醒</button>
+          </div>
+        </div>`;
+        document.body.appendChild(mask);
+        mask.querySelectorAll('[data-period-answer]').forEach(btn => {
+          btn.addEventListener('click', () => { mask.remove(); resolve(btn.dataset.periodAnswer); });
+        });
+      });
+    }
     function periodTodayKey() {
       const n = new Date();
       return toDateKey(n.getFullYear(), n.getMonth(), n.getDate());
@@ -5114,81 +5294,106 @@
       const past = sanitizePeriodDays(state.periodDays).filter(k => k < dateKey);
       return past.length ? past[past.length - 1] : null;
     }
-    /* 判断今天要不要弹窗询问；顺带做旧数据推断与「今天已标记」的同步。
-       旧数据（无 periodMeta）：仅当昨天标了生理期才视为进行中并在今天询问，
-       更早的标记视为已结束的历史，不突然弹窗。 */
-    function shouldAskPeriodToday(todayKey) {
+    /* 判断今天要不要弹窗询问。规则：
+       - 今天已标记：不问（同步进行中状态）；
+       - 今天是预测日：弹窗确认真的来了吗，不自动算生理期；
+       - 今天未标记且昨天是生理期：每次进 App 强制弹窗问是否结束（用户明确要求），
+         除非今天已答过「已结束」或点了稍后（2 小时内不再弹）；
+       - 本次进行中（含补标最近 7 天激活）且今天未问过：弹窗。 */
+    function periodPromptKind(todayKey) {
+      migrateFuturePeriodDays(todayKey);
       const meta = ensurePeriodMeta();
       if (isPeriodDay(todayKey)) {
-        // 今天已手动标记/提前标记/已答「是」：视为今天已确认，明天再问
         if (meta.active !== true || meta.lastAskedDate !== todayKey) {
-          meta.active = true; meta.lastAskedDate = todayKey; savePeriodMeta();
+          meta.active = true; meta.lastAskedDate = todayKey; meta.snoozeUntil = 0; savePeriodMeta();
         }
-        return false;
+        return null;
+      }
+      if (meta.snoozeUntil && meta.snoozeUntil > Date.now()) return null;
+      if (isPredictedPeriodDay(todayKey)) return 'predicted';
+      const yesterday = addDaysToDateKey(todayKey, -1);
+      if (isPeriodDay(yesterday)) {
+        if (meta.lastEndedDate === todayKey && meta.active === false) return null; // 今天已答已结束
+        return 'yesterday';
       }
       if (meta.active === null) {
-        meta.active = isPeriodDay(addDaysToDateKey(todayKey, -1));
-        savePeriodMeta();
-        if (!meta.active) return false;
+        meta.active = false; savePeriodMeta();
+        return null;
       }
-      if (!meta.active) return false;
-      if (meta.lastAskedDate === todayKey) return false; // 同一天只问一次
-      if (!latestPeriodDayBefore(todayKey)) {
-        meta.active = false; savePeriodMeta(); // 进行中却没有任何已标记日：自愈为结束
-        return false;
+      if (!meta.active) return null;
+      if (meta.lastAskedDate === todayKey) return null;
+      const last = latestPeriodDayBefore(todayKey);
+      if (!last || dateKeyDiffDays(last, todayKey) > 7) {
+        meta.active = false; savePeriodMeta();
+        return null;
       }
-      return true;
+      return 'active';
     }
-    /* 弹窗答案落盘：是=今天加一天并存当天档位；不是=结束本次，今天不标记 */
+    function shouldAskPeriodToday(todayKey) {
+      return !!periodPromptKind(todayKey);
+    }
+    /* 弹窗答案落盘：是=今天加一天并存档位（预测转正式）；不是=结束本次并记结束日 */
     function answerPeriodPrompt(isStillPeriod, todayKey, level) {
       const meta = ensurePeriodMeta();
       const set = new Set(sanitizePeriodDays(state.periodDays));
       if (isStillPeriod) set.add(todayKey); else set.delete(todayKey);
       state.periodDays = Array.from(set).sort();
       writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
+      meta.predictedDays = meta.predictedDays.filter(k => k !== todayKey);
+      delete meta.predictedLevels[todayKey];
       if (isStillPeriod && PERIOD_LEVEL_KEYS.includes(level)) meta.levels[todayKey] = level;
       else delete meta.levels[todayKey];
       meta.active = !!isStillPeriod;
       meta.lastAskedDate = todayKey;
+      meta.snoozeUntil = 0;
+      if (!isStillPeriod) meta.lastEndedDate = todayKey;
       savePeriodMeta();
       return !!isStillPeriod;
     }
-    /* 日历标记/取消：添加时必须带档位 level 一并存档，取消时清档 */
+    /* 日历标记/取消：添加必须带档位；未来日期只存预测不自动激活；
+       补标最近 7 天内任意一天激活逐日询问（今天未标记时回首页弹窗）。 */
     function togglePeriodDay(dateKey, level) {
       const today = periodTodayKey();
-      const yesterday = addDaysToDateKey(today, -1);
+      const meta = ensurePeriodMeta();
+      if (dateKey > today) {
+        const pred = new Set(meta.predictedDays);
+        const on = !pred.has(dateKey);
+        if (on) {
+          pred.add(dateKey);
+          if (PERIOD_LEVEL_KEYS.includes(level)) meta.predictedLevels[dateKey] = level;
+        } else {
+          pred.delete(dateKey);
+          delete meta.predictedLevels[dateKey];
+        }
+        meta.predictedDays = Array.from(pred).sort();
+        savePeriodMeta();
+        return on;
+      }
       const set = new Set(sanitizePeriodDays(state.periodDays));
       if (set.has(dateKey)) set.delete(dateKey); else set.add(dateKey);
       state.periodDays = Array.from(set).sort();
       writeJSON(STORAGE_KEYS.PERIOD_DAYS, state.periodDays);
       const on = set.has(dateKey);
-      const meta = ensurePeriodMeta();
       if (on && PERIOD_LEVEL_KEYS.includes(level)) meta.levels[dateKey] = level;
       else if (!on) delete meta.levels[dateKey];
-      if (on && dateKey === today) {
-        // 标记今天（第一天或续上）：明天进入首页再询问，不自动延续
-        meta.active = true; meta.lastAskedDate = today; savePeriodMeta();
-      } else if (on && dateKey === yesterday) {
-        // 补标昨天：今天仍待确认，回首页弹窗询问（今天已问过则不重复问）
+      const diff = dateKeyDiffDays(dateKey, today); // 今天=0，昨天=1
+      if (on && diff >= 0 && diff <= 7) {
+        // 标记今天/补标最近 7 天：激活逐日询问；今天已标记则明天再问
         meta.active = true;
+        meta.snoozeUntil = 0;
         if (isPeriodDay(today)) meta.lastAskedDate = today;
-        else if (meta.lastAskedDate !== today) meta.lastAskedDate = yesterday;
-        savePeriodMeta();
-      } else if (!on && dateKey === today) {
-        // 取消今天标记：结束本次生理期，不再询问
-        meta.active = false; meta.lastAskedDate = today; savePeriodMeta();
-      } else if (!on && dateKey === yesterday && !isPeriodDay(today)) {
-        // 取消昨天标记且今天未标记：视为本次已结束，不再询问
-        meta.active = false; meta.lastAskedDate = today; savePeriodMeta();
+        else if (meta.lastAskedDate === today && meta.lastEndedDate === today) meta.lastAskedDate = addDaysToDateKey(today, -1);
+        if (meta.lastEndedDate === today && !isPeriodDay(today)) meta.lastEndedDate = null;
+      } else if (!on && diff >= 0 && diff <= 1 && !isPeriodDay(today)) {
+        // 取消今天/昨天标记且今天未标记：结束本次，不再询问
+        meta.active = false; meta.lastAskedDate = today; meta.lastEndedDate = today;
       }
-      // 更早日期的补标/取消、未来日期的提前标记只改日历记录，不动询问状态；
-      // 提前标记的那天到来时，shouldAskPeriodToday 会把它同步为进行中。
       savePeriodMeta();
       return on;
     }
     let periodPromptInFlight = false;
-    /* 进入 App / 首页时调用：柳 + 首页（今日开练列表）+ 本次生理期进行中
-       + 今天未标记未询问，才弹窗。点遮罩不关闭，必须二选一，避免误触结束。 */
+    /* 进入 App / 首页时调用：柳 + 首页 + 今天未确认才弹窗。
+       昨天是生理期今天未标记时强制弹窗；可稍后（2 小时后再提醒）、答错可撤销。 */
     function maybePromptPeriodToday() {
       if (periodPromptInFlight) return;
       if (state.activeUser !== 'liu') return;
@@ -5196,35 +5401,57 @@
       const ob = document.getElementById('onboardingModal');
       if (ob && !ob.classList.contains('hidden')) return;
       const today = periodTodayKey();
-      if (!shouldAskPeriodToday(today)) return;
+      const kind = periodPromptKind(today);
+      if (!kind) return;
+      const yesterday = addDaysToDateKey(today, -1);
       const last = latestPeriodDayBefore(today);
-      const lp = last ? last.split('-') : null;
-      const lastLabel = lp ? `${parseInt(lp[1], 10)}月${parseInt(lp[2], 10)}日` : '之前';
       periodPromptInFlight = true;
       (async () => {
-        // showAppDialog 约定：确定=true，取消=null；遮罩已禁用，null 即「不是」
-        const ok = await showAppDialog({
+        const snap = snapshotPeriodState();
+        const answer = await showPeriodPromptDialog(kind === 'predicted' ? {
+          title: '柳，预测的生理期到了吗？',
+          message: `今天（${periodDateLabel(today)}）是你提前标记的预测日，不会自动算生理期。真的来了就选「是」再选轻/中/重档；没来选「不是」会去掉这个预测标记。`,
+          yesText: '是，真的来了',
+          noText: '不是，还没来'
+        } : {
           title: '柳，今天还是生理期吗？',
-          message: `上次标记生理期是${lastLabel}，不会自动延续到今天。选「是」：再选今天轻/中/重档，今天日历玫瑰色标记、按档位推荐，明天再问一次。选「不是」：结束这次生理期，不再询问，直到下次重新标记。`,
-          confirmText: '是，今天还是',
-          cancelText: '不是，已结束',
-          danger: true,
-          dismissable: false
+          message: kind === 'yesterday'
+            ? `昨天（${periodDateLabel(yesterday)}）标记了生理期，今天还没标记，不会自动延续。选「是」：再按生活例子选今天轻/中/重档，明天再问。选「不是」：结束这次生理期。拿不准可稍后提醒。`
+            : `上次标记生理期是${periodDateLabel(last)}，不会自动延续到今天。选「是」：再按生活例子选今天轻/中/重档。选「不是」：结束这次生理期。拿不准可稍后提醒。`,
+          yesText: '是，今天还是',
+          noText: '不是，已结束'
         });
+        if (answer === 'later') {
+          const meta = ensurePeriodMeta();
+          meta.snoozeUntil = Date.now() + 2 * 3600000;
+          savePeriodMeta();
+          periodPromptInFlight = false;
+          showToast('好，2 小时后再提醒你确认生理期');
+          return;
+        }
         let level = null;
-        if (ok === true) {
+        if (answer === 'yes') {
           level = await showPeriodLevelDialog({
             title: '今天生理期是哪一档？',
-            message: '按今天状态选，推荐和可做动作按档位走；选错了可在日历里改档。',
-            allowCancel: false
+            message: '对照生活例子选：没感觉选轻档，有点不适就选中档，明显难受选重档。选错了首页可直接改档。',
+            current: predictedPeriodLevelOf(today) || periodLevelOf(yesterday) || null,
+            allowCancel: true
           });
+          if (!level) {
+            const meta = ensurePeriodMeta();
+            meta.snoozeUntil = Date.now() + 2 * 3600000;
+            savePeriodMeta();
+            periodPromptInFlight = false;
+            showToast('还没选档，2 小时后再提醒你确认');
+            return;
+          }
         }
         periodPromptInFlight = false;
-        const still = answerPeriodPrompt(ok === true, today, level);
+        const still = answerPeriodPrompt(answer === 'yes', today, level);
         if (state.activeUser === 'liu' && state.activeTab === 'workout' && !state.activeSubpage) renderWorkoutTab();
-        showToast(still
+        showPeriodUndoToast(still
           ? `已标记今天为生理期${PERIOD_LEVELS[level].label}，推荐${PERIOD_LEVELS[level].title}`
-          : '已结束本次生理期，今天按原计划推荐', 'success');
+          : (kind === 'predicted' ? '已去掉今天的预测标记，今天按原计划推荐' : '已结束本次生理期，今天按原计划推荐'), snap);
       })().catch(() => { periodPromptInFlight = false; });
     }
     function parseRepRange(setsLabel) {
@@ -5364,10 +5591,24 @@
           note: ''
         };
       });
-      // 生理期日期：柳标记的日期编排按当天档位改走生理期（已打卡日不改编排，只标档位）
+      // 生理期日期：柳标记的日期编排按当天档位改走生理期（已打卡日不改编排，只标档位）；
+      // 预测日只弱提示不改编排；进行中未标记的未来日标「待确认」；刚结束给衔接提示。
       if (user.id === 'liu') {
+        migrateFuturePeriodDays(todayKey);
+        const meta = ensurePeriodMeta();
         days.forEach(d => {
-          if (!isPeriodDay(d.dateKey)) return;
+          if (!isPeriodDay(d.dateKey)) {
+            if (!d.done && d.dateKey >= todayKey && isPredictedPeriodDay(d.dateKey)) {
+              d.isPeriodPredicted = true;
+              d.periodLevel = predictedPeriodLevelOf(d.dateKey);
+              const pInfo = d.periodLevel ? PERIOD_LEVELS[d.periodLevel] : null;
+              d.note = `生理期预测${pInfo ? `·${pInfo.label}` : ''}，到那天弹窗确认，不自动算`;
+            } else if (!d.done && d.dateKey > todayKey && meta.active === true) {
+              d.periodPending = true;
+              d.note = '生理期进行中，这天待确认，不自动延续';
+            }
+            return;
+          }
           d.isPeriod = true;
           d.periodLevel = periodLevelOf(d.dateKey);
           const info = d.periodLevel ? PERIOD_LEVELS[d.periodLevel] : null;
@@ -5381,6 +5622,11 @@
             d.note = info ? `生理期${info.label}` : '生理期';
           }
         });
+        const endedAt = meta.lastEndedDate;
+        if (endedAt && dateKeyDiffDays(endedAt, todayKey) >= 0 && dateKeyDiffDays(endedAt, todayKey) <= 3) {
+          const firstMain = days.find(d => !d.done && d.dateKey >= todayKey && d.modeKey && d.modeKey !== 'cardio' && d.modeKey !== 'menstrual');
+          if (firstMain && !firstMain.note) firstMain.note = '生理期结束衔接：先七八成重量找回节奏，不补练';
+        }
       }
       // v1.9.4 动态调整：按过去几天已练的细分疲劳避开未恢复部位
       const labels = Object.fromEntries(PRO_GROUPS);
@@ -5438,6 +5684,22 @@
       };
     }
     function getWarmStretchItems(kind, user, mode) {
+      const menLv = (mode && mode.isMenstrual) ? todayPeriodLevel() : null;
+      if (menLv === 'heavy') {
+        return [
+          { name: '腹式慢呼吸', sec: 60, cue: '鼻吸口呼，呼气比吸气长，肩膀完全放松' },
+          { name: '猫牛式慢速', sec: 30, cue: '配合呼吸小幅度活动，不追求幅度' },
+          { name: '婴儿式休息', sec: 30, cue: '额头垫手，腰背自然放松' }
+        ];
+      }
+      if (menLv === 'medium') {
+        return [
+          { name: '原地慢走 + 深呼吸', sec: 30, cue: '能完整说话的速度，不喘' },
+          { name: '猫牛式 + 胸椎打开', sec: 30, cue: '小幅度、配合呼吸' },
+          { name: '髋部轻绕环', sec: 30, cue: '扶墙做，幅度以舒服为准' },
+          { name: '腹式慢呼吸收尾', sec: 30, cue: '呼气放长，慢慢降心率' }
+        ];
+      }
       const cats = new Set();
       try { getModeItems(user, mode).forEach(it => { const ex = getExById(user, it.exId); if (ex) cats.add(ex.cat); }); } catch (e) {}
       const upper = cats.has('back') || cats.has('upper');
@@ -7533,8 +7795,25 @@
             <div class="today-rec-title">${escapeHtml(rec.label)}</div>
             <div class="today-rec-reason">${escapeHtml(rec.reason)}</div>
           </div>
-          ${rec.modeKey ? `<button id="btnTodayRecommend" class="today-rec-btn" type="button">${rec.isRest ? '做每日复位' : (rec.btnText || '一键开练')} ›</button>` : ''}
+          <span class="today-rec-actions">
+            ${rec.modeKey ? `<button id="btnTodayRecommend" class="today-rec-btn" type="button">${rec.isRest ? '做每日复位' : (rec.btnText || '一键开练')} ›</button>` : ''}
+            ${rec.isMenstrual ? '<button id="btnTodayPeriodLevel" class="today-rec-level-btn" type="button">改档</button>' : ''}
+          </span>
         `;
+        const levelBtn = document.getElementById('btnTodayPeriodLevel');
+        if (levelBtn) levelBtn.addEventListener('click', async () => {
+          const today = periodTodayKey();
+          const lv = await showPeriodLevelDialog({
+            title: '改今天的生理期档位',
+            message: '对照生活例子选：没感觉选轻档，有点不适就选中档，明显难受选重档。',
+            current: periodLevelOf(today),
+            allowCancel: true
+          });
+          if (!lv || lv === periodLevelOf(today)) return;
+          setPeriodLevel(today, lv);
+          renderWorkoutTab();
+          showToast(`今天已改生理期${PERIOD_LEVELS[lv].label}，推荐${PERIOD_LEVELS[lv].plan}`, 'success');
+        });
         const recBtn = document.getElementById('btnTodayRecommend');
         if (recBtn) recBtn.addEventListener('click', () => {
           if (state.timerContext && state.timerContext.modeKey !== rec.modeKey) { clearRestTimerContext(); pauseRestIfRunning(); }
@@ -7658,7 +7937,13 @@
       const variant = mode.isCardio ? 'cardio' : (mode.isAlt ? 'alt' : '');
       const items = getModeItems(user, mode);
 
-      document.getElementById('restTimerCard').classList.toggle('hidden', !!mode.isCardio);
+      const menLvSession = mode.isMenstrual ? todayPeriodLevel() : null;
+      const menDegraded = menLvSession === 'medium' || menLvSession === 'heavy';
+      document.getElementById('restTimerCard').classList.toggle('hidden', !!mode.isCardio || menDegraded);
+      const warmBtn = document.getElementById('btnWarmup');
+      const stretchBtn = document.getElementById('btnStretch');
+      if (warmBtn) warmBtn.textContent = menLvSession === 'heavy' ? '呼吸放松 · 约2分钟' : (menLvSession === 'medium' ? '温和活动 · 约2分钟' : '练前热身 · 约3分钟');
+      if (stretchBtn) stretchBtn.textContent = menDegraded ? '拉伸呼吸收尾 · 约2分钟' : '练后拉伸 · 约3分钟';
       document.getElementById('hiitTimerCard').classList.toggle('hidden', !mode.isCardio);
       const editBtn = document.getElementById('btnEditCardio');
       editBtn.classList.remove('hidden');
@@ -7701,7 +7986,9 @@
         const weightVal = state.weights[user.id][noteKey] || '';
         const actionBtn = mode.isCardio
           ? `<button data-hiit-step="${itemIdx}" class="rest-chip cardio" type="button">从此段开练</button>`
-          : `<button data-rest="${restSec}" class="rest-chip ${variant}" type="button">休${restSec}s</button>`;
+          : (menDegraded ? `<span class="rest-chip" aria-hidden="true">慢呼吸</span>`
+          : `<button data-rest="${restSec}" class="rest-chip ${variant}" type="button">休${restSec}s</button>`);
+        const lightHint = (mode.isMenstrual && menLvSession === 'light') ? menstrualLightWeightHint(ex) : '';
         const displayTitle = ex.name;
         return `
           <div class="workout-card${isCompletedCard ? ' is-completed' : ''}">
@@ -7713,15 +8000,15 @@
                   <h3 class="w-name">${escapeHtml(displayTitle)}</h3>
                 </div>
                 <div class="w-meta">${escapeHtml(setsLabel)} · ${escapeHtml(ex.equip)}</div>
-                ${(() => { if (mode.isCardio || mode.isAlt) return ''; const adv = getOverloadAdvice(user, ex); return adv.type === 'none' ? '' : `<div class="overload-hint${adv.type === 'deload' ? ' down' : ''}">${adv.type === 'increase' ? '↗' : '↘'} ${escapeHtml(adv.title)}</div>`; })()}
+                ${lightHint ? `<div class="overload-hint down">${escapeHtml(lightHint)}</div>` : (() => { if (mode.isCardio || mode.isAlt || mode.isMenstrual) return ''; const adv = getOverloadAdvice(user, ex); return adv.type === 'none' ? '' : `<div class="overload-hint${adv.type === 'deload' ? ' down' : ''}">${adv.type === 'increase' ? '↗' : '↘'} ${escapeHtml(adv.title)}</div>`; })()}
               </div>
               <span class="w-chevron">详情 ›</span>
             </button>
 
-            <div class="weight-row">
+            ${menDegraded ? '' : `<div class="weight-row">
               <span class="weight-lbl">${mode.isAlt ? '执行备注' : (mode.isCardio ? '强度备注' : '重量/备注')}</span>
               <input type="text" data-weight-key="${escapeHtml(noteKey)}" class="weight-input" value="${escapeHtml(weightVal)}" placeholder="${escapeHtml(ex.defaultWeight)}" maxlength="28" />
-            </div>
+            </div>`}
 
             <div class="sets-row">
               <div class="set-circles">
@@ -7839,7 +8126,14 @@
         plan = custom ? custom.items.slice() : [];
       } else if (isMode) {
         mode = user.modes.find(m => m.key === state.editingModeKey) || getCurrentMode(user);
-        plan = getModeItems(user, mode).map(it => ({ ...it }));
+        if (mode.isMenstrual) {
+          const target = menstrualEditorTargetLevel();
+          const override = getPlanOverride(user.id, 'menstrual:' + target)
+            || (target === 'light' ? getPlanOverride(user.id, 'menstrual') : null);
+          plan = override ? override.map(it => ({ ...it })) : menstrualDefaultItemsForLevel(target, mode);
+        } else {
+          plan = getModeItems(user, mode).map(it => ({ ...it }));
+        }
       } else {
         plan = getCardioPlan(user.id);
       }
@@ -7849,14 +8143,23 @@
       if (state.editorKind === 'custom') {
         const plans = getUserCustomPlans(user.id).map(p => p.id === state.editingCustomPlanId ? { ...p, items: next.slice(0, MAX_CUSTOM_SLOTS) } : p);
         saveUserCustomPlans(user.id, plans);
-        return;
+        return true;
       }
       if (state.editorKind === 'mode') {
+        if (state.editingModeKey === 'menstrual') {
+          const target = menstrualEditorTargetLevel();
+          const bad = next.map(it => getExById(user, it.exId)).filter(ex => ex && !menstrualLevelAllows(ex, target));
+          if (bad.length) {
+            showToast(`「${bad[0].name}」不符合生理期${PERIOD_LEVELS[target].label}，不能存进${PERIOD_LEVELS[target].label}编排`);
+            return false;
+          }
+        }
         savePlanOverride(user.id,
           state.editingModeKey === 'menstrual' ? menstrualEditorOverrideKey() : state.editingModeKey, next);
-        return;
+        return true;
       }
       saveCardioPlan(user.id, next);
+      return true;
     }
     function editorDefaultSetCount(ex) {
       if (state.editorKind === 'mode' && state.editingModeKey === 'menstrual') return 2;
@@ -7867,8 +8170,11 @@
       if (user.id !== 'liu' && state.editorMethod === 'menstrual') { state.editorMethod = 'pro'; state.editorCat = null; }
       const { isCustom, isMode, mode, maxSlots, minSlots, plan } = getEditorPlanState(user);
       const customPlan = isCustom ? getCustomPlanById(user.id, state.editingCustomPlanId) : null;
+      const isMenstrualEditor = isMode && mode && mode.isMenstrual;
+      const edTargetLevel = isMenstrualEditor ? menstrualEditorTargetLevel() : null;
       const planLabel = isCustom ? (customPlan ? customPlan.name : '自定义计划')
-        : (isMode ? (mode ? menstrualModeLabel(mode) : '训练日') : '燃脂日');
+        : (isMenstrualEditor ? `生理期${PERIOD_LEVELS[edTargetLevel].label}编排`
+        : (isMode ? (mode ? menstrualModeLabel(mode) : '训练日') : '燃脂日'));
       document.getElementById('btnCardioEditorBack').textContent = `‹ ${planLabel}`;
       document.getElementById('cardioEditorTitle').textContent = `${user.name} · 编辑「${planLabel}」`;
       document.getElementById('cardioEditorCount').textContent = `${plan.length} / ${maxSlots} 项`;
@@ -7880,6 +8186,9 @@
       if (searchClear) searchClear.classList.toggle('hidden', !state.editorQuery);
 
       const listEl = document.getElementById('cardioEditorList');
+      const targetNoteHtml = isMenstrualEditor
+        ? `<div class="ed-target-note">正在编辑：生理期${PERIOD_LEVELS[edTargetLevel].label}编排（${PERIOD_LEVELS[edTargetLevel].plan}）。下方点档位可切换编辑目标档，非生理期日也可预编辑中/重档；不符合${PERIOD_LEVELS[edTargetLevel].label}的动作会被拦截，不能串档保存。</div>`
+        : '';
       if (plan.length === 0) {
         listEl.innerHTML = `<p class="settings-note" style="text-align:left;padding:0;">还没有动作，从下方动作库添加。同一动作可以重复添加。</p>`;
       } else {
@@ -7892,7 +8201,7 @@
               ${thumbHtml(ex, true)}
               <div class="editor-info">
                 <div class="editor-name">${escapeHtml(ex.name)}${slot.role ? ` <span class="role-chip">${escapeHtml(slot.role)}</span>` : ''}</div>
-                <div class="editor-sub">${escapeHtml(cat.label)} · ${escapeHtml(ex.equip)}</div>
+                <div class="editor-sub">${escapeHtml(cat.label)} · ${escapeHtml(ex.equip)}${isMenstrualEditor && !menstrualLevelAllows(ex, edTargetLevel) ? ` · <span style="color:#dc2626;font-weight:800;">不符合${PERIOD_LEVELS[edTargetLevel].label}，请删除</span>` : ''}${isMenstrualEditor && edTargetLevel === 'light' && menstrualLightWeightHint(ex) ? ` · ${escapeHtml(menstrualLightWeightHint(ex))}` : ''}</div>
                 <span class="ed-set-stepper">
                   <button data-ed-setminus="${idx}" class="ed-set-btn" type="button" aria-label="减少组数" ${setCount <= 1 ? 'disabled' : ''}>−</button>
                   <span class="ed-set-val">${setCount} 组</span>
@@ -7909,6 +8218,7 @@
           `;
         }).join('');
       }
+      if (targetNoteHtml) listEl.innerHTML = targetNoteHtml + listEl.innerHTML;
       observeThumbs(listEl);
       const mutate = fn => {
         const cur = getEditorPlanState(user);
@@ -7950,15 +8260,16 @@
           <span class="ed-add-main">${thumbHtml(ex, true)}
             <span style="min-width:0;">
               <span class="editor-name" style="display:block;">${escapeHtml(ex.name)}</span>
-              <span class="editor-sub" style="display:block;">${escapeHtml(ex.catLabels.join('/'))} · ${escapeHtml(ex.equip)} · 默认${editorDefaultSetCount(ex)}组</span>
+              <span class="editor-sub" style="display:block;">${escapeHtml(ex.catLabels.join('/'))} · ${escapeHtml(ex.equip)} · 默认${editorDefaultSetCount(ex)}组${edMenLevel === 'light' && menstrualLightWeightHint(ex) ? ` · ${escapeHtml(menstrualLightWeightHint(ex))}` : ''}</span>
             </span>
           </span>
           <span class="ed-add-pill">+ 添加</span>
         </button>`;
       const methodRowHtml = '<div class="ed-cat-scroll" role="tablist" aria-label="分类方法">' +
         libMethodsFor(user).map(m => `<button class="ed-cat-chip${state.editorMethod === m.key ? ' on' : ''}" data-ed-method="${m.key}" type="button">${m.label}</button>`).join('') + '</div>';
-      const edMenLevel = state.editorMethod === 'menstrual'
-        ? effectivePeriodViewLevel(state.editorPeriodLevel, state.editorPeriodLevelDate) : null;
+      const edMenLevel = isMenstrualEditor ? edTargetLevel
+        : (state.editorMethod === 'menstrual'
+          ? effectivePeriodViewLevel(state.editorPeriodLevel, state.editorPeriodLevelDate) : null);
       const levelRowHtml = edMenLevel ? periodLevelChipsHtml(edMenLevel, 'data-ed-period-level') : '';
       if (query) {
         const items = user.exercises.filter(ex => matchExerciseQuery(ex, query)
@@ -7967,7 +8278,9 @@
           ? `<div style="display:flex;flex-direction:column;gap:6px;">${items.map(addRowHtml).join('')}</div>`
           : `<div class="lib-empty">没有找到相关动作</div>`);
       } else {
-        const groups = getLibraryGroups(user, state.editorMethod, edMenLevel);
+        const groups = getLibraryGroups(user, state.editorMethod, edMenLevel)
+          .map(g => ({ ...g, items: edMenLevel ? g.items.filter(ex => menstrualLevelAllows(ex, edMenLevel)) : g.items }))
+          .filter(g => g.items.length > 0);
         if (!state.editorCat || !groups.some(g => g.key === state.editorCat)) {
           state.editorCat = groups.length ? groups[0].key : null;
         }
@@ -7990,8 +8303,13 @@
         renderCardioEditorPage();
       }));
       poolEl.querySelectorAll('[data-ed-period-level]').forEach(btn => btn.addEventListener('click', () => {
-        state.editorPeriodLevel = btn.dataset.edPeriodLevel;
-        state.editorPeriodLevelDate = periodTodayKey();
+        if (isMenstrualEditor) {
+          state.editorPeriodTargetLevel = btn.dataset.edPeriodLevel;
+          state.editorCat = null;
+        } else {
+          state.editorPeriodLevel = btn.dataset.edPeriodLevel;
+          state.editorPeriodLevelDate = periodTodayKey();
+        }
         renderCardioEditorPage();
       }));
       observeThumbs(poolEl);
@@ -8003,8 +8321,12 @@
             return;
           }
           const ex = getExById(user, btn.dataset.edAdd);
+          if (isMenstrualEditor && !menstrualLevelAllows(ex, edTargetLevel)) {
+            showToast(`「${ex.name}」不符合生理期${PERIOD_LEVELS[edTargetLevel].label}，不能加入${PERIOD_LEVELS[edTargetLevel].label}编排`);
+            return;
+          }
           const next = [...cur.plan, { uid: genSlotUid(), exId: ex.id, role: '', setCount: editorDefaultSetCount(ex) }];
-          saveEditorPlan(user, next);
+          if (!saveEditorPlan(user, next)) { renderCardioEditorPage(); return; }
           renderCardioEditorPage();
           showToast(`已添加「${ex.name}」（共 ${next.length} 项）`, 'success');
         });
@@ -8028,11 +8350,12 @@
       state.editorKind = 'mode';
       state.editingModeKey = mode.key;
       if (mode.isMenstrual) {
-        // 编辑生理期编排：动作池默认生理期库 + 当天档位筛选
+        // 编辑生理期编排：默认编辑今天档位（非生理期日默认轻档），可切换目标档预编辑中/重
         state.editorMethod = 'menstrual';
         state.editorCat = null;
         state.editorPeriodLevel = null;
         state.editorPeriodLevelDate = null;
+        state.editorPeriodTargetLevel = todayPeriodLevel() || 'light';
       }
       state.editingCustomPlanId = null;
       state.editorQuery = '';
@@ -8152,7 +8475,7 @@
         const groups = getLibraryGroups(user, state.libraryMethod, libMenLevel);
         const todayLv = todayPeriodLevel();
         const menNote = state.libraryMethod === 'menstrual'
-          ? `<div class="lib-note">柳生理期动作库按档位分：轻档 ${menstrualLevelCount('light')} 个（轻力量可练，293 全部合规）、中档 ${menstrualLevelCount('medium')} 个（拉伸+低冲击有氧+温和核心）、重档 ${menstrualLevelCount('heavy')} 个（只拉伸呼吸）。当前看${PERIOD_LEVELS[libMenLevel].label}：${PERIOD_LEVELS[libMenLevel].desc}${todayLv ? `今天是${PERIOD_LEVELS[todayLv].label}，已默认按当天档位筛选，可点上方切换查看。` : '今天未标记生理期，默认看轻档全部，可点上方切换。'}经期运动总体安全、规律运动还可能减轻经痛，不必一律停练；腹痛加重、头晕恶心或出血异常增多时停练，持续异常就医。</div>`
+          ? `<div class="lib-note">柳生理期动作库按档位分：轻档 ${menstrualLevelCount('light')} 个（轻力量可练，293 全部合规）、中档 ${menstrualLevelCount('medium')} 个（拉伸+低冲击有氧+温和核心）、重档 ${menstrualLevelCount('heavy')} 个（只拉伸呼吸）。当前看${PERIOD_LEVELS[libMenLevel].label}：${PERIOD_LEVELS[libMenLevel].desc}${todayLv ? `今天是${PERIOD_LEVELS[todayLv].label}，已默认按当天档位筛选，可点上方切换查看。` : '今天未标记生理期，默认看轻档全部，可点上方切换。'}中档已移除爬楼机、影子拳击；轻档硬拉/深蹲只用轻重量。经期运动总体安全、规律运动还可能减轻经痛，不必一律停练；腹痛加重、头晕恶心或出血异常增多时停练，持续异常就医。</div>`
           : '';
         wrap.innerHTML = libMenChips + menNote + '<div class="lib-cat-grid">' + groups.map(g =>
           `<button class="lib-cat-card" data-lib-cat="${escapeHtml(g.key)}" type="button"><div class="lib-cat-name">${escapeHtml(g.label)}</div><div class="lib-cat-count">${g.items.length} 个动作 ›</div></button>`
@@ -9607,7 +9930,7 @@
         <button class="model-ex-row" data-edit-day="${mode.key}" type="button">
           <span style="min-width:0;flex:1;">
             <span class="editor-name" style="display:block;">${escapeHtml(menstrualModeLabel(mode))}</span>
-            <span class="editor-sub" style="display:block;">${getModeItems(user, mode).length} 个动作 · 点开增删与设组数${mode.isMenstrual && todayPeriodLevel() ? `（按今天${PERIOD_LEVELS[todayPeriodLevel()].label}保存）` : ''}</span>
+            <span class="editor-sub" style="display:block;">${getModeItems(user, mode).length} 个动作 · 点开增删与设组数${mode.isMenstrual ? '（可切换轻/中/重目标档分别编辑）' : ''}</span>
           </span>
           <span class="lib-arrow">›</span>
         </button>`).join('');
@@ -9650,11 +9973,11 @@
       const badge = document.getElementById('weekPlanBadge');
       if (badge) badge.textContent = `本周已打卡 ${doneCnt} 天`;
       listEl.innerHTML = plan.map(d => `
-        <button class="week-day${d.isToday ? ' is-today' : ''}${d.done ? ' is-done' : ''}${d.isPeriod ? ' is-period' : ''}" type="button" data-week-mode="${escapeHtml(d.modeKey || '')}" data-week-label="${escapeHtml(d.label)}">
+        <button class="week-day${d.isToday ? ' is-today' : ''}${d.done ? ' is-done' : ''}${d.isPeriod ? ' is-period' : ''}${d.isPeriodPredicted ? ' is-period-predicted' : ''}" type="button" data-week-mode="${escapeHtml(d.modeKey || '')}" data-week-label="${escapeHtml(d.label)}">
           <span class="week-wd">${d.weekdayLabel}</span>
           <span class="week-date mono">${escapeHtml(d.dateKey.slice(5))}</span>
           <span class="week-mode">${escapeHtml(d.done && d.doneLabel ? d.doneLabel : d.label)}${d.note ? `<br/><span class="week-note">${escapeHtml(d.note)}</span>` : ''}</span>
-          ${d.isPeriod && !d.done ? `<span class="week-tag period">${escapeHtml(d.tag)}</span>` : (d.done ? '<span class="week-tag done">✓ 已打卡</span>' : (d.isToday ? '<span class="week-tag today">今天</span>' : `<span class="week-tag">${escapeHtml(d.tag)}</span>`))}
+          ${d.isPeriod && !d.done ? `<span class="week-tag period">${escapeHtml(d.tag)}</span>` : (d.isPeriodPredicted && !d.done ? '<span class="week-tag period-predicted">生理期预测</span>' : (d.periodPending && !d.done ? '<span class="week-tag period-pending">生理期待确认</span>' : (d.done ? '<span class="week-tag done">✓ 已打卡</span>' : (d.isToday ? '<span class="week-tag today">今天</span>' : `<span class="week-tag">${escapeHtml(d.tag)}</span>`))))}
         </button>`).join('');
       listEl.querySelectorAll('[data-week-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -9954,6 +10277,7 @@
         : `<span class="cal-legend-item"><span class="dot"></span>力量训练</span><span class="cal-legend-item"><span class="dot amber"></span>燃脂日</span>`;
 
       // 日历网格（周一为每周第一天）
+      if (user.id === 'liu') migrateFuturePeriodDays(todayKey);
       const firstDow = (new Date(state.calYear, state.calMonth, 1).getDay() + 6) % 7;
       const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
       const cells = [];
@@ -9966,6 +10290,7 @@
         const hasCardio = recs.some(r => isCardioRec(r.c));
         const hasAlt = recs.some(r => r.c.isAlt);
         const isPer = user.id === 'liu' && isPeriodDay(key);
+        const isPred = user.id === 'liu' && !isPer && isPredictedPeriodDay(key);
         const perPrev = isPer && isPeriodDay(addDaysToDateKey(key, -1));
         const perNext = isPer && isPeriodDay(addDaysToDateKey(key, 1));
         const dowIdx = (firstDow + d - 1) % 7;
@@ -9974,6 +10299,7 @@
           key === todayKey ? 'is-today' : '',
           recs.length > 0 ? 'has-record' : '',
           isPer ? 'is-period' : '',
+          isPred ? 'is-period-predicted' : '',
           isPer && !perPrev && perNext ? 'p-start' : '',
           isPer && perPrev && perNext ? 'p-mid' : '',
           isPer && perPrev && !perNext ? 'p-end' : '',
@@ -9986,8 +10312,8 @@
           hasCardio ? '<span class="cal-dot amber"></span>' : '',
           hasAlt ? '<span class="cal-dot teal"></span>' : ''
         ].join('');
-        const calLv = user.id === 'liu' ? periodLevelOf(key) : null;
-        cells.push(`<button data-cal-day="${key}" class="${cls}" type="button"${calLv ? ` title="生理期${PERIOD_LEVELS[calLv].label}" aria-label="${d}日 生理期${PERIOD_LEVELS[calLv].label}"` : ''}><span>${d}</span><span class="cal-dots">${dotsHtml}</span>${calLv ? `<span class="cal-period-lv">${PERIOD_LEVELS[calLv].short}</span>` : ''}</button>`);
+        const calLv = user.id === 'liu' ? (periodLevelOf(key) || predictedPeriodLevelOf(key)) : null;
+        cells.push(`<button data-cal-day="${key}" class="${cls}" type="button"${calLv ? ` title="${isPred ? '生理期预测' : '生理期'}${PERIOD_LEVELS[calLv].label}" aria-label="${d}日 ${isPred ? '生理期预测' : '生理期'}${PERIOD_LEVELS[calLv].label}"` : ''}><span>${d}</span><span class="cal-dots">${dotsHtml}</span>${calLv ? `<span class="cal-period-lv" ${isPred ? 'style="background:#fff1f2;color:#dc2626;border:1px dashed #fca5a5"' : ''}>${isPred ? '预' : PERIOD_LEVELS[calLv].short}</span>` : ''}</button>`);
       }
 
       const gridEl = document.getElementById('calGrid');
@@ -10007,44 +10333,62 @@
         } else {
           const sel = state.calSelectedDate;
           const selIsPeriod = isPeriodDay(sel);
-          const selLv = periodLevelOf(sel);
+          const selIsPredicted = !selIsPeriod && isPredictedPeriodDay(sel);
+          const selLv = periodLevelOf(sel) || predictedPeriodLevelOf(sel);
           const selInfo = selLv ? PERIOD_LEVELS[selLv] : null;
+          const cyc = periodCycleSummary(todayKey);
+          const cycleHtml = cyc ? `<span class="cal-cycle-summary">周期小结（仅供参考）：${cyc.dayNo ? `本次第 ${cyc.dayNo} 天 · ` : ''}上次开始 ${periodDateLabel(cyc.lastStart)}${cyc.avgCycle ? ` · 平均周期约 ${cyc.avgCycle} 天 · 预计下次 ${periodDateLabel(cyc.predictedNext)}` : ' · 记录满两次开始后显示平均周期与预计下次'}</span>` : '';
           const sp = sel.split('-');
           const selLabel = `${parseInt(sp[1], 10)}月${parseInt(sp[2], 10)}日`;
-          const levelBtns = selIsPeriod
+          const levelBtns = (selIsPeriod || selIsPredicted)
             ? `<span class="cal-period-levels" role="tablist" aria-label="生理期档位">${PERIOD_LEVEL_KEYS.map(lv =>
                 `<button class="cal-period-lv-btn${lv === selLv ? ' on' : ''}" data-cal-period-level="${lv}" type="button">${PERIOD_LEVELS[lv].label}</button>`).join('')}</span>`
             : '';
           periodBar.innerHTML = `<div class="cal-period-bar"><span class="cp-text"><strong>生理期</strong>：${selLabel}${selIsPeriod
-            ? `已标记（玫瑰色标记${selInfo ? `·${selInfo.label}` : '·未选档位'}），当天推荐${selInfo ? `「${selInfo.title}」：${selInfo.plan}` : '生理期轻练，点下方补选档位'}。档位可改：`
-            : '未标记。标记时选轻/中/重档，当天推荐和可做动作按档位走'}。标记后不会自动延续：之后每天进入首页会弹窗询问今天是否还是生理期，是则选档加一天、否则结束。</span>${levelBtns}<button id="btnTogglePeriod" class="cal-period-btn${selIsPeriod ? ' off' : ''}" type="button">${selIsPeriod ? '取消生理期标记' : '标记为生理期'}</button></div>`;
+            ? `已标记${selInfo ? `·${selInfo.label}` : '·未选档'}，推荐${selInfo ? selInfo.plan : '轻练'}。改档：`
+            : (selIsPredicted
+              ? `预测标记${selInfo ? `·${selInfo.label}` : ''}，到那天弹窗确认，不自动算。改预测档：`
+              : (sel > todayKey ? '未标记。未来日期只能先存预测，到那天确认真的来了才算。' : '未标记。标记时对照生活例子选轻/中/重档。'))}不自动延续，每天进 App 弹窗确认。</span>${levelBtns}<button id="btnTogglePeriod" class="cal-period-btn${(selIsPeriod || selIsPredicted) ? ' off' : ''}" type="button">${selIsPeriod ? '取消标记' : (selIsPredicted ? '取消预测' : (sel > todayKey ? '存为预测' : '标记为生理期'))}</button>${cycleHtml}</div>`;
           periodBar.querySelectorAll('[data-cal-period-level]').forEach(btn => btn.addEventListener('click', () => {
             const lv = btn.dataset.calPeriodLevel;
             if (lv === selLv) return;
-            setPeriodLevel(sel, lv);
+            if (selIsPredicted) {
+              ensurePeriodMeta().predictedLevels[sel] = lv;
+              savePeriodMeta();
+            } else setPeriodLevel(sel, lv);
             renderCalendarPage();
-            showToast(`${selLabel}已改生理期${PERIOD_LEVELS[lv].label}，当天推荐${PERIOD_LEVELS[lv].plan}`, 'success');
+            showToast(`${selLabel}已改${selIsPredicted ? '预测' : '生理期'}${PERIOD_LEVELS[lv].label}`, 'success');
           }));
           const pBtn = document.getElementById('btnTogglePeriod');
           if (pBtn) pBtn.addEventListener('click', async () => {
-            if (selIsPeriod) {
+            if (selIsPeriod || selIsPredicted) {
+              const snap = snapshotPeriodState();
               togglePeriodDay(sel);
               renderCalendarPage();
-              if ((sel === todayKey || sel === addDaysToDateKey(todayKey, -1)) && state.periodMeta && state.periodMeta.active === false) showToast('已取消标记，本次生理期结束，不再询问');
-              else showToast('已取消生理期标记');
+              showPeriodUndoToast(selIsPredicted ? '已取消预测标记' : '已取消生理期标记', snap);
               return;
             }
+            if (sel > todayKey) {
+              const okFuture = await showAppDialog({
+                title: '这是提前预测标记吗？',
+                message: `${selLabel}还没到，只能先存为预测标记，不会自动算生理期、不会改那天计划；到那天进 App 会弹窗确认真的来了吗，确认后才转正式标记。`,
+                confirmText: '存为预测',
+                cancelText: '取消'
+              });
+              if (!okFuture) return;
+            }
             const level = await showPeriodLevelDialog({
-              title: `标记${selLabel}为生理期 · 选档位`,
-              message: '按那天状态选轻/中/重，当天档位会存档，推荐和可做动作按档位走；之后可在日历改档。',
+              title: sel > todayKey ? `${selLabel}预测档位` : `标记${selLabel}为生理期 · 选档位`,
+              message: '对照生活例子选：没感觉选轻档，有点不适就选中档，明显难受选重档。',
               allowCancel: true
             });
             if (!level) return;
             togglePeriodDay(sel, level);
             renderCalendarPage();
             const info = PERIOD_LEVELS[level];
-            if (sel === todayKey) showToast(`已标记今天为生理期${info.label}，推荐${info.title}；明天进入首页会询问是否继续`, 'success');
-            else if (sel === addDaysToDateKey(todayKey, -1)) showToast(`已标记昨天为生理期${info.label}，回首页会询问今天是否还是`, 'success');
+            if (sel > todayKey) showToast(`已存${selLabel}为生理期预测·${info.label}，到那天弹窗确认`, 'success');
+            else if (sel === todayKey) showToast(`已标记今天为生理期${info.label}，推荐${info.title}；明天进 App 会询问是否继续`, 'success');
+            else if (dateKeyDiffDays(sel, todayKey) <= 7) showToast(`已补标${selLabel}为生理期${info.label}，回首页会弹窗确认今天`, 'success');
             else showToast(`已标记${selLabel}为生理期${info.label}，当天推荐${info.plan}`, 'success');
           });
         }
@@ -10887,6 +11231,7 @@
         state.checkins[user.id].unshift({
           mode: mode.key,
           label: checkinLabel,
+          periodLevel: menLv || null,
           isAlt: !!mode.isAlt,
           isCardio: !!mode.isCardio,
           completedCount: done,
@@ -10946,8 +11291,8 @@
     /* =========================================================================
        10. 应用内自动检测更新（国内免梯子多镜像 + 原生 APK 覆盖安装）
        ========================================================================= */
-    const APP_VERSION = '2.0.4';
-    const APP_VERSION_CODE = 26;
+    const APP_VERSION = '2.0.5';
+    const APP_VERSION_CODE = 27;
     const GITHUB_REPO = 'larxgupaexvhjo4-spec/couple-home-workout';
     const UPDATE_DISMISS_KEY = 'couple_workout_v1_dismissed_update';
 
