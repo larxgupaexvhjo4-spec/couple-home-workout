@@ -198,7 +198,9 @@ ok(html.includes('modelMiniLibBtn') && html.includes('updateModelMiniLib') && ht
 ok(html.includes('model-two-col') && html.includes('model-share-item') && html.includes('model-mini-item'), 'v2.0.1 exercise mode two-column lists');
 ok(!html.includes('全部目标合计 ${exTotalSharePct(ex)}% · 共'), 'v2.0.1 exercise info strip removed');
 ok(html.includes('.lib-item .lib-pcts{position:absolute;right:34px;bottom:10px;}') && html.includes('.lib-pct-main{font-size:13px;font-weight:900;color:#dc2626'), 'v2.0.1 library pct bottom-right smaller red-left');
-ok(html.includes('top:52px;left:10px') && html.includes('width:34px;height:34px;border-radius:50%') && html.includes('width:42px;min-height:42px'), 'v2.0.1 model controls match upgraded layout');
+ok(html.includes('modelStatusPill') && html.includes('txt = `${ex.name}发力`') && !html.includes("女模' : '男模'} · ${modeLabel}") && html.includes('width:34px;height:34px;border-radius:50%') && html.includes('width:42px;min-height:42px'), 'model controls match upgraded layout, status pill name only no sex/mode prefix');
+ok(html.includes('modelHomePanY') && html.includes('-m.height * 0.075') && html.includes('modelEnterExBtn') && html.includes('enterEx: false'), 'model lowered head visible + enter-exercise button below reset');
+ok(html.includes('点击进入 ›') && html.indexOf('id="detailAntiError"') < html.indexOf('id="detailTags"') && html.includes('.detail-muscles-blank .metric-value{min-height:0;}'), 'detail metrics compact, muscles click-to-enter, precise-improve last');
 
 ok(html.includes('sortByTotalShare') && html.includes("sortByCatShare(g.items.sort((a, b) => topScore(b) - topScore(a)).slice(0, 12), 'base', g.key)"), 'v2.0.2 all library categories show pct sorted high-low');
 
